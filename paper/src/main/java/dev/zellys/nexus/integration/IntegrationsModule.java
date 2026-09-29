@@ -12,6 +12,7 @@ package dev.zellys.nexus.integration;
 import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.text.Messages;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.entity.Player;
@@ -52,8 +53,12 @@ final class IntegrationsSubcommand implements BasicCommand {
         if (!player.hasPermission("zn.admin.integrations")) {
             return;
         }
-        if (args.length == 0) {
-            player.sendMessage(translator.get(TranslationKey.INT_USAGE));
+        if (args.length == 0 || args[0].equalsIgnoreCase("menu")) {
+            if (plugin.dialogs() != null && plugin.dialogs().useDialogs()) {
+                IntegrationsMenu.show(translator, plugin, player);
+                return;
+            }
+            player.sendMessage(Messages.of(translator, TranslationKey.INT_USAGE));
             return;
         }
 
@@ -61,7 +66,7 @@ final class IntegrationsSubcommand implements BasicCommand {
         switch (sub) {
             case "perms":
                 if (args.length < 2) {
-                    player.sendMessage(translator.get(TranslationKey.INT_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INT_USAGE));
                     return;
                 }
                 Player target = plugin.getServer().getPlayer(args[1]);
@@ -80,20 +85,20 @@ final class IntegrationsSubcommand implements BasicCommand {
                             Object cachedData = user.getClass().getMethod("getCachedData").invoke(user);
                             Object metaData = cachedData.getClass().getMethod("getMetaData").invoke(cachedData);
                             String prefix = (String) metaData.getClass().getMethod("getPrefix").invoke(metaData);
-                            player.sendMessage(translator.get(TranslationKey.INT_PERMS_INFO, target.getName(), group, prefix != null ? prefix : "", ""));
+                            player.sendMessage(Messages.of(translator, TranslationKey.INT_PERMS_INFO, target.getName(), group, prefix != null ? prefix : "", ""));
                         } else {
-                            player.sendMessage(translator.get(TranslationKey.INT_PERMS_UNAVAILABLE));
+                            player.sendMessage(Messages.of(translator, TranslationKey.INT_PERMS_UNAVAILABLE));
                         }
                     } else {
-                        player.sendMessage(translator.get(TranslationKey.INT_PERMS_UNAVAILABLE));
+                        player.sendMessage(Messages.of(translator, TranslationKey.INT_PERMS_UNAVAILABLE));
                     }
                 } catch (Exception | NoClassDefFoundError e) {
-                    player.sendMessage(translator.get(TranslationKey.INT_PERMS_UNAVAILABLE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INT_PERMS_UNAVAILABLE));
                 }
                 break;
             case "bedrock":
                 if (args.length < 2) {
-                    player.sendMessage(translator.get(TranslationKey.INT_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INT_USAGE));
                     return;
                 }
                 Player targetBedrock = plugin.getServer().getPlayer(args[1]);
@@ -105,16 +110,16 @@ final class IntegrationsSubcommand implements BasicCommand {
                     Object api = floodgateApiClass.getMethod("getInstance").invoke(null);
                     boolean isBedrock = (boolean) api.getClass().getMethod("isFloodgatePlayer", java.util.UUID.class).invoke(api, targetBedrock.getUniqueId());
                     if (isBedrock) {
-                        player.sendMessage(translator.get(TranslationKey.INT_BEDROCK_YES, targetBedrock.getName()));
+                        player.sendMessage(Messages.of(translator, TranslationKey.INT_BEDROCK_YES, targetBedrock.getName()));
                     } else {
-                        player.sendMessage(translator.get(TranslationKey.INT_BEDROCK_NO, targetBedrock.getName()));
+                        player.sendMessage(Messages.of(translator, TranslationKey.INT_BEDROCK_NO, targetBedrock.getName()));
                     }
                 } catch (Exception | NoClassDefFoundError e) {
-                    player.sendMessage(translator.get(TranslationKey.INT_BEDROCK_UNAVAILABLE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INT_BEDROCK_UNAVAILABLE));
                 }
                 break;
             default:
-                player.sendMessage(translator.get(TranslationKey.INT_USAGE));
+                player.sendMessage(Messages.of(translator, TranslationKey.INT_USAGE));
                 break;
         }
     }

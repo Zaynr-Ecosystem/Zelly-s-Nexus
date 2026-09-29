@@ -25,7 +25,7 @@ public final class ClanModule {
         ClanService service = new ClanService(
                 new YamlStore(plugin.getDataFolder().toPath().resolve("clans.yml")));
         plugin.getServer().getPluginManager().registerEvents(new ClanListener(service), plugin);
-        ClanSubcommand cmd = new ClanSubcommand(plugin.translator(), service);
+        ClanSubcommand cmd = new ClanSubcommand(plugin.translator(), service, plugin.dialogs());
         plugin.registerCommand("clan", cmd);
         if (znCommand != null) {
             znCommand.registerCommand("clans", "clan", cmd);

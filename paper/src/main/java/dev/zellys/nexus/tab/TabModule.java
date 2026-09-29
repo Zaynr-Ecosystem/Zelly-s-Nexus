@@ -13,6 +13,7 @@ import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.thread.ThreadRouter;
+import dev.zellys.nexus.text.Messages;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.event.EventHandler;
@@ -64,8 +65,12 @@ final class TabSubcommand implements BasicCommand {
         if (!(source.getSender() instanceof org.bukkit.entity.Player player)) {
             return;
         }
-        if (args.length == 0) {
-            player.sendMessage(translator.get(TranslationKey.TAB_USAGE));
+        if (args.length == 0 || args[0].equalsIgnoreCase("menu")) {
+            if (plugin.dialogs() != null && plugin.dialogs().useDialogs()) {
+                TabMenu.show(translator, plugin, disabled, player);
+                return;
+            }
+            player.sendMessage(Messages.of(translator, TranslationKey.TAB_USAGE));
             return;
         }
         String sub = args[0].toLowerCase();
@@ -73,7 +78,7 @@ final class TabSubcommand implements BasicCommand {
             case "info":
                 int teams = plugin.getServer().getScoreboardManager().getMainScoreboard().getTeams().size();
                 int online = plugin.getServer().getOnlinePlayers().size();
-                player.sendMessage(translator.get(TranslationKey.TAB_INFO, String.valueOf(teams), String.valueOf(online)));
+                player.sendMessage(Messages.of(translator, TranslationKey.TAB_INFO, String.valueOf(teams), String.valueOf(online)));
                 break;
             case "reload":
                 service.clear();
@@ -82,21 +87,21 @@ final class TabSubcommand implements BasicCommand {
                         ThreadRouter.owner(plugin, p, () -> service.apply(p));
                     }
                 }
-                player.sendMessage(translator.get(TranslationKey.TAB_RELOADED));
+                player.sendMessage(Messages.of(translator, TranslationKey.TAB_RELOADED));
                 break;
             case "toggle":
                 if (disabled.contains(player.getUniqueId())) {
                     disabled.remove(player.getUniqueId());
                     service.apply(player);
-                    player.sendMessage(translator.get(TranslationKey.TAB_TOGGLE_ON));
+                    player.sendMessage(Messages.of(translator, TranslationKey.TAB_TOGGLE_ON));
                 } else {
                     disabled.add(player.getUniqueId());
                     service.remove(player);
-                    player.sendMessage(translator.get(TranslationKey.TAB_TOGGLE_OFF));
+                    player.sendMessage(Messages.of(translator, TranslationKey.TAB_TOGGLE_OFF));
                 }
                 break;
             default:
-                player.sendMessage(translator.get(TranslationKey.TAB_USAGE));
+                player.sendMessage(Messages.of(translator, TranslationKey.TAB_USAGE));
                 break;
         }
     }

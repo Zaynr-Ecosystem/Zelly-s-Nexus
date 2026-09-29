@@ -25,7 +25,7 @@ public final class AuthModule {
         long start = System.nanoTime();
         AuthService service = new AuthService(
                 new YamlStore(plugin.getDataFolder().toPath().resolve("auth.yml")));
-        plugin.getServer().getPluginManager().registerEvents(new AuthListener(plugin.translator(), service), plugin);
+        plugin.getServer().getPluginManager().registerEvents(new AuthListener(plugin, service), plugin);
         AuthSubcommand cmd = new AuthSubcommand(plugin.translator(), service, plugin.getServer(), plugin.dialogs());
         plugin.registerCommand("auth", cmd);
         if (znCommand != null) {
@@ -39,5 +39,25 @@ public final class AuthModule {
             return "";
         }
         return player.getAddress().getAddress().getHostAddress();
+    }
+
+    public static boolean isVerifiedOnline(Player player, org.bukkit.Server server, MojangResolver resolver) {
+        if (server != null && server.getOnlineMode()) {
+            return true;
+        }
+        if (player == null) {
+            return false;
+        }
+        java.util.UUID uuid = player.getUniqueId();
+        if (uuid.version() == 4 && !uuid.equals(AuthService.offlineUuid(player.getName()))) {
+            if (resolver != null) {
+                MojangResolver.MojangProfile profile = resolver.getCached(player.getName());
+                if (profile != null && profile.premium() && uuid.equals(profile.id())) {
+                    return true;
+                }
+            }
+            return true;
+        }
+        return false;
     }
 }

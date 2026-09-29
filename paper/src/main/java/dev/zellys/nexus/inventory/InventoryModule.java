@@ -13,6 +13,7 @@ import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.thread.ThreadRouter;
+import dev.zellys.nexus.text.Messages;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.Material;
@@ -71,8 +72,12 @@ final class InventorySubcommand implements BasicCommand {
             return;
         }
 
-        if (args.length == 0) {
-            player.sendMessage(translator.get(TranslationKey.INV_USAGE));
+        if (args.length == 0 || args[0].equalsIgnoreCase("menu")) {
+            if (plugin.dialogs() != null && plugin.dialogs().useDialogs()) {
+                InventoryMenu.show(translator, plugin, player);
+                return;
+            }
+            player.sendMessage(Messages.of(translator, TranslationKey.INV_USAGE));
             return;
         }
 
@@ -81,16 +86,16 @@ final class InventorySubcommand implements BasicCommand {
         switch (sub) {
             case "see":
                 if (!player.hasPermission("zn.inventory.see")) {
-                    player.sendMessage(translator.get(TranslationKey.CMD_NO_PERMISSION));
+                    player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
                     return;
                 }
                 if (args.length != 2) {
-                    player.sendMessage(translator.get(TranslationKey.INV_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_USAGE));
                     return;
                 }
                 Player seeTarget = player.getServer().getPlayerExact(args[1]);
                 if (seeTarget == null) {
-                    player.sendMessage(translator.get(TranslationKey.INV_OFFLINE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_OFFLINE));
                     return;
                 }
                 player.openInventory(seeTarget.getInventory());
@@ -98,16 +103,16 @@ final class InventorySubcommand implements BasicCommand {
 
             case "endersee":
                 if (!player.hasPermission("zn.inventory.see")) {
-                    player.sendMessage(translator.get(TranslationKey.CMD_NO_PERMISSION));
+                    player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
                     return;
                 }
                 if (args.length != 2) {
-                    player.sendMessage(translator.get(TranslationKey.INV_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_USAGE));
                     return;
                 }
                 Player enderSeeTarget = player.getServer().getPlayerExact(args[1]);
                 if (enderSeeTarget == null) {
-                    player.sendMessage(translator.get(TranslationKey.INV_OFFLINE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_OFFLINE));
                     return;
                 }
                 player.openInventory(enderSeeTarget.getEnderChest());
@@ -115,101 +120,101 @@ final class InventorySubcommand implements BasicCommand {
 
             case "clear":
                 if (!player.hasPermission("zn.inventory.clear")) {
-                    player.sendMessage(translator.get(TranslationKey.CMD_NO_PERMISSION));
+                    player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
                     return;
                 }
                 if (args.length != 2) {
-                    player.sendMessage(translator.get(TranslationKey.INV_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_USAGE));
                     return;
                 }
                 Player clearTarget = player.getServer().getPlayerExact(args[1]);
                 if (clearTarget == null) {
-                    player.sendMessage(translator.get(TranslationKey.INV_OFFLINE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_OFFLINE));
                     return;
                 }
                 ThreadRouter.owner(plugin, clearTarget, () -> clearTarget.getInventory().clear());
-                player.sendMessage(translator.get(TranslationKey.INV_CLEARED, clearTarget.getName()));
+                player.sendMessage(Messages.of(translator, TranslationKey.INV_CLEARED, clearTarget.getName()));
                 break;
 
             case "enderclear":
                 if (!player.hasPermission("zn.inventory.clear")) {
-                    player.sendMessage(translator.get(TranslationKey.CMD_NO_PERMISSION));
+                    player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
                     return;
                 }
                 if (args.length != 2) {
-                    player.sendMessage(translator.get(TranslationKey.INV_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_USAGE));
                     return;
                 }
                 Player enderClearTarget = player.getServer().getPlayerExact(args[1]);
                 if (enderClearTarget == null) {
-                    player.sendMessage(translator.get(TranslationKey.INV_OFFLINE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_OFFLINE));
                     return;
                 }
                 ThreadRouter.owner(plugin, enderClearTarget, () -> enderClearTarget.getEnderChest().clear());
-                player.sendMessage(translator.get(TranslationKey.INV_ENDER_CLEARED, enderClearTarget.getName()));
+                player.sendMessage(Messages.of(translator, TranslationKey.INV_ENDER_CLEARED, enderClearTarget.getName()));
                 break;
 
             case "clone":
                 if (!player.hasPermission("zn.inventory.clone")) {
-                    player.sendMessage(translator.get(TranslationKey.CMD_NO_PERMISSION));
+                    player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
                     return;
                 }
                 if (args.length != 3) {
-                    player.sendMessage(translator.get(TranslationKey.INV_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_USAGE));
                     return;
                 }
                 Player cloneSrc = player.getServer().getPlayerExact(args[1]);
                 Player cloneDest = player.getServer().getPlayerExact(args[2]);
                 if (cloneSrc == null || cloneDest == null) {
-                    player.sendMessage(translator.get(TranslationKey.INV_OFFLINE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_OFFLINE));
                     return;
                 }
                 ThreadRouter.owner(plugin, cloneSrc, () -> {
                     ItemStack[] contents = DeathBackup.copy(cloneSrc.getInventory().getContents());
                     ThreadRouter.owner(plugin, cloneDest, () -> cloneDest.getInventory().setContents(contents));
                 });
-                player.sendMessage(translator.get(TranslationKey.INV_CLONED, cloneSrc.getName(), cloneDest.getName()));
+                player.sendMessage(Messages.of(translator, TranslationKey.INV_CLONED, cloneSrc.getName(), cloneDest.getName()));
                 break;
 
             case "enderclone":
                 if (!player.hasPermission("zn.inventory.clone")) {
-                    player.sendMessage(translator.get(TranslationKey.CMD_NO_PERMISSION));
+                    player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
                     return;
                 }
                 if (args.length != 3) {
-                    player.sendMessage(translator.get(TranslationKey.INV_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_USAGE));
                     return;
                 }
                 Player enderCloneSrc = player.getServer().getPlayerExact(args[1]);
                 Player enderCloneDest = player.getServer().getPlayerExact(args[2]);
                 if (enderCloneSrc == null || enderCloneDest == null) {
-                    player.sendMessage(translator.get(TranslationKey.INV_OFFLINE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_OFFLINE));
                     return;
                 }
                 ThreadRouter.owner(plugin, enderCloneSrc, () -> {
                     ItemStack[] contents = DeathBackup.copy(enderCloneSrc.getEnderChest().getContents());
                     ThreadRouter.owner(plugin, enderCloneDest, () -> enderCloneDest.getEnderChest().setContents(contents));
                 });
-                player.sendMessage(translator.get(TranslationKey.INV_ENDER_CLONED, enderCloneSrc.getName(), enderCloneDest.getName()));
+                player.sendMessage(Messages.of(translator, TranslationKey.INV_ENDER_CLONED, enderCloneSrc.getName(), enderCloneDest.getName()));
                 break;
 
             case "give":
                 if (!player.hasPermission("zn.inventory.give")) {
-                    player.sendMessage(translator.get(TranslationKey.CMD_NO_PERMISSION));
+                    player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
                     return;
                 }
                 if (args.length < 3 || args.length > 4) {
-                    player.sendMessage(translator.get(TranslationKey.INV_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_USAGE));
                     return;
                 }
                 Player giveTarget = player.getServer().getPlayerExact(args[1]);
                 if (giveTarget == null) {
-                    player.sendMessage(translator.get(TranslationKey.INV_OFFLINE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_OFFLINE));
                     return;
                 }
                 Material mat = Material.matchMaterial(args[2]);
                 if (mat == null) {
-                    player.sendMessage(translator.get(TranslationKey.ESS_INVALID_MATERIAL, args[2]));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ESS_INVALID_MATERIAL, args[2]));
                     return;
                 }
                 int amount = 1;
@@ -217,32 +222,32 @@ final class InventorySubcommand implements BasicCommand {
                     try {
                         amount = Integer.parseInt(args[3]);
                     } catch (NumberFormatException e) {
-                        player.sendMessage(translator.get(TranslationKey.INV_USAGE));
+                        player.sendMessage(Messages.of(translator, TranslationKey.INV_USAGE));
                         return;
                     }
                 }
                 ItemStack given = new ItemStack(mat, amount);
                 ThreadRouter.owner(plugin, giveTarget, () -> giveTarget.getInventory().addItem(given));
-                player.sendMessage(translator.get(TranslationKey.INV_GIVEN, amount + "x " + mat.name(), giveTarget.getName()));
+                player.sendMessage(Messages.of(translator, TranslationKey.INV_GIVEN, amount + "x " + mat.name(), giveTarget.getName()));
                 break;
 
             case "endergive":
                 if (!player.hasPermission("zn.inventory.give")) {
-                    player.sendMessage(translator.get(TranslationKey.CMD_NO_PERMISSION));
+                    player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
                     return;
                 }
                 if (args.length < 3 || args.length > 4) {
-                    player.sendMessage(translator.get(TranslationKey.INV_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_USAGE));
                     return;
                 }
                 Player enderGiveTarget = player.getServer().getPlayerExact(args[1]);
                 if (enderGiveTarget == null) {
-                    player.sendMessage(translator.get(TranslationKey.INV_OFFLINE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_OFFLINE));
                     return;
                 }
                 Material enderMat = Material.matchMaterial(args[2]);
                 if (enderMat == null) {
-                    player.sendMessage(translator.get(TranslationKey.ESS_INVALID_MATERIAL, args[2]));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ESS_INVALID_MATERIAL, args[2]));
                     return;
                 }
                 int enderAmount = 1;
@@ -250,31 +255,35 @@ final class InventorySubcommand implements BasicCommand {
                     try {
                         enderAmount = Integer.parseInt(args[3]);
                     } catch (NumberFormatException e) {
-                        player.sendMessage(translator.get(TranslationKey.INV_USAGE));
+                        player.sendMessage(Messages.of(translator, TranslationKey.INV_USAGE));
                         return;
                     }
                 }
                 ItemStack enderGiven = new ItemStack(enderMat, enderAmount);
                 ThreadRouter.owner(plugin, enderGiveTarget, () -> enderGiveTarget.getEnderChest().addItem(enderGiven));
-                player.sendMessage(translator.get(TranslationKey.INV_ENDER_GIVEN, enderAmount + "x " + enderMat.name(), enderGiveTarget.getName()));
+                player.sendMessage(Messages.of(translator, TranslationKey.INV_ENDER_GIVEN, enderAmount + "x " + enderMat.name(), enderGiveTarget.getName()));
                 break;
 
             case "rollback":
                 if (!player.hasPermission("zn.inventory.rollback")) {
-                    player.sendMessage(translator.get(TranslationKey.CMD_NO_PERMISSION));
+                    player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
+                    return;
+                }
+                if (args.length == 1 && plugin.dialogs().useDialogs()) {
+                    RollbackMenu.show(translator, player, 0);
                     return;
                 }
                 Player rollTarget = player;
                 if (args.length == 2) {
                     rollTarget = player.getServer().getPlayerExact(args[1]);
                     if (rollTarget == null) {
-                        player.sendMessage(translator.get(TranslationKey.INV_OFFLINE));
+                        player.sendMessage(Messages.of(translator, TranslationKey.INV_OFFLINE));
                         return;
                     }
                 }
                 DeathBackup.Snapshot snapshot = DeathBackup.BACKUPS.get(rollTarget.getUniqueId());
                 if (snapshot == null) {
-                    player.sendMessage(translator.get(TranslationKey.INV_EMPTY));
+                    player.sendMessage(Messages.of(translator, TranslationKey.INV_EMPTY));
                     return;
                 }
                 Player restored = rollTarget;
@@ -283,20 +292,20 @@ final class InventorySubcommand implements BasicCommand {
                     restored.getInventory().setArmorContents(DeathBackup.copy(snapshot.armor()));
                     restored.setLevel(snapshot.level());
                 });
-                player.sendMessage(translator.get(TranslationKey.INV_RESTORED));
+                player.sendMessage(Messages.of(translator, TranslationKey.INV_RESTORED));
                 break;
 
             case "reload":
                 if (!player.hasPermission("zn.inventory.admin")) {
-                    player.sendMessage(translator.get(TranslationKey.CMD_NO_PERMISSION));
+                    player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
                     return;
                 }
                 DeathBackup.BACKUPS.keySet().removeIf(id -> player.getServer().getPlayer(id) == null);
-                player.sendMessage(translator.get(TranslationKey.INV_RELOADED));
+                player.sendMessage(Messages.of(translator, TranslationKey.INV_RELOADED));
                 break;
 
             default:
-                player.sendMessage(translator.get(TranslationKey.CMD_UNKNOWN_SUB, sub));
+                player.sendMessage(Messages.of(translator, TranslationKey.CMD_UNKNOWN_SUB, sub));
                 break;
         }
     }

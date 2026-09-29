@@ -25,6 +25,8 @@ public final class EssentialsModule {
         plugin.getServer().getPluginManager().registerEvents(new EssentialsListener(plugin, data), plugin);
         
         EssentialsSubcommand command = new EssentialsSubcommand(plugin, data);
+        znCommand.registerCommand("utilities", "utils", command);
+        znCommand.registerCommand("util", "u", command);
         znCommand.registerCommand("essentials", "ess", command);
 
         plugin.permission("zn.essentials.admin", PermissionDefault.OP);

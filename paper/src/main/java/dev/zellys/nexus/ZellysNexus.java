@@ -46,38 +46,46 @@ public final class ZellysNexus extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        if (!getDataFolder().exists()) {
+            getDataFolder().mkdirs();
+        }
+        saveDefaultConfig();
+        String language = getConfig().getString("language", "en");
+        boolean useDialogs = getConfig().getBoolean("dialogs", true);
+
         long start = System.nanoTime();
-        translator = new Translator("en");
-        dialogs = new DialogManager(translator);
-        znCommand = new ZnRootCommand(translator);
+        translator = new Translator(language);
+        dialogs = new DialogManager();
+        dialogs.useDialogs(useDialogs);
+        znCommand = new ZnRootCommand(this, translator, dialogs);
         
         this.registerCommand("zn", znCommand);
         
         long translationMs = (System.nanoTime() - start) / 1_000_000;
         List<BootReport.Integration> integrations = List.of(
+                integration("PlaceholderAPI"),
                 integration("LuckPerms"),
                 integration("Geyser-Spigot"),
-                integration("Floodgate"),
-                integration("PlaceholderAPI"));
+                integration("Floodgate"));
         List<BootReport.Module> modules = new ArrayList<>();
         modules.add(new BootReport.Module("translation", true, translationMs));
-        modules.add(module("updater", () -> {
-            checkForUpdates();
-            return 0L;
-        }));
         modules.add(module("auth", () -> AuthModule.enable(this, znCommand)));
         modules.add(module("antibot", () -> AntibotModule.enable(this, znCommand)));
-        modules.add(module("tab", () -> {
-            long begun = System.nanoTime();
-            tab = TabModule.enable(this, znCommand);
-            return (System.nanoTime() - begun) / 1_000_000;
-        }));
         modules.add(module("essentials", () -> EssentialsModule.enable(this, znCommand)));
         modules.add(module("chat", () -> ChatModule.enable(this, znCommand)));
         modules.add(module("inventory", () -> InventoryModule.enable(this, znCommand)));
         modules.add(module("clans", () -> ClanModule.enable(this, znCommand)));
         modules.add(module("itemedit", () -> ItemEditModule.enable(this, znCommand)));
+        modules.add(module("tab", () -> {
+            long begun = System.nanoTime();
+            tab = TabModule.enable(this, znCommand);
+            return (System.nanoTime() - begun) / 1_000_000;
+        }));
         modules.add(module("integrations", () -> IntegrationsModule.enable(this, znCommand)));
+        modules.add(module("updater", () -> {
+            checkForUpdates();
+            return 0L;
+        }));
         modules.add(module("debug", () -> DebugModule.enable(this, znCommand)));
         BootReport report = new BootReport(getDescription().getVersion(), integrations, modules);
         getLogger().info(translator.get(TranslationKey.BOOT_VERSION, report.version()));
@@ -126,6 +134,19 @@ public final class ZellysNexus extends JavaPlugin {
 
     public ZnRootCommand znCommand() {
         return znCommand;
+    }
+
+    public void reloadConfiguration() {
+        reloadConfig();
+        String language = getConfig().getString("language", "en");
+        boolean useDialogs = getConfig().getBoolean("dialogs", true);
+        this.translator = new Translator(language);
+        if (this.dialogs != null) {
+            this.dialogs.useDialogs(useDialogs);
+        }
+        if (this.znCommand != null) {
+            this.znCommand.updateTranslator(this.translator);
+        }
     }
 
     public void permission(String node, PermissionDefault def) {

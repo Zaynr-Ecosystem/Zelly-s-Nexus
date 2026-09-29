@@ -16,6 +16,7 @@ import dev.zellys.nexus.common.store.YamlStore;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.thread.ThreadRouter;
+import dev.zellys.nexus.text.Messages;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.io.IOException;
@@ -59,9 +60,15 @@ final class DebugSubcommand implements BasicCommand {
     @Override
     public void execute(CommandSourceStack source, String[] args) {
         CommandSender sender = source.getSender();
+        if (args.length == 0 || (args.length == 1 && args[0].equalsIgnoreCase("menu"))) {
+            if (sender instanceof Player player && plugin.dialogs() != null && plugin.dialogs().useDialogs()) {
+                DebugMenu.show(translator, player);
+                return;
+            }
+        }
         String area = args.length == 0 ? "all" : args[0].toLowerCase(Locale.ROOT);
         if (args.length > 1 || (!area.equals("all") && !AREAS.contains(area))) {
-            sender.sendMessage(translator.get(TranslationKey.DEBUG_USAGE));
+            sender.sendMessage(Messages.of(translator, TranslationKey.DEBUG_USAGE));
             return;
         }
         Map<String, CompletableFuture<List<String>>> runs = new LinkedHashMap<>();
@@ -78,29 +85,33 @@ final class DebugSubcommand implements BasicCommand {
         for (Map.Entry<String, CompletableFuture<List<String>>> run : runs.entrySet()) {
             String name = run.getKey();
             List<String> failures = run.getValue().join();
-            lines.add(translator.get(TranslationKey.DEBUG_HEADER, name));
+            line(sender, lines, TranslationKey.DEBUG_HEADER, name);
             if (failures.isEmpty()) {
                 passed++;
-                lines.add(translator.get(TranslationKey.DEBUG_PASS, name));
+                line(sender, lines, TranslationKey.DEBUG_PASS, name);
             } else {
                 failed++;
                 for (String failure : failures) {
-                    lines.add(translator.get(TranslationKey.DEBUG_FAIL, name, failure));
+                    line(sender, lines, TranslationKey.DEBUG_FAIL, name, failure);
                 }
             }
         }
-        lines.add(translator.get(TranslationKey.DEBUG_SUMMARY, passed, failed, passed + failed));
-        lines.forEach(sender::sendMessage);
+        line(sender, lines, TranslationKey.DEBUG_SUMMARY, passed, failed, passed + failed);
         ThreadRouter.async(plugin, () -> {
             Path file = plugin.getDataFolder().toPath().resolve("debug").resolve("debug-" + STAMP.format(LocalDateTime.now()) + ".log");
             try {
                 Files.createDirectories(file.getParent());
                 Files.write(file, lines);
-                sender.sendMessage(translator.get(TranslationKey.DEBUG_REPORT_SAVED, file));
+                sender.sendMessage(Messages.of(translator, TranslationKey.DEBUG_REPORT_SAVED, file));
             } catch (IOException e) {
-                sender.sendMessage(translator.get(TranslationKey.DEBUG_REPORT_FAILED, e.getMessage()));
+                sender.sendMessage(Messages.of(translator, TranslationKey.DEBUG_REPORT_FAILED, e.getMessage()));
             }
         });
+    }
+
+    private void line(CommandSender sender, List<String> lines, TranslationKey key, Object... args) {
+        lines.add(translator.get(key, args));
+        sender.sendMessage(Messages.of(translator, key, args));
     }
 
     private CompletableFuture<List<String>> runArea(String area, CommandSender sender) {

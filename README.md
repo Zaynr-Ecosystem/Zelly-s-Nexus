@@ -19,9 +19,8 @@ Every module lives under one root command, `/zn`, with a short alias per module.
 
 | Module | Command | What it covers |
 |---|---|---|
-| Auth | `/zn auth` | Register, login, sessions, TOTP, PIN, captcha, premium auto-login |
-| Antibot | `/zn antibot` | Join throttle, name and blacklist checks, panic mode |
-| Essentials | `/zn essentials` | Spawn, homes, warps, teleport requests, kits, jails, mail, moderation |
+| Auth | `/zn auth` | Register, login, sessions, TOTP, PIN, captcha, premium auto-login, antibot protection |
+| Utilities | `/zn utils` | Spawn, homes, warps, teleport requests, kits, jails, mail, moderation |
 | Chat | `/zn chat` | Local and shout chat, item and inventory showcases |
 | Clans | `/zn clans` | Clans, ranks, alliances, wars, friendly fire, clan home |
 | Inventory | `/zn inventory` | Inventory and ender chest view, clear, clone, give, death rollback |

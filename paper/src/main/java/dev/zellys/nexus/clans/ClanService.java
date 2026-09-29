@@ -236,6 +236,11 @@ public final class ClanService {
         return ClanResult.OK;
     }
 
+    public synchronized String pendingInvite(UUID target) {
+        Invite invite = invites.get(target);
+        return invite == null || invite.expiry < Instant.now().getEpochSecond() ? null : invite.clan;
+    }
+
     public synchronized ClanResult accept(UUID target) {
         Invite invite = invites.get(target);
         if (invite == null || invite.expiry < Instant.now().getEpochSecond()) {

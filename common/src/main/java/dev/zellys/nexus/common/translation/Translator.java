@@ -10,13 +10,22 @@
 package dev.zellys.nexus.common.translation;
 
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.MissingFormatArgumentException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.yaml.snakeyaml.Yaml;
 
 public final class Translator {
     public static final String FALLBACK_LANGUAGE = "en";
+    private static final Pattern SPECIFIER = Pattern.compile("%(\\d+\\$)?[-#+ 0,(]*\\d*(?:\\.\\d+)?[a-zA-Z%]");
+
+    public record Part(String text, boolean value) {
+    }
 
     private final String activeLanguage;
     private final Map<String, String> english;
@@ -43,6 +52,41 @@ public final class Translator {
 
     public String get(TranslationKey key, Object... args) {
         return String.format(get(key), args);
+    }
+
+    public List<Part> parts(TranslationKey key, Object... args) {
+        String pattern = get(key);
+        if (args.length == 0) {
+            return List.of(new Part(pattern, false));
+        }
+        List<Part> parts = new ArrayList<>();
+        Matcher matcher = SPECIFIER.matcher(pattern);
+        int last = 0;
+        int next = 0;
+        while (matcher.find()) {
+            if (matcher.start() > last) {
+                parts.add(new Part(pattern.substring(last, matcher.start()), false));
+            }
+            String spec = matcher.group();
+            if (spec.equals("%%")) {
+                parts.add(new Part("%", false));
+            } else if (spec.equals("%n")) {
+                parts.add(new Part("\n", false));
+            } else {
+                String explicit = matcher.group(1);
+                int index = explicit == null ? next++ : Integer.parseInt(explicit.substring(0, explicit.length() - 1)) - 1;
+                if (index >= args.length) {
+                    throw new MissingFormatArgumentException(spec);
+                }
+                String plain = explicit == null ? spec : "%" + spec.substring(1 + explicit.length());
+                parts.add(new Part(String.format(plain, args[index]), true));
+            }
+            last = matcher.end();
+        }
+        if (last < pattern.length()) {
+            parts.add(new Part(pattern.substring(last), false));
+        }
+        return parts;
     }
 
     public int completion(String language) {

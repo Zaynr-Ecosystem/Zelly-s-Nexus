@@ -12,6 +12,7 @@ package dev.zellys.nexus.essentials;
 import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.thread.ThreadRouter;
+import dev.zellys.nexus.text.Messages;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -40,7 +41,7 @@ public final class EssentialsListener implements Listener {
     public void onAsyncChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
         if (data.muted.contains(player.getUniqueId())) {
-            player.sendMessage(plugin.translator().get(TranslationKey.ESS_MUTED_NOTICE));
+            player.sendMessage(Messages.of(plugin.translator(), TranslationKey.ESS_MUTED_NOTICE));
             event.setCancelled(true);
         }
     }

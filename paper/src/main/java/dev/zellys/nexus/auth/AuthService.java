@@ -37,10 +37,14 @@ public final class AuthService {
         NOT_REGISTERED,
         WRONG_PASSWORD,
         TOO_MANY_ACCOUNTS,
-        SHORT_PASSWORD
+        SHORT_PASSWORD,
+        WEAK_PASSWORD,
+        LOCKED_OUT
     }
 
     private final YamlStore store;
+    private final AuthSecurity security;
+    private final MojangResolver mojangResolver;
     private final Map<String, Map<String, Object>> users = new HashMap<>();
     private final Map<UUID, Long> sessions = new HashMap<>();
     private final Map<UUID, String> lastIp = new HashMap<>();
@@ -60,10 +64,23 @@ public final class AuthService {
         }
     }
 
-    @SuppressWarnings("unchecked")
     public AuthService(YamlStore store) {
+        this(store, new AuthSecurity(), new MojangResolver());
+    }
+
+    public AuthService(YamlStore store, AuthSecurity security, MojangResolver mojangResolver) {
         this.store = store;
+        this.security = security;
+        this.mojangResolver = mojangResolver;
         loadUsers();
+    }
+
+    public AuthSecurity security() {
+        return security;
+    }
+
+    public MojangResolver mojangResolver() {
+        return mojangResolver;
     }
 
     public synchronized void reload() {
@@ -89,8 +106,16 @@ public final class AuthService {
     }
 
     public synchronized AuthResult register(UUID uuid, String ip, String password) {
-        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
+        return register(uuid, ip, password, null);
+    }
+
+    public synchronized AuthResult register(UUID uuid, String ip, String password, String username) {
+        AuthSecurity.PasswordStrength strength = security.validatePassword(username, password);
+        if (strength == AuthSecurity.PasswordStrength.TOO_SHORT) {
             return AuthResult.SHORT_PASSWORD;
+        }
+        if (strength != AuthSecurity.PasswordStrength.OK) {
+            return AuthResult.WEAK_PASSWORD;
         }
         if (hasAccount(uuid)) {
             return AuthResult.ALREADY_REGISTERED;
@@ -106,21 +131,32 @@ public final class AuthService {
         users.put(uuid.toString(), data);
         persist();
         authenticate(uuid, ip);
+        security.reset(uuid, ip);
+        addLog(uuid, ip, "registered");
         return AuthResult.OK;
     }
 
     public synchronized AuthResult login(UUID uuid, String ip, String password) {
+        AuthSecurity.LockStatus lock = security.checkLock(uuid, ip);
+        if (lock.locked()) {
+            return AuthResult.LOCKED_OUT;
+        }
         Map<String, Object> data = users.get(uuid.toString());
         if (data == null) {
             return AuthResult.NOT_REGISTERED;
         }
         Object hash = data.get("hash");
         if (!(hash instanceof String) || !BCrypt.verifyer().verify(password.toCharArray(), ((String) hash).toCharArray()).verified) {
+            security.recordFailure(uuid, ip);
+            addLog(uuid, ip, "login_failed");
             return AuthResult.WRONG_PASSWORD;
         }
+        security.reset(uuid, ip);
         data.put("seen", Instant.now().getEpochSecond());
+        data.put("ip", ip);
         persist();
         authenticate(uuid, ip);
+        addLog(uuid, ip, "login_success");
         return AuthResult.OK;
     }
 
@@ -427,21 +463,37 @@ public final class AuthService {
     }
 
     public synchronized boolean autoLoginIfPremium(UUID uuid, String name, String ip) {
-        if (!hasAccount(uuid) || isAuthed(uuid, ip)) {
-            return isAuthed(uuid, ip);
-        }
-        String mode = accountMode(uuid);
-        if (mode.equals("cracked")) {
+        if (!hasAccount(uuid)) {
             return false;
         }
-        if (looksPremium(uuid, name)) {
+        return autoLoginIfPremium(uuid, name, ip, looksPremium(uuid, name));
+    }
+
+    public synchronized boolean autoLoginIfPremium(UUID uuid, String name, String ip, boolean isVerifiedOnline) {
+        if (isAuthed(uuid, ip)) {
+            return true;
+        }
+        String mode = accountMode(uuid);
+        if ("cracked".equals(mode)) {
+            return false;
+        }
+        if (isVerifiedOnline) {
             Map<String, Object> data = users.get(uuid.toString());
-            if (data != null) {
+            if (data == null) {
+                data = new HashMap<>();
+                data.put("hash", BCrypt.withDefaults().hashToString(10, UUID.randomUUID().toString().toCharArray()));
+                data.put("ip", ip);
+                data.put("mode", "premium");
                 data.put("seen", Instant.now().getEpochSecond());
-                persist();
+                users.put(uuid.toString(), data);
+            } else {
+                data.put("seen", Instant.now().getEpochSecond());
+                data.put("ip", ip);
             }
+            persist();
             authenticate(uuid, ip);
-            addLog(uuid, ip, "autologin");
+            security.reset(uuid, ip);
+            addLog(uuid, ip, "autologin_premium");
             return true;
         }
         return false;

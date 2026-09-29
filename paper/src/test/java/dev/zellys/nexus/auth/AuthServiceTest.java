@@ -186,4 +186,66 @@ public final class AuthServiceTest {
         assertEquals(2, service.purgeInactive(-1));
         assertNull(service.getEmail(old));
     }
+
+    @Test
+    void bruteForceLockoutTriggeredAfterFiveFailures() {
+        UUID id = UUID.randomUUID();
+        service.register(id, IP, "secret");
+        service.logout(id);
+
+        for (int i = 0; i < 4; i++) {
+            assertEquals(AuthResult.WRONG_PASSWORD, service.login(id, IP, "badpw" + i));
+        }
+        assertEquals(AuthResult.WRONG_PASSWORD, service.login(id, IP, "badpw4"));
+        assertEquals(AuthResult.LOCKED_OUT, service.login(id, IP, "secret"));
+        assertTrue(service.security().checkLock(id, IP).locked());
+        assertTrue(service.security().checkLock(id, IP).remainingSeconds() > 0);
+
+        service.security().reset(id, IP);
+        assertFalse(service.security().checkLock(id, IP).locked());
+        assertEquals(AuthResult.OK, service.login(id, IP, "secret"));
+    }
+
+    @Test
+    void weakPasswordRejection() {
+        UUID id = UUID.randomUUID();
+        assertEquals(AuthResult.WEAK_PASSWORD, service.register(id, IP, "123456", "Steve"));
+        assertEquals(AuthResult.WEAK_PASSWORD, service.register(id, IP, "Steve", "Steve"));
+        assertEquals(AuthResult.WEAK_PASSWORD, service.register(id, IP, "password", "Alex"));
+        assertEquals(AuthResult.OK, service.register(id, IP, "validSecret1", "Steve"));
+    }
+
+    @Test
+    void verifiedOnlineAutoProvisionsPremium() {
+        UUID id = UUID.randomUUID();
+        assertFalse(service.hasAccount(id));
+
+        assertTrue(service.autoLoginIfPremium(id, "Notch", IP, true));
+        assertTrue(service.hasAccount(id));
+        assertTrue(service.isAuthed(id, IP));
+        assertEquals("premium", service.accountMode(id));
+    }
+
+    @Test
+    void unverifiedOfflineCannotBypassPremiumAccount() {
+        UUID offline = AuthService.offlineUuid("Notch");
+        assertFalse(service.autoLoginIfPremium(offline, "Notch", IP, false));
+        assertFalse(service.hasAccount(offline));
+        assertFalse(service.isAuthed(offline, IP));
+    }
+
+    @Test
+    void mojangResolverParsesMojangResponse() {
+        String json = "{\"id\":\"069a79f444e94726a5bef2a2fce192ac\",\"name\":\"Notch\"}";
+        UUID parsed = MojangResolver.parseMojangUuid(json);
+        assertNotNull(parsed);
+        assertEquals(UUID.fromString("069a79f4-44e9-4726-a5be-f2a2fce192ac"), parsed);
+
+        MojangResolver resolver = new MojangResolver();
+        resolver.putCache("Notch", MojangResolver.MojangProfile.premium("Notch", parsed));
+        MojangResolver.MojangProfile cached = resolver.getCached("notch");
+        assertNotNull(cached);
+        assertTrue(cached.premium());
+        assertEquals(parsed, cached.id());
+    }
 }

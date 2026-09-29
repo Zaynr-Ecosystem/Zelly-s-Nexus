@@ -11,6 +11,7 @@ package dev.zellys.nexus.common.dialog;
 
 public final class DialogPalette {
     public static final int PASTEL_BLUE = 0x9CC4F5;
+    public static final int SHADOW_BLUE = 0x4F7FC4;
     public static final int SOFT_BLUE = 0xB9D6F7;
     public static final int PASTEL_MINT = 0xB5E6C8;
     public static final int PASTEL_CORAL = 0xF2B8B0;

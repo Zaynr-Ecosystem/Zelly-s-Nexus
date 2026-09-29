@@ -13,6 +13,7 @@ import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.thread.ThreadRouter;
+import dev.zellys.nexus.text.Messages;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
@@ -49,54 +50,58 @@ final class ItemEditSubcommand implements BasicCommand {
         }
 
         if (args.length == 0) {
-            player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+            if (dialogs != null && dialogs.useDialogs()) {
+                ItemEditor.show(translator, player);
+                return;
+            }
+            player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
             return;
         }
 
         String sub = args[0].toLowerCase(Locale.ROOT);
         
         if (sub.equals("menu")) {
-            if (dialogs != null) {
-                dialogs.show(player, new dev.zellys.nexus.common.dialog.ZDialog("itemedit-menu", TranslationKey.ITEMEDIT_USAGE, java.util.List.of(TranslationKey.ITEMEDIT_INFO)));
+            if (dialogs != null && dialogs.useDialogs()) {
+                ItemEditor.show(translator, player);
             } else {
-                player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
             }
             return;
         }
 
         if (sub.equals("import")) {
             if (args.length != 2) {
-                player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                 return;
             }
             try {
                 byte[] bytes = Base64.getDecoder().decode(args[1]);
                 ItemStack imported = ItemStack.deserializeBytes(bytes);
                 player.getInventory().addItem(imported);
-                player.sendMessage(translator.get(TranslationKey.ITEMEDIT_IMPORTED));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_IMPORTED));
             } catch (Exception e) {
-                player.sendMessage(translator.get(TranslationKey.ITEMEDIT_IMPORT_FAIL));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_IMPORT_FAIL));
             }
             return;
         }
 
         if (sub.equals("storage")) {
             if (args.length < 2) {
-                player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                 return;
             }
             String action = args[1].toLowerCase(Locale.ROOT);
             if (action.equals("list")) {
                 Set<String> keys = storage.list();
                 if (keys.isEmpty()) {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_STORAGE_EMPTY));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_STORAGE_EMPTY));
                 } else {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_STORAGE_LIST, String.join(", ", keys)));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_STORAGE_LIST, String.join(", ", keys)));
                 }
                 return;
             }
             if (args.length < 3) {
-                player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                 return;
             }
             String key = args[2];
@@ -104,30 +109,30 @@ final class ItemEditSubcommand implements BasicCommand {
                 case "save":
                     ItemStack hand = player.getInventory().getItemInMainHand();
                     if (hand.getType().isAir()) {
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_NO_ITEM));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_NO_ITEM));
                         return;
                     }
                     storage.save(key, hand);
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_STORAGE_SAVED, key));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_STORAGE_SAVED, key));
                     break;
                 case "get":
                     ItemStack retrieved = storage.get(key);
                     if (retrieved == null) {
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_STORAGE_NOT_FOUND, key));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_STORAGE_NOT_FOUND, key));
                     } else {
                         player.getInventory().addItem(retrieved);
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_STORAGE_LOADED, key));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_STORAGE_LOADED, key));
                     }
                     break;
                 case "delete":
                     if (storage.delete(key)) {
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_STORAGE_DELETED, key));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_STORAGE_DELETED, key));
                     } else {
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_STORAGE_NOT_FOUND, key));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_STORAGE_NOT_FOUND, key));
                     }
                     break;
                 default:
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                     break;
             }
             return;
@@ -135,7 +140,7 @@ final class ItemEditSubcommand implements BasicCommand {
 
         if (sub.equals("serveritem")) {
             if (args.length < 3) {
-                player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                 return;
             }
             String action = args[1].toLowerCase(Locale.ROOT);
@@ -143,22 +148,22 @@ final class ItemEditSubcommand implements BasicCommand {
             if (action.equals("create")) {
                 ItemStack hand = player.getInventory().getItemInMainHand();
                 if (hand.getType().isAir()) {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_NO_ITEM));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_NO_ITEM));
                     return;
                 }
                 storage.save(key, hand);
-                player.sendMessage(translator.get(TranslationKey.ITEMEDIT_SERVER_CREATED, key));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_SERVER_CREATED, key));
             } else if (action.equals("give")) {
                 ItemStack retrieved = storage.get(key);
                 if (retrieved == null) {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_STORAGE_NOT_FOUND, key));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_STORAGE_NOT_FOUND, key));
                     return;
                 }
                 Player target = player;
                 if (args.length >= 4) {
                     target = player.getServer().getPlayerExact(args[3]);
                     if (target == null) {
-                        player.sendMessage(translator.get(TranslationKey.ESS_PLAYER_OFFLINE));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ESS_PLAYER_OFFLINE));
                         return;
                     }
                 }
@@ -167,7 +172,7 @@ final class ItemEditSubcommand implements BasicCommand {
                     try {
                         amount = Integer.parseInt(args[4]);
                     } catch (NumberFormatException e) {
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                         return;
                     }
                 }
@@ -175,16 +180,16 @@ final class ItemEditSubcommand implements BasicCommand {
                 Player receiver = target;
                 ThreadRouter.owner(org.bukkit.plugin.java.JavaPlugin.getPlugin(dev.zellys.nexus.ZellysNexus.class), receiver,
                         () -> receiver.getInventory().addItem(retrieved));
-                player.sendMessage(translator.get(TranslationKey.ITEMEDIT_SERVER_GIVEN, key, target.getName()));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_SERVER_GIVEN, key, target.getName()));
             } else {
-                player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
             }
             return;
         }
 
         ItemStack item = player.getInventory().getItemInMainHand();
         if (item.getType().isAir()) {
-            player.sendMessage(translator.get(TranslationKey.ITEMEDIT_NO_ITEM));
+            player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_NO_ITEM));
             return;
         }
         ItemMeta meta = item.getItemMeta();
@@ -195,38 +200,38 @@ final class ItemEditSubcommand implements BasicCommand {
         switch (sub) {
             case "rename":
                 if (args.length < 2) {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                     return;
                 }
                 String name = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
                 meta.displayName(Component.text(name, TextColor.color(DialogPalette.TEXT_WHITE)));
                 item.setItemMeta(meta);
-                player.sendMessage(translator.get(TranslationKey.ITEMEDIT_RENAMED));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_RENAMED));
                 break;
 
             case "lore":
                 if (args.length < 2) {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                     return;
                 }
                 String loreAction = args[1].toLowerCase(Locale.ROOT);
                 if (loreAction.equals("clear")) {
                     meta.lore(null);
                     item.setItemMeta(meta);
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_LORE_CLEARED));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_LORE_CLEARED));
                 } else if (loreAction.equals("add")) {
                     if (args.length < 3) {
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                         return;
                     }
                     List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
                     lore.add(Component.text(String.join(" ", Arrays.copyOfRange(args, 2, args.length)), TextColor.color(DialogPalette.TEXT_GRAY)));
                     meta.lore(lore);
                     item.setItemMeta(meta);
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_LORE_SET));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_LORE_SET));
                 } else if (loreAction.equals("set")) {
                     if (args.length < 4) {
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                         return;
                     }
                     try {
@@ -238,33 +243,33 @@ final class ItemEditSubcommand implements BasicCommand {
                         lore.set(line, Component.text(String.join(" ", Arrays.copyOfRange(args, 3, args.length)), TextColor.color(DialogPalette.TEXT_GRAY)));
                         meta.lore(lore);
                         item.setItemMeta(meta);
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_LORE_SET));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_LORE_SET));
                     } catch (NumberFormatException e) {
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                     }
                 } else {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                 }
                 break;
 
             case "enchant":
                 if (args.length < 3) {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                     return;
                 }
                 try {
                     String enchName = args[1].toLowerCase(Locale.ROOT);
                     Enchantment ench = Registry.ENCHANTMENT.get(NamespacedKey.minecraft(enchName));
                     if (ench == null) {
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_ENCHANT_INVALID, args[1]));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_ENCHANT_INVALID, args[1]));
                         return;
                     }
                     int level = Integer.parseInt(args[2]);
                     meta.addEnchant(ench, level, true);
                     item.setItemMeta(meta);
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_ENCHANTED, ench.getKey().getKey(), level));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_ENCHANTED, ench.getKey().getKey(), level));
                 } catch (Exception e) {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_ENCHANT_INVALID, args[1]));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_ENCHANT_INVALID, args[1]));
                 }
                 break;
 
@@ -278,15 +283,15 @@ final class ItemEditSubcommand implements BasicCommand {
                 meta.setUnbreakable(isUnbreakable);
                 item.setItemMeta(meta);
                 if (isUnbreakable) {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_UNBREAKABLE_ON));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_UNBREAKABLE_ON));
                 } else {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_UNBREAKABLE_OFF));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_UNBREAKABLE_OFF));
                 }
                 break;
 
             case "attribute":
                 if (args.length < 3) {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                     return;
                 }
                 String attrAction = args[1].toLowerCase(Locale.ROOT);
@@ -294,24 +299,24 @@ final class ItemEditSubcommand implements BasicCommand {
                     try {
                         Attribute attr = Registry.ATTRIBUTE.get(NamespacedKey.minecraft(args[2].toLowerCase(Locale.ROOT)));
                         if (attr == null) {
-                            player.sendMessage(translator.get(TranslationKey.ITEMEDIT_ATTRIBUTE_INVALID, args[2]));
+                            player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_ATTRIBUTE_INVALID, args[2]));
                             return;
                         }
                         meta.removeAttributeModifier(attr);
                         item.setItemMeta(meta);
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_ATTRIBUTE_REMOVED, args[2]));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_ATTRIBUTE_REMOVED, args[2]));
                     } catch (Exception e) {
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_ATTRIBUTE_INVALID, args[2]));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_ATTRIBUTE_INVALID, args[2]));
                     }
                 } else if (attrAction.equals("add")) {
                     if (args.length < 4) {
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                         return;
                     }
                     try {
                         Attribute attr = Registry.ATTRIBUTE.get(NamespacedKey.minecraft(args[2].toLowerCase(Locale.ROOT)));
                         if (attr == null) {
-                            player.sendMessage(translator.get(TranslationKey.ITEMEDIT_ATTRIBUTE_INVALID, args[2]));
+                            player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_ATTRIBUTE_INVALID, args[2]));
                             return;
                         }
                         double amount = Double.parseDouble(args[3]);
@@ -327,43 +332,43 @@ final class ItemEditSubcommand implements BasicCommand {
                         AttributeModifier modifier = new AttributeModifier(NamespacedKey.minecraft("itemedit_" + System.currentTimeMillis()), amount, op, slotGroup);
                         meta.addAttributeModifier(attr, modifier);
                         item.setItemMeta(meta);
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_ATTRIBUTE_ADDED, args[2]));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_ATTRIBUTE_ADDED, args[2]));
                     } catch (Exception e) {
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_ATTRIBUTE_INVALID, args[2]));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_ATTRIBUTE_INVALID, args[2]));
                     }
                 } else {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                 }
                 break;
 
             case "custommodeldata":
                 if (args.length < 2) {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                     return;
                 }
                 try {
                     int cmd = Integer.parseInt(args[1]);
                     meta.setCustomModelData(cmd);
                     item.setItemMeta(meta);
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_MODEL_SET, cmd));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_MODEL_SET, cmd));
                 } catch (NumberFormatException e) {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                 }
                 break;
 
             case "flags":
                 if (args.length < 2) {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                     return;
                 }
                 String flagAction = args[1].toLowerCase(Locale.ROOT);
                 if (flagAction.equals("clear")) {
                     meta.removeItemFlags(meta.getItemFlags().toArray(new ItemFlag[0]));
                     item.setItemMeta(meta);
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_FLAGS_CLEARED));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_FLAGS_CLEARED));
                 } else if (flagAction.equals("add") || flagAction.equals("remove")) {
                     if (args.length < 3) {
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                         return;
                     }
                     try {
@@ -371,32 +376,31 @@ final class ItemEditSubcommand implements BasicCommand {
                         if (flagAction.equals("add")) {
                             meta.addItemFlags(flag);
                             item.setItemMeta(meta);
-                            player.sendMessage(translator.get(TranslationKey.ITEMEDIT_FLAGS_ADDED, flag.name()));
+                            player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_FLAGS_ADDED, flag.name()));
                         } else {
                             meta.removeItemFlags(flag);
                             item.setItemMeta(meta);
-                            player.sendMessage(translator.get(TranslationKey.ITEMEDIT_FLAGS_REMOVED, flag.name()));
+                            player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_FLAGS_REMOVED, flag.name()));
                         }
                     } catch (IllegalArgumentException e) {
-                        player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                     }
                 } else {
-                    player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                 }
                 break;
 
             case "info":
-                player.sendMessage(translator.get(TranslationKey.ITEMEDIT_INFO, item.getType().name()));
-                player.sendMessage(Component.text("Type: " + item.getType()));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_INFO, item.getType().name()));
                 if (meta.hasCustomModelData()) {
-                    player.sendMessage(Component.text("CMD: " + meta.getCustomModelData()));
+                    player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_INFO_MODEL, meta.getCustomModelData()));
                 }
-                player.sendMessage(Component.text("Flags: " + meta.getItemFlags()));
-                player.sendMessage(Component.text("Enchants: " + meta.getEnchants().keySet()));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_INFO_FLAGS, meta.getItemFlags()));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_INFO_ENCHANTS, meta.getEnchants().keySet().stream().map(e -> e.getKey().getKey()).toList()));
                 break;
 
             default:
-                player.sendMessage(translator.get(TranslationKey.ITEMEDIT_USAGE));
+                player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                 break;
         }
     }

@@ -43,8 +43,11 @@ public final class ClanServiceTest {
         assertEquals(ClanResult.EXISTS, service.create(UUID.randomUUID(), "Snowflakes"));
         assertEquals(ClanResult.ALREADY, service.create(owner, "Other"));
         assertEquals(ClanResult.SELF, service.invite(owner, owner));
+        assertNull(service.pendingInvite(member));
         assertEquals(ClanResult.OK, service.invite(owner, member));
+        assertEquals("Snowflakes", service.pendingInvite(member));
         assertEquals(ClanResult.OK, service.accept(member));
+        assertNull(service.pendingInvite(member));
         assertNotNull(service.clanOf(member));
         assertEquals(ClanResult.OK, service.kick(owner, member));
         assertNull(service.clanOf(member));

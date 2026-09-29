@@ -12,6 +12,7 @@ package dev.zellys.nexus.chat;
 import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.text.Messages;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.event.player.AsyncChatEvent;
@@ -108,50 +109,47 @@ final class ChatSubcommand implements BasicCommand {
         if (!(source.getSender() instanceof Player player)) {
             return;
         }
-        if (args.length == 0) {
-            player.sendMessage(translator.get(TranslationKey.CHAT_USAGE));
+        if (args.length == 0 || args[0].equalsIgnoreCase("menu")) {
+            if (dialogs != null && dialogs.useDialogs()) {
+                ChatMenu.show(translator, player, shoutEnabled, chatHidden);
+                return;
+            }
+            player.sendMessage(Messages.of(translator, TranslationKey.CHAT_USAGE));
             return;
         }
 
         String sub = args[0].toLowerCase();
         switch (sub) {
-            case "menu":
-                if (dialogs != null) {
-                    dialogs.show(player, new dev.zellys.nexus.common.dialog.ZDialog("chat-menu", TranslationKey.CHAT_MENU, java.util.List.of(TranslationKey.CHAT_USAGE)));
-                } else {
-                    player.sendMessage(translator.get(TranslationKey.CHAT_MENU));
-                }
-                break;
             case "shout":
                 if (args.length > 1) {
                     if (args[1].equalsIgnoreCase("on")) {
                         shoutEnabled.add(player.getUniqueId());
-                        player.sendMessage(translator.get(TranslationKey.CHAT_SHOUT_ON));
+                        player.sendMessage(Messages.of(translator, TranslationKey.CHAT_SHOUT_ON));
                     } else if (args[1].equalsIgnoreCase("off")) {
                         shoutEnabled.remove(player.getUniqueId());
-                        player.sendMessage(translator.get(TranslationKey.CHAT_SHOUT_OFF));
+                        player.sendMessage(Messages.of(translator, TranslationKey.CHAT_SHOUT_OFF));
                     }
                 } else {
                     if (shoutEnabled.contains(player.getUniqueId())) {
                         shoutEnabled.remove(player.getUniqueId());
-                        player.sendMessage(translator.get(TranslationKey.CHAT_SHOUT_OFF));
+                        player.sendMessage(Messages.of(translator, TranslationKey.CHAT_SHOUT_OFF));
                     } else {
                         shoutEnabled.add(player.getUniqueId());
-                        player.sendMessage(translator.get(TranslationKey.CHAT_SHOUT_ON));
+                        player.sendMessage(Messages.of(translator, TranslationKey.CHAT_SHOUT_ON));
                     }
                 }
                 break;
             case "toggle":
                 if (chatHidden.contains(player.getUniqueId())) {
                     chatHidden.remove(player.getUniqueId());
-                    player.sendMessage(translator.get(TranslationKey.CHAT_TOGGLE_OFF));
+                    player.sendMessage(Messages.of(translator, TranslationKey.CHAT_TOGGLE_OFF));
                 } else {
                     chatHidden.add(player.getUniqueId());
-                    player.sendMessage(translator.get(TranslationKey.CHAT_TOGGLE_ON));
+                    player.sendMessage(Messages.of(translator, TranslationKey.CHAT_TOGGLE_ON));
                 }
                 break;
             default:
-                player.sendMessage(translator.get(TranslationKey.CHAT_USAGE));
+                player.sendMessage(Messages.of(translator, TranslationKey.CHAT_USAGE));
                 break;
         }
     }

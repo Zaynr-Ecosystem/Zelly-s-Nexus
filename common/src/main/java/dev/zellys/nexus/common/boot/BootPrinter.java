@@ -16,63 +16,95 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class BootPrinter {
-    private static final int WIDTH = 41;
+    private static final char FILL = '█';
 
-    private static final String[] LOGO = {
-        "█████ █████ █     █     █   █   █   ███ ",
-        "    █ █     █     █     █   █   █  █    ",
-        "   █  ████  █     █      ███    █   ███ ",
-        "  █   █     █     █       █     █      █",
-        "█████ █████ █████ █████  ███    █   ███ "
+    private static final String[] FIRST_WORD = {
+        "███████░███████░██░     ██░     ██░   ██░██░███████░",
+        "░░░███░░██░░░░░░██░     ██░     ░██░ ██░░░░░██░░░░░░",
+        "  ███░░ █████░  ██░     ██░      ░████░░    ███████░",
+        " ███░░  ██░░░░  ██░     ██░       ░██░░     ░░░░░██░",
+        "███████░███████░███████░███████░   ██░      ███████░",
+        "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   ░░░      ░░░░░░░░"
     };
 
-    private static final String[] LOGO_LINE_2 = {
-        "█   █ █████ █   █ █   █  ███ ",
-        "██  █ █     █   █ █   █ █    ",
-        "█ █ █ ████   █ █  █   █  ███ ",
-        "█  ██ █     █   █ █   █     █",
-        "█   █ █████ █   █  ███   ███ "
+    private static final String[] SECOND_WORD = {
+        "███░   ██░███████░██░  ██░██░   ██░███████░",
+        "████░  ██░██░░░░░░░██░██░░██░   ██░██░░░░░░",
+        "██░██░ ██░█████░   ░███░░ ██░   ██░███████░",
+        "██░░██░██░██░░░░   ██░██░ ██░   ██░░░░░░██░",
+        "██░ ░████░███████░██░░ ██░░██████░░███████░",
+        "░░░  ░░░░░░░░░░░░░░░░  ░░░ ░░░░░░░ ░░░░░░░░"
     };
+
+    static final int WIDTH = FIRST_WORD[0].length();
 
     private BootPrinter() {
     }
 
     public static List<BootLine> render(BootReport report, Translator translator) {
         List<BootLine> lines = new ArrayList<>();
-        lines.add(new BootLine("", DialogPalette.TEXT_WHITE));
-        for (String row : LOGO) {
-            lines.add(new BootLine(row, DialogPalette.PASTEL_BLUE));
+        lines.add(blank());
+        for (String row : FIRST_WORD) {
+            lines.add(logoRow(center(row)));
         }
-        for (String row : LOGO_LINE_2) {
-            lines.add(new BootLine(row, DialogPalette.PASTEL_BLUE));
+        lines.add(blank());
+        for (String row : SECOND_WORD) {
+            lines.add(logoRow(center(row)));
         }
-        lines.add(new BootLine(center(translator.get(TranslationKey.BOOT_TAGLINE_1)), DialogPalette.TEXT_WHITE));
-        lines.add(new BootLine(center(translator.get(TranslationKey.BOOT_TAGLINE_2)), DialogPalette.TEXT_WHITE));
-        lines.add(new BootLine("", DialogPalette.TEXT_WHITE));
+        lines.add(blank());
+        lines.add(new BootLine(center(translator.get(TranslationKey.BOOT_TAGLINE_1)), DialogPalette.SOFT_BLUE));
+        lines.add(new BootLine(center(translator.get(TranslationKey.BOOT_TAGLINE_2)), DialogPalette.SOFT_BLUE));
+        lines.add(blank());
         lines.add(new BootLine(translator.get(TranslationKey.BOOT_DETECTING), DialogPalette.TEXT_WHITE));
+        lines.add(blank());
         for (BootReport.Integration integration : report.integrations()) {
-            lines.add(statusLine(integration.name(), integration.found()
-                    ? translator.get(TranslationKey.STATUS_FOUND)
-                    : translator.get(TranslationKey.STATUS_NOT_FOUND),
-                    integration.found()));
+            lines.add(integration.found()
+                    ? statusLine("  • ", DialogPalette.PASTEL_MINT, integration.name(), translator, TranslationKey.STATUS_FOUND, DialogPalette.PASTEL_MINT)
+                    : statusLine("  • ", DialogPalette.BULLET_YELLOW, integration.name(), translator, TranslationKey.STATUS_NOT_FOUND, DialogPalette.TEXT_GRAY));
         }
-        lines.add(new BootLine("", DialogPalette.TEXT_WHITE));
+        lines.add(blank());
         lines.add(new BootLine(translator.get(TranslationKey.BOOT_MANAGER), DialogPalette.TEXT_WHITE));
+        lines.add(blank());
         for (BootReport.Module module : report.modules()) {
-            lines.add(statusLine(module.name(), module.enabled()
-                    ? translator.get(TranslationKey.STATUS_LOADED_IN, module.millis())
-                    : translator.get(TranslationKey.STATUS_DISABLED),
-                    module.enabled()));
+            lines.add(module.enabled()
+                    ? statusLine("  • ", DialogPalette.PASTEL_MINT, module.name(), translator, TranslationKey.STATUS_LOADED_IN, DialogPalette.PASTEL_MINT, module.millis())
+                    : statusLine("  o ", DialogPalette.TEXT_GRAY, module.name(), translator, TranslationKey.STATUS_DISABLED, DialogPalette.PASTEL_GOLD));
         }
+        lines.add(blank());
         return lines;
     }
 
-    private static BootLine statusLine(String name, String status, boolean good) {
-        int color = good ? DialogPalette.PASTEL_MINT : DialogPalette.TEXT_GRAY;
-        return new BootLine(List.of(
-                new BootLine.Segment("• ", DialogPalette.BULLET_YELLOW),
-                new BootLine.Segment(dots(name) + " ", DialogPalette.TEXT_WHITE),
-                new BootLine.Segment(status, color)));
+    private static BootLine blank() {
+        return new BootLine("", DialogPalette.TEXT_WHITE);
+    }
+
+    static BootLine logoRow(String row) {
+        List<BootLine.Segment> segments = new ArrayList<>();
+        StringBuilder run = new StringBuilder();
+        int color = DialogPalette.PASTEL_BLUE;
+        for (char c : row.toCharArray()) {
+            int next = c == ' ' ? color : c == FILL ? DialogPalette.PASTEL_BLUE : DialogPalette.SHADOW_BLUE;
+            if (next != color && !run.isEmpty()) {
+                segments.add(new BootLine.Segment(run.toString(), color));
+                run.setLength(0);
+            }
+            color = next;
+            run.append(c);
+        }
+        segments.add(new BootLine.Segment(run.toString(), color));
+        return new BootLine(segments);
+    }
+
+    private static BootLine statusLine(String bullet, int bulletColor, String name, Translator translator,
+            TranslationKey status, int statusColor, Object... args) {
+        List<BootLine.Segment> segments = new ArrayList<>();
+        segments.add(new BootLine.Segment(bullet, bulletColor));
+        segments.add(new BootLine.Segment(name, DialogPalette.TEXT_WHITE));
+        segments.add(new BootLine.Segment(dots(name) + " ", DialogPalette.TEXT_GRAY));
+        for (Translator.Part part : translator.parts(status, args)) {
+            segments.add(new BootLine.Segment(part.text(), statusColor));
+        }
+        return new BootLine(segments);
     }
 
     static String center(String text) {
@@ -81,10 +113,7 @@ public final class BootPrinter {
     }
 
     static String dots(String name) {
-        StringBuilder out = new StringBuilder(name);
-        while (out.length() < 20) {
-            out.append('.');
-        }
-        return out.toString();
+        int pad = Math.max(0, 20 - name.length());
+        return ".".repeat(pad);
     }
 }

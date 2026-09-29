@@ -26,10 +26,7 @@ class BootPrinterTest {
                 List.of(new BootReport.Module("translation", true, 3),
                         new BootReport.Module("auth", false, 0)));
         List<BootLine> lines = BootPrinter.render(report, translator);
-        String all = lines.stream()
-                .flatMap(line -> line.segments().stream())
-                .map(BootLine.Segment::text)
-                .reduce("", (a, b) -> a + "\n" + b);
+        String all = String.join("\n", lines.stream().map(BootPrinterTest::text).toList());
         assertTrue(all.contains("███"));
         assertTrue(all.contains("Modular Server Ecosystem"));
         assertTrue(all.contains("LuckPerms"));
@@ -37,7 +34,37 @@ class BootPrinterTest {
         assertTrue(all.contains("loaded in 3ms"));
         assertTrue(all.contains("disabled"));
         assertEquals(DialogPalette.PASTEL_BLUE, lines.get(1).segments().get(0).color());
-        assertEquals(DialogPalette.BULLET_YELLOW, lines.get(15).segments().get(0).color());
-        assertEquals(DialogPalette.TEXT_GRAY, lines.get(15).segments().get(2).color());
+        assertTrue(lines.get(1).segments().stream().anyMatch(s -> s.color() == DialogPalette.SHADOW_BLUE));
+        BootLine integration = line(lines, "LuckPerms");
+        assertEquals(DialogPalette.BULLET_YELLOW, integration.segments().get(0).color());
+        assertEquals(DialogPalette.TEXT_GRAY, integration.segments().get(2).color());
+        BootLine loaded = line(lines, "translation");
+        assertEquals(DialogPalette.PASTEL_MINT, loaded.segments().get(0).color());
+        assertTrue(loaded.segments().stream().anyMatch(s -> s.text().equals("3") && s.color() == DialogPalette.PASTEL_MINT));
+        BootLine disabled = line(lines, "auth");
+        assertEquals("  o ", disabled.segments().get(0).text());
+        assertTrue(disabled.segments().stream().anyMatch(s -> s.text().equals("disabled") && s.color() == DialogPalette.PASTEL_GOLD));
+        assertTrue(lines.get(lines.size() - 1).segments().get(0).text().isEmpty());
+    }
+
+    @Test
+    void logoRowsShareOneWidthAndAreCentered() {
+        List<BootLine> lines = BootPrinter.render(new BootReport("0", List.of(), List.of()), new Translator("en"));
+        for (int row = 1; row <= 6; row++) {
+            assertEquals(BootPrinter.WIDTH, text(lines.get(row)).length());
+        }
+        for (int row = 8; row <= 13; row++) {
+            String text = text(lines.get(row));
+            int pad = text.length() - text.stripLeading().length();
+            assertEquals((BootPrinter.WIDTH - text.stripLeading().length()) / 2, pad);
+        }
+    }
+
+    private static BootLine line(List<BootLine> lines, String name) {
+        return lines.stream().filter(l -> text(l).contains(name + ".")).findFirst().orElseThrow();
+    }
+
+    private static String text(BootLine line) {
+        return line.segments().stream().map(BootLine.Segment::text).reduce("", String::concat);
     }
 }
