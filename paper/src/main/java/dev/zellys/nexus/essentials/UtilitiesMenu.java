@@ -14,96 +14,119 @@
  */
 package dev.zellys.nexus.essentials;
 
-import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.dialog.DialogPager;
+import dev.zellys.nexus.dialog.DialogScreen;
 import dev.zellys.nexus.dialog.PaperDialogs;
+import dev.zellys.nexus.essentials.commands.DomainCommands;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import org.bukkit.GameMode;
-import org.bukkit.Location;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
-final class UtilitiesMenu {
+public final class UtilitiesMenu {
     private UtilitiesMenu() {
     }
 
-    static void showMain(Translator translator, ZellysNexus plugin, EssentialsData data, Player player) {
-        List<PaperDialogs.Button> buttons = List.of(
-                new PaperDialogs.Button(
-                        PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_TELEPORTS, DialogPalette.SOFT_BLUE),
-                        view -> showTeleports(translator, plugin, data, player)),
-                new PaperDialogs.Button(
-                        PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_ACTIONS, DialogPalette.SOFT_BLUE),
-                        view -> showActions(translator, plugin, data, player)),
-                new PaperDialogs.Button(
-                        PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_KITS, DialogPalette.SOFT_BLUE),
-                        view -> showKits(translator, plugin, data, player, 0)),
-                new PaperDialogs.Button(
-                        PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_SERVER, DialogPalette.SOFT_BLUE),
-                        view -> showServer(translator, plugin, data, player)),
-                PaperDialogs.Button.blank(),
-                PaperDialogs.close(translator));
-
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_UTILS_TITLE),
-                List.of(PaperDialogs.text(translator, TranslationKey.DIALOG_UTILS_BODY)),
-                List.of(),
-                buttons,
-                PaperDialogs.COLUMNS);
+    private static boolean can(EssentialsSubcommand utils, Player player, String action) {
+        DomainCommands domain = utils.domainOf(action);
+        return domain != null && domain.hasPermission(player, action);
     }
 
-    static void showTeleports(Translator translator, ZellysNexus plugin, EssentialsData data, Player player) {
-        List<PaperDialogs.Button> buttons = new ArrayList<>();
+    public static void showMain(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player) {
+        showMain(translator, utils, data, player, null);
+    }
 
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_SPAWN, DialogPalette.SOFT_BLUE),
-                view -> player.performCommand("zn utils spawn")));
+    public static void showMain(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, @Nullable Runnable back) {
+        Runnable self = () -> showMain(translator, utils, data, player, back);
+        DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_UTILS_TITLE)
+                .header(TranslationKey.DIALOG_UTILS_BODY)
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .columns(2);
 
-        if (player.hasPermission("zn.essentials.admin")) {
-            buttons.add(new PaperDialogs.Button(
+        screen.button(new PaperDialogs.Button(
+                PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_TELEPORTS, DialogPalette.SOFT_BLUE),
+                view -> showTeleports(translator, utils, data, player, self)));
+
+        screen.button(new PaperDialogs.Button(
+                PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_ACTIONS, DialogPalette.SOFT_BLUE),
+                view -> showActions(translator, utils, data, player, self)));
+
+        if (can(utils, player, "kit")) {
+            screen.button(new PaperDialogs.Button(
+                    PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_KITS, DialogPalette.SOFT_BLUE),
+                    view -> showKits(translator, utils, data, player, 0, self)));
+        }
+
+        screen.button(new PaperDialogs.Button(
+                PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_SERVER, DialogPalette.SOFT_BLUE),
+                view -> showServer(translator, utils, data, player, self)));
+
+        screen.back(back);
+        screen.open(player);
+    }
+
+    public static void showTeleports(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player) {
+        showTeleports(translator, utils, data, player, null);
+    }
+
+    public static void showTeleports(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, @Nullable Runnable back) {
+        Runnable self = () -> showTeleports(translator, utils, data, player, back);
+        DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_UTILS_TELEPORTS)
+                .header(TranslationKey.DIALOG_UTILS_BODY)
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .columns(2);
+
+        if (can(utils, player, "spawn")) {
+            screen.button(new PaperDialogs.Button(
+                    PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_SPAWN, DialogPalette.SOFT_BLUE),
+                    view -> player.performCommand("zn utils spawn")));
+        }
+
+        if (can(utils, player, "setspawn")) {
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_SET_SPAWN, DialogPalette.PASTEL_MINT),
                     view -> player.performCommand("zn utils setspawn")));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
         }
 
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_HOMES_TITLE, DialogPalette.SOFT_BLUE),
-                view -> showHomes(translator, plugin, data, player, 0)));
-
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_WARPS_TITLE, DialogPalette.SOFT_BLUE),
-                view -> showWarps(translator, plugin, data, player, 0)));
-
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_TPR, DialogPalette.SOFT_BLUE),
-                view -> player.performCommand("zn utils tpr")));
-
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_BACK, DialogPalette.SOFT_BLUE),
-                view -> player.performCommand("zn utils back")));
-
-        while (buttons.size() % PaperDialogs.COLUMNS != 0) {
-            buttons.add(PaperDialogs.Button.blank());
+        if (can(utils, player, "home")) {
+            screen.button(new PaperDialogs.Button(
+                    PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_HOMES_TITLE, DialogPalette.SOFT_BLUE),
+                    view -> showHomes(translator, utils, data, player, 0, self)));
         }
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_BACK, DialogPalette.TEXT_WHITE),
-                view -> showMain(translator, plugin, data, player)));
-        buttons.add(PaperDialogs.close(translator));
-        buttons.add(PaperDialogs.Button.blank());
 
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_UTILS_TELEPORTS),
-                List.of(PaperDialogs.text(translator, TranslationKey.DIALOG_UTILS_BODY)),
-                List.of(),
-                buttons,
-                PaperDialogs.COLUMNS);
+        if (can(utils, player, "warp")) {
+            screen.button(new PaperDialogs.Button(
+                    PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_WARPS_TITLE, DialogPalette.SOFT_BLUE),
+                    view -> showWarps(translator, utils, data, player, 0, self)));
+        }
+
+        if (can(utils, player, "tpr")) {
+            screen.button(new PaperDialogs.Button(
+                    PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_TPR, DialogPalette.SOFT_BLUE),
+                    view -> player.performCommand("zn utils tpr")));
+        }
+
+        if (can(utils, player, "back")) {
+            screen.button(new PaperDialogs.Button(
+                    PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_BACK, DialogPalette.SOFT_BLUE),
+                    view -> player.performCommand("zn utils back")));
+        }
+
+        screen.back(back, TranslationKey.DIALOG_UTILS_TITLE);
+        screen.open(player);
     }
 
-    static void showHomes(Translator translator, ZellysNexus plugin, EssentialsData data, Player player, int page) {
+    public static void showHomes(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, int page) {
+        showHomes(translator, utils, data, player, page, null);
+    }
+
+    public static void showHomes(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, int page, @Nullable Runnable back) {
         Object raw = data.homesData.get(player.getUniqueId().toString());
         List<PaperDialogs.Button> entries = new ArrayList<>();
         if (raw instanceof Map<?, ?> userHomes) {
@@ -114,172 +137,165 @@ final class UtilitiesMenu {
                         view -> player.performCommand("zn utils home " + name)));
             }
         }
-        int pages = PaperDialogs.pages(entries.size());
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_UTILS_HOMES_TITLE),
-                List.of(PaperDialogs.text(translator, entries.isEmpty() ? TranslationKey.DIALOG_UTILS_NO_HOMES : TranslationKey.DIALOG_PAGE, Math.min(page, pages - 1) + 1, pages)),
-                List.of(),
-                PaperDialogs.page(translator, entries, page,
-                        new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_BACK, DialogPalette.TEXT_WHITE),
-                                view -> showTeleports(translator, plugin, data, player)),
-                        next -> showHomes(translator, plugin, data, player, next)),
-                PaperDialogs.COLUMNS);
+
+        DialogPager.show(
+                player,
+                translator,
+                Component.text(translator.get(TranslationKey.DIALOG_UTILS_HOMES_TITLE), TextColor.color(DialogPalette.PASTEL_BLUE)),
+                null,
+                TranslationKey.DIALOG_UTILS_NO_HOMES,
+                entries,
+                page,
+                back,
+                TranslationKey.DIALOG_UTILS_TELEPORTS,
+                next -> showHomes(translator, utils, data, player, next, back)
+        );
     }
 
-    static void showWarps(Translator translator, ZellysNexus plugin, EssentialsData data, Player player, int page) {
+    public static void showWarps(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, int page) {
+        showWarps(translator, utils, data, player, page, null);
+    }
+
+    public static void showWarps(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, int page, @Nullable Runnable back) {
         List<PaperDialogs.Button> entries = new ArrayList<>();
         for (String warp : data.warpsData.keySet()) {
             entries.add(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_MEMBER, DialogPalette.TEXT_WHITE, warp, "Warp"),
                     view -> player.performCommand("zn utils warp " + warp)));
         }
-        int pages = PaperDialogs.pages(entries.size());
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_UTILS_WARPS_TITLE),
-                List.of(PaperDialogs.text(translator, entries.isEmpty() ? TranslationKey.DIALOG_UTILS_NO_WARPS : TranslationKey.DIALOG_PAGE, Math.min(page, pages - 1) + 1, pages)),
-                List.of(),
-                PaperDialogs.page(translator, entries, page,
-                        new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_BACK, DialogPalette.TEXT_WHITE),
-                                view -> showTeleports(translator, plugin, data, player)),
-                        next -> showWarps(translator, plugin, data, player, next)),
-                PaperDialogs.COLUMNS);
+
+        DialogPager.show(
+                player,
+                translator,
+                Component.text(translator.get(TranslationKey.DIALOG_UTILS_WARPS_TITLE), TextColor.color(DialogPalette.PASTEL_BLUE)),
+                null,
+                TranslationKey.DIALOG_UTILS_NO_WARPS,
+                entries,
+                page,
+                back,
+                TranslationKey.DIALOG_UTILS_TELEPORTS,
+                next -> showWarps(translator, utils, data, player, next, back)
+        );
     }
 
-    static void showActions(Translator translator, ZellysNexus plugin, EssentialsData data, Player player) {
-        List<PaperDialogs.Button> buttons = new ArrayList<>();
+    public static void showActions(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player) {
+        showActions(translator, utils, data, player, null);
+    }
 
-        if (player.hasPermission("zn.essentials.heal")) {
-            buttons.add(new PaperDialogs.Button(
+    public static void showActions(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, @Nullable Runnable back) {
+        DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_UTILS_ACTIONS)
+                .header(TranslationKey.DIALOG_UTILS_BODY)
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .columns(2);
+
+        if (can(utils, player, "heal")) {
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_HEAL, DialogPalette.PASTEL_MINT),
                     view -> player.performCommand("zn utils heal")));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
         }
 
-        if (player.hasPermission("zn.essentials.feed")) {
-            buttons.add(new PaperDialogs.Button(
+        if (can(utils, player, "feed")) {
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_FEED, DialogPalette.PASTEL_MINT),
                     view -> player.performCommand("zn utils feed")));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
         }
 
-        if (player.hasPermission("zn.essentials.fly")) {
-            buttons.add(PaperDialogs.toggle(translator, TranslationKey.DIALOG_UTILS_FLY, player.getAllowFlight(), view -> {
+        if (can(utils, player, "fly")) {
+            screen.button(PaperDialogs.toggle(translator, TranslationKey.DIALOG_UTILS_FLY, player.getAllowFlight(), view -> {
                 player.performCommand("zn utils fly");
-                showActions(translator, plugin, data, player);
+                showActions(translator, utils, data, player, back);
             }));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
         }
 
-        if (player.hasPermission("zn.essentials.workbench")) {
-            buttons.add(new PaperDialogs.Button(
+        if (can(utils, player, "workbench")) {
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_WORKBENCH, DialogPalette.SOFT_BLUE),
                     view -> player.performCommand("zn utils workbench")));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
         }
 
-        if (player.hasPermission("zn.essentials.anvil")) {
-            buttons.add(new PaperDialogs.Button(
-                    PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_ANVIL, DialogPalette.SOFT_BLUE),
-                    view -> player.performCommand("zn utils anvil")));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
-        }
-
-        if (player.hasPermission("zn.essentials.enderchest")) {
-            buttons.add(new PaperDialogs.Button(
+        if (can(utils, player, "enderchest")) {
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_ENDERCHEST, DialogPalette.SOFT_BLUE),
                     view -> player.performCommand("zn utils enderchest")));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
         }
 
-        while (buttons.size() % PaperDialogs.COLUMNS != 0) {
-            buttons.add(PaperDialogs.Button.blank());
-        }
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_BACK, DialogPalette.TEXT_WHITE),
-                view -> showMain(translator, plugin, data, player)));
-        buttons.add(PaperDialogs.close(translator));
-        buttons.add(PaperDialogs.Button.blank());
-
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_UTILS_ACTIONS),
-                List.of(PaperDialogs.text(translator, TranslationKey.DIALOG_UTILS_BODY)),
-                List.of(),
-                buttons,
-                PaperDialogs.COLUMNS);
+        screen.back(back, TranslationKey.DIALOG_UTILS_TITLE);
+        screen.open(player);
     }
 
-    static void showKits(Translator translator, ZellysNexus plugin, EssentialsData data, Player player, int page) {
+    public static void showKits(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, int page) {
+        showKits(translator, utils, data, player, page, null);
+    }
+
+    public static void showKits(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, int page, @Nullable Runnable back) {
         List<PaperDialogs.Button> entries = new ArrayList<>();
         for (String kit : data.kits.keySet()) {
             entries.add(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_MEMBER, DialogPalette.TEXT_WHITE, kit, "Kit"),
                     view -> player.performCommand("zn utils kit " + kit)));
         }
-        int pages = PaperDialogs.pages(entries.size());
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_UTILS_KITS_TITLE),
-                List.of(PaperDialogs.text(translator, entries.isEmpty() ? TranslationKey.DIALOG_UTILS_NO_KITS : TranslationKey.DIALOG_PAGE, Math.min(page, pages - 1) + 1, pages)),
-                List.of(),
-                PaperDialogs.page(translator, entries, page,
-                        new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_BACK, DialogPalette.TEXT_WHITE),
-                                view -> showMain(translator, plugin, data, player)),
-                        next -> showKits(translator, plugin, data, player, next)),
-                PaperDialogs.COLUMNS);
+
+        DialogPager.show(
+                player,
+                translator,
+                Component.text(translator.get(TranslationKey.DIALOG_UTILS_KITS_TITLE), TextColor.color(DialogPalette.PASTEL_BLUE)),
+                null,
+                TranslationKey.DIALOG_UTILS_NO_KITS,
+                entries,
+                page,
+                back,
+                TranslationKey.DIALOG_UTILS_TITLE,
+                next -> showKits(translator, utils, data, player, next, back)
+        );
     }
 
-    static void showServer(Translator translator, ZellysNexus plugin, EssentialsData data, Player player) {
-        List<PaperDialogs.Button> buttons = new ArrayList<>();
+    public static void showServer(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player) {
+        showServer(translator, utils, data, player, null);
+    }
 
-        if (player.hasPermission("zn.essentials.admin")) {
-            buttons.add(new PaperDialogs.Button(
+    public static void showServer(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, @Nullable Runnable back) {
+        DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_UTILS_SERVER)
+                .header(TranslationKey.DIALOG_UTILS_BODY)
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .columns(2);
+
+        if (can(utils, player, "time")) {
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_TIME_DAY, DialogPalette.SOFT_BLUE),
                     view -> player.performCommand("zn utils time day")));
 
-            buttons.add(new PaperDialogs.Button(
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_TIME_NIGHT, DialogPalette.SOFT_BLUE),
                     view -> player.performCommand("zn utils time night")));
+        }
 
-            buttons.add(new PaperDialogs.Button(
+        if (can(utils, player, "weather")) {
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_WEATHER_CLEAR, DialogPalette.SOFT_BLUE),
-                    view -> player.performCommand("zn utils weather sun")));
+                    view -> player.performCommand("zn utils weather clear")));
 
-            buttons.add(new PaperDialogs.Button(
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_WEATHER_RAIN, DialogPalette.SOFT_BLUE),
                     view -> player.performCommand("zn utils weather rain")));
+        }
 
-            buttons.add(new PaperDialogs.Button(
+        if (can(utils, player, "gamemode")) {
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_GAMEMODE_TITLE, DialogPalette.SOFT_BLUE, "Survival"),
                     view -> player.performCommand("zn utils gamemode survival")));
 
-            buttons.add(new PaperDialogs.Button(
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_GAMEMODE_TITLE, DialogPalette.SOFT_BLUE, "Creative"),
                     view -> player.performCommand("zn utils gamemode creative")));
+        }
 
-            buttons.add(new PaperDialogs.Button(
+        if (can(utils, player, "vanish")) {
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_VANISH, DialogPalette.PASTEL_CORAL, "Toggle"),
                     view -> player.performCommand("zn utils vanish")));
         }
 
-        while (buttons.size() % PaperDialogs.COLUMNS != 0) {
-            buttons.add(PaperDialogs.Button.blank());
-        }
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_BACK, DialogPalette.TEXT_WHITE),
-                view -> showMain(translator, plugin, data, player)));
-        buttons.add(PaperDialogs.close(translator));
-        buttons.add(PaperDialogs.Button.blank());
-
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_UTILS_SERVER),
-                List.of(PaperDialogs.text(translator, TranslationKey.DIALOG_UTILS_BODY)),
-                List.of(),
-                buttons,
-                PaperDialogs.COLUMNS);
+        screen.back(back, TranslationKey.DIALOG_UTILS_TITLE);
+        screen.open(player);
     }
 }

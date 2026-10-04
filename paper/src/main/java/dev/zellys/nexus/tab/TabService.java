@@ -13,6 +13,7 @@ import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.config.NexusConfig;
 import dev.zellys.nexus.thread.ThreadRouter;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,17 +27,18 @@ import org.bukkit.scoreboard.Team;
 
 public final class TabService {
     private final ZellysNexus plugin;
-    private final Translator translator;
     private final String version;
+    private final NexusConfig.TabSettings settings;
     private final Map<UUID, BossBar> bars = new HashMap<>();
 
-    public TabService(ZellysNexus plugin, Translator translator, String version) {
+    public TabService(ZellysNexus plugin, String version, NexusConfig.TabSettings settings) {
         this.plugin = plugin;
-        this.translator = translator;
+        this.settings = settings;
         this.version = version;
     }
 
     public void apply(Player player) {
+        Translator translator = plugin.translator();
         player.sendPlayerListHeaderAndFooter(
                 Component.text(translator.get(TranslationKey.TAB_HEADER),
                         TextColor.color(DialogPalette.PASTEL_BLUE)),
@@ -51,10 +53,10 @@ public final class TabService {
         BossBar bar = BossBar.bossBar(
                 Component.text(translator.get(TranslationKey.TAB_HEADER),
                         TextColor.color(DialogPalette.PASTEL_BLUE)),
-                1.0f, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
+                1.0f, settings.bossbarColor(), settings.bossbarOverlay());
         bars.put(player.getUniqueId(), bar);
         player.showBossBar(bar);
-        ThreadRouter.ownerLater(plugin, player, 200L, () -> {
+        ThreadRouter.ownerLater(plugin, player, settings.bossbarDurationTicks(), () -> {
             player.hideBossBar(bar);
             bars.remove(player.getUniqueId());
         });

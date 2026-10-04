@@ -10,26 +10,43 @@
 package dev.zellys.nexus.clans;
 
 import dev.zellys.nexus.ZellysNexus;
+import dev.zellys.nexus.command.MenuRegistry;
+import dev.zellys.nexus.command.ZnRootCommand;
+import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.store.YamlStore;
+import dev.zellys.nexus.common.translation.TranslationKey;
+import dev.zellys.nexus.config.NexusConfig;
+import dev.zellys.nexus.command.SubcommandHandler;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.bukkit.permissions.PermissionDefault;
 
 public final class ClanModule {
     private ClanModule() {
     }
 
-    public static long enable(ZellysNexus plugin) {
-        return enable(plugin, plugin.znCommand());
-    }
-
-    public static long enable(ZellysNexus plugin, dev.zellys.nexus.command.ZnRootCommand znCommand) {
+    public static long enable(ZellysNexus plugin, ZnRootCommand znCommand, NexusConfig.ClanSettings settings) {
         long start = System.nanoTime();
-        ClanService service = new ClanService(
-                new YamlStore(plugin.getDataFolder().toPath().resolve("clans.yml")));
+        ClanService service = new ClanService(new YamlStore(plugin.getDataFolder().toPath().resolve("clans.yml")), settings.inviteSeconds(), settings.maxNameLength(), settings.friendlyFireDefault());
         plugin.getServer().getPluginManager().registerEvents(new ClanListener(service), plugin);
-        ClanSubcommand cmd = new ClanSubcommand(plugin.translator(), service, plugin.dialogs());
-        plugin.registerCommand("clan", cmd);
+        ClanSubcommand cmd = new ClanSubcommand(plugin::translator, service, plugin.dialogs());
         if (znCommand != null) {
-            znCommand.registerCommand("clans", "clan", cmd);
+            znCommand.registerHandler("clans", "clan", cmd);
+            znCommand.menuRegistry().register(new MenuRegistry.MenuEntry(
+                    "clans",
+                    TranslationKey.DIALOG_ROOT_CLANS,
+                    TranslationKey.DIALOG_ROOT_CLANS_TIP,
+                    DialogPalette.PASTEL_MINT,
+                    cmd::canUse,
+                    60,
+                    (player, back) -> ClanMenu.show(plugin.translator(), service, player, back)
+            ));
         }
+        plugin.permission(ClanSubcommand.PLAYER_PERMISSION, PermissionDefault.TRUE);
+        plugin.registerRootAlias("clan", cmd);
+        Map<String, SubcommandHandler> aliases = new LinkedHashMap<>();
+        aliases.put("clans", cmd);
+        plugin.registerRootAliases(aliases);
         return (System.nanoTime() - start) / 1_000_000;
     }
 }

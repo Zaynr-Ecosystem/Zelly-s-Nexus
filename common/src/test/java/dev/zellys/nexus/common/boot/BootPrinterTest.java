@@ -48,6 +48,22 @@ class BootPrinterTest {
     }
 
     @Test
+    void renderHandlesFailedModuleAndSummary() {
+        Translator translator = new Translator("en");
+        BootReport report = new BootReport("0.1.0-alpha",
+                List.of(),
+                List.of(new BootReport.Module("core", BootReport.State.LOADED, 5),
+                        new BootReport.Module("clans", BootReport.State.FAILED, 0),
+                        new BootReport.Module("debug", BootReport.State.DISABLED, 0)));
+        List<BootLine> lines = BootPrinter.render(report, translator);
+        String all = String.join("\n", lines.stream().map(BootPrinterTest::text).toList());
+        assertTrue(all.contains("x clans"));
+        assertTrue(all.contains("failed"));
+        assertTrue(all.contains("1/3 modules loaded"));
+        assertTrue(all.contains("1 disabled, 1 failed"));
+    }
+
+    @Test
     void logoRowsShareOneWidthAndAreCentered() {
         List<BootLine> lines = BootPrinter.render(new BootReport("0", List.of(), List.of()), new Translator("en"));
         for (int row = 1; row <= 6; row++) {

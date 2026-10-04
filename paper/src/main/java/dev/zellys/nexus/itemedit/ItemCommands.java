@@ -14,7 +14,7 @@ import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.thread.ThreadRouter;
 import dev.zellys.nexus.text.Messages;
-import io.papermc.paper.command.brigadier.BasicCommand;
+import dev.zellys.nexus.command.SubcommandHandler;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -28,23 +28,42 @@ import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.Supplier;
 
-final class ItemEditSubcommand implements BasicCommand {
-    private final Translator translator;
+final class ItemEditSubcommand implements SubcommandHandler {
+    static final String PERMISSION = "zn.itemedit.admin";
+    static final String LEGACY_PERMISSION = "zellysnexus.itemedit";
+    private static final List<String> SUBCOMMANDS = List.of("menu", "import", "storage", "serveritem", "rename", "lore", "enchant", "unbreakable", "attribute", "custommodeldata", "flags", "info");
+    private static final List<String> SLOT_GROUPS = List.of("any", "mainhand", "offhand", "hand", "feet", "legs", "chest", "head", "armor", "body");
+    private final Supplier<Translator> translators;
     private final ItemStorage storage;
     private final dev.zellys.nexus.dialog.DialogManager dialogs;
+    private final int loreLines;
 
-    ItemEditSubcommand(Translator translator, ItemStorage storage, dev.zellys.nexus.dialog.DialogManager dialogs) {
-        this.translator = translator;
+    ItemEditSubcommand(Supplier<Translator> translators, ItemStorage storage, dev.zellys.nexus.dialog.DialogManager dialogs, int loreLines) {
+        this.translators = translators;
         this.storage = storage;
         this.dialogs = dialogs;
+        this.loreLines = loreLines;
+    }
+
+    static List<Component> placeLore(List<Component> current, int line, Component text, int limit) {
+        if (line < 0 || line >= limit) {
+            return null;
+        }
+        List<Component> lore = current == null ? new ArrayList<>() : new ArrayList<>(current);
+        while (lore.size() <= line) {
+            lore.add(Component.empty());
+        }
+        lore.set(line, text);
+        return lore;
     }
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
+        Translator translator = translators.get();
         if (!(source.getSender() instanceof Player player)) {
             return;
         }
@@ -219,34 +238,28 @@ final class ItemEditSubcommand implements BasicCommand {
                     meta.lore(null);
                     item.setItemMeta(meta);
                     player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_LORE_CLEARED));
-                } else if (loreAction.equals("add")) {
-                    if (args.length < 3) {
+                } else if (loreAction.equals("add") || loreAction.equals("set")) {
+                    boolean add = loreAction.equals("add");
+                    if (args.length < (add ? 3 : 4)) {
                         player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                         return;
                     }
-                    List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
-                    lore.add(Component.text(String.join(" ", Arrays.copyOfRange(args, 2, args.length)), TextColor.color(DialogPalette.TEXT_GRAY)));
+                    int line;
+                    try {
+                        line = add ? (meta.lore() == null ? 0 : meta.lore().size()) : Integer.parseInt(args[2]);
+                    } catch (NumberFormatException e) {
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
+                        return;
+                    }
+                    String text = String.join(" ", Arrays.copyOfRange(args, add ? 2 : 3, args.length));
+                    List<Component> lore = placeLore(meta.lore(), line, Component.text(text, TextColor.color(DialogPalette.TEXT_GRAY)), loreLines);
+                    if (lore == null) {
+                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_LORE_LIMIT, loreLines, loreLines - 1));
+                        return;
+                    }
                     meta.lore(lore);
                     item.setItemMeta(meta);
                     player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_LORE_SET));
-                } else if (loreAction.equals("set")) {
-                    if (args.length < 4) {
-                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
-                        return;
-                    }
-                    try {
-                        int line = Integer.parseInt(args[2]);
-                        List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
-                        while (lore.size() <= line) {
-                            lore.add(Component.empty());
-                        }
-                        lore.set(line, Component.text(String.join(" ", Arrays.copyOfRange(args, 3, args.length)), TextColor.color(DialogPalette.TEXT_GRAY)));
-                        meta.lore(lore);
-                        item.setItemMeta(meta);
-                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_LORE_SET));
-                    } catch (NumberFormatException e) {
-                        player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
-                    }
                 } else {
                     player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_USAGE));
                 }
@@ -406,7 +419,91 @@ final class ItemEditSubcommand implements BasicCommand {
     }
 
     @Override
-    public @Nullable String permission() {
-        return "zellysnexus.itemedit";
+    public Collection<String> suggest(CommandSourceStack source, String[] args) {
+        if (args.length <= 1) {
+            return SubcommandHandler.matching(SUBCOMMANDS, args.length == 0 ? new String[] {""} : args, 0);
+        }
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        String action = args[1].toLowerCase(Locale.ROOT);
+        return switch (sub) {
+            case "storage" -> args.length == 2
+                    ? SubcommandHandler.matching(List.of("list", "save", "get", "delete"), args, 1)
+                    : (action.equals("get") || action.equals("delete") ? SubcommandHandler.matching(storage.list(), args, 2) : List.of());
+            case "serveritem" -> suggestServerItem(args, action);
+            case "lore" -> args.length == 2
+                    ? SubcommandHandler.matching(List.of("add", "set", "clear"), args, 1)
+                    : (action.equals("set") ? SubcommandHandler.matching(lineNumbers(), args, 2) : List.of());
+            case "enchant" -> args.length == 2
+                    ? SubcommandHandler.matching(Registry.ENCHANTMENT.stream().map(e -> e.getKey().getKey()).toList(), args, 1)
+                    : suggestLevels(args);
+            case "unbreakable" -> SubcommandHandler.matching(List.of("true", "false"), args, 1);
+            case "attribute" -> suggestAttribute(args, action);
+            case "flags" -> args.length == 2
+                    ? SubcommandHandler.matching(List.of("add", "remove", "clear"), args, 1)
+                    : (action.equals("add") || action.equals("remove")
+                            ? SubcommandHandler.matching(Arrays.stream(ItemFlag.values()).map(f -> f.name().toLowerCase(Locale.ROOT)).toList(), args, 2)
+                            : List.of());
+            default -> List.of();
+        };
+    }
+
+    private Collection<String> suggestServerItem(String[] args, String action) {
+        if (args.length == 2) {
+            return SubcommandHandler.matching(List.of("create", "give"), args, 1);
+        }
+        if (args.length == 3) {
+            return action.equals("give") ? SubcommandHandler.matching(storage.list(), args, 2) : List.of();
+        }
+        return action.equals("give") && args.length == 4 ? SubcommandHandler.players(args, 3) : List.of();
+    }
+
+    private static Collection<String> suggestLevels(String[] args) {
+        if (args.length != 3) {
+            return List.of();
+        }
+        Enchantment ench = Registry.ENCHANTMENT.get(NamespacedKey.minecraft(args[1].toLowerCase(Locale.ROOT)));
+        int max = ench == null ? 1 : ench.getMaxLevel();
+        List<String> levels = new ArrayList<>();
+        for (int level = 1; level <= max; level++) {
+            levels.add(String.valueOf(level));
+        }
+        return SubcommandHandler.matching(levels, args, 2);
+    }
+
+    private static Collection<String> suggestAttribute(String[] args, String action) {
+        if (args.length == 2) {
+            return SubcommandHandler.matching(List.of("add", "remove"), args, 1);
+        }
+        if (args.length == 3) {
+            return SubcommandHandler.matching(Registry.ATTRIBUTE.stream().map(a -> a.getKey().getKey()).toList(), args, 2);
+        }
+        if (!action.equals("add")) {
+            return List.of();
+        }
+        if (args.length == 5) {
+            return SubcommandHandler.matching(SLOT_GROUPS, args, 4);
+        }
+        if (args.length == 6) {
+            return SubcommandHandler.matching(Arrays.stream(AttributeModifier.Operation.values()).map(o -> o.name().toLowerCase(Locale.ROOT)).toList(), args, 5);
+        }
+        return List.of();
+    }
+
+    private List<String> lineNumbers() {
+        List<String> lines = new ArrayList<>();
+        for (int line = 0; line < loreLines; line++) {
+            lines.add(String.valueOf(line));
+        }
+        return lines;
+    }
+
+    @Override
+    public String permission() {
+        return PERMISSION;
+    }
+
+    @Override
+    public boolean allowConsole() {
+        return false;
     }
 }

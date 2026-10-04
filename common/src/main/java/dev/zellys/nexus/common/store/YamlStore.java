@@ -42,7 +42,9 @@ public final class YamlStore {
 
     public synchronized void save(Map<String, Object> data) {
         try {
-            Files.createDirectories(file.getParent());
+            if (file.getParent() != null) {
+                Files.createDirectories(file.getParent());
+            }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

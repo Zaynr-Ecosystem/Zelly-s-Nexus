@@ -6,8 +6,31 @@
 # plus this project's additional terms. Both are included in full in the
 # LICENSE file at the root of this repository.
 
-# Language setting for in-game messages and boot screen (options: en, es)
-language: "en"
+config-version: 2
+language: "en"            # en, es
+dialogs: true             # Native Paper dialog menus (true) or chat interface (false)
 
-# Enable native Paper dialog menus (true) or fallback to chat interface (false)
-dialogs: true
+commands:
+  # Register direct root shortcuts (/spawn, /home, /heal, /login, etc.)
+  register-root-aliases: true
+  # Root command names to exclude from registration. The defaults collide with
+  # vanilla commands; remove a name to let Zelly's Nexus replace that command.
+  disabled-root-aliases: [kill, kick, time, weather, msg, gamemode]
+
+# Changing an enabled toggle requires a full server restart.
+# Per-module settings are located in plugins/ZellysNexus/modules/<module>.yml
+modules:
+  auth:         { enabled: true }
+  antibot:      { enabled: true }
+  essentials:   { enabled: true }
+  chat:         { enabled: true }
+  inventory:    { enabled: true }
+  clans:        { enabled: true }
+  itemedit:     { enabled: true }
+  tab:          { enabled: true }
+  integrations: { enabled: true }
+  updater:      { enabled: true }
+  debug:        { enabled: false }
+
+updater:
+  check-on-boot: true

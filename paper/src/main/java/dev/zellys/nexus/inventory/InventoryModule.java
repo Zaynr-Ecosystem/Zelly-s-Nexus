@@ -14,7 +14,7 @@ import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.thread.ThreadRouter;
 import dev.zellys.nexus.text.Messages;
-import io.papermc.paper.command.brigadier.BasicCommand;
+import dev.zellys.nexus.command.SubcommandHandler;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -23,10 +23,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.permissions.PermissionDefault;
-import org.jspecify.annotations.Nullable;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 final class DeathBackup {
     private DeathBackup() {
@@ -57,17 +55,23 @@ final class DeathListener implements Listener {
     }
 }
 
-final class InventorySubcommand implements BasicCommand {
+final class InventorySubcommand implements SubcommandHandler {
+    static final String SEE = "zn.inventory.see";
+    static final String CLEAR = "zn.inventory.clear";
+    static final String CLONE = "zn.inventory.clone";
+    static final String GIVE = "zn.inventory.give";
+    static final String ROLLBACK = "zn.inventory.rollback";
+    static final String ADMIN = "zn.inventory.admin";
+    private static final Map<String, String> ACTIONS = actions();
     private final ZellysNexus plugin;
-    private final Translator translator;
 
     InventorySubcommand(ZellysNexus plugin) {
         this.plugin = plugin;
-        this.translator = plugin.translator();
     }
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
+        Translator translator = plugin.translator();
         if (!(source.getSender() instanceof Player player)) {
             return;
         }
@@ -123,11 +127,11 @@ final class InventorySubcommand implements BasicCommand {
                     player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
                     return;
                 }
-                if (args.length != 2) {
+                if (args.length > 2) {
                     player.sendMessage(Messages.of(translator, TranslationKey.INV_USAGE));
                     return;
                 }
-                Player clearTarget = player.getServer().getPlayerExact(args[1]);
+                Player clearTarget = args.length == 1 ? player : player.getServer().getPlayerExact(args[1]);
                 if (clearTarget == null) {
                     player.sendMessage(Messages.of(translator, TranslationKey.INV_OFFLINE));
                     return;
@@ -312,41 +316,57 @@ final class InventorySubcommand implements BasicCommand {
 
     @Override
     public Collection<String> suggest(CommandSourceStack source, String[] args) {
-        if (args.length == 1) {
-            List<String> subs = Arrays.asList("see", "endersee", "clear", "enderclear", "clone", "enderclone", "give", "endergive", "rollback", "reload");
-            return subs.stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).collect(Collectors.toList());
+        if (args.length <= 1) {
+            List<String> visible = ACTIONS.entrySet().stream()
+                    .filter(e -> e.getValue() == null || source.getSender().hasPermission(e.getValue()))
+                    .map(Map.Entry::getKey)
+                    .toList();
+            return SubcommandHandler.matching(visible, args.length == 0 ? new String[] {""} : args, 0);
+        }
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        String permission = ACTIONS.get(sub);
+        if (!ACTIONS.containsKey(sub) || sub.equals("menu") || sub.equals("reload") || !source.getSender().hasPermission(permission)) {
+            return List.of();
         }
         if (args.length == 2) {
-            String sub = args[0].toLowerCase(Locale.ROOT);
-            if (Arrays.asList("see", "endersee", "clear", "enderclear", "clone", "enderclone", "give", "endergive", "rollback").contains(sub)) {
-                return source.getSender().getServer().getOnlinePlayers().stream()
-                        .map(Player::getName)
-                        .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT)))
-                        .collect(Collectors.toList());
-            }
+            return SubcommandHandler.players(args, 1);
         }
-        if (args.length == 3) {
-            String sub = args[0].toLowerCase(Locale.ROOT);
-            if (Arrays.asList("clone", "enderclone").contains(sub)) {
-                return source.getSender().getServer().getOnlinePlayers().stream()
-                        .map(Player::getName)
-                        .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT)))
-                        .collect(Collectors.toList());
-            }
-            if (Arrays.asList("give", "endergive").contains(sub)) {
-                return Arrays.stream(Material.values())
-                        .map(Enum::name)
-                        .map(String::toLowerCase)
-                        .filter(name -> name.startsWith(args[2].toLowerCase(Locale.ROOT)))
-                        .collect(Collectors.toList());
-            }
+        if (args.length == 3 && (sub.equals("clone") || sub.equals("enderclone"))) {
+            return SubcommandHandler.players(args, 2);
         }
-        return Collections.emptyList();
+        if (args.length == 3 && (sub.equals("give") || sub.equals("endergive"))) {
+            return SubcommandHandler.matching(Arrays.stream(Material.values())
+                    .filter(Material::isItem)
+                    .map(m -> m.name().toLowerCase(Locale.ROOT))
+                    .toList(), args, 2);
+        }
+        return List.of();
     }
 
     @Override
-    public @Nullable String permission() {
-        return "zn.inventory.see"; 
+    public String permission() {
+        return SEE;
+    }
+
+    @Override
+    public boolean allowConsole() {
+        return false;
+    }
+
+    private static Map<String, String> actions() {
+        Map<String, String> actions = new LinkedHashMap<>();
+        actions.put("menu", null);
+        actions.put("see", SEE);
+        actions.put("endersee", SEE);
+        actions.put("clear", CLEAR);
+        actions.put("enderclear", CLEAR);
+        actions.put("clone", CLONE);
+        actions.put("enderclone", CLONE);
+        actions.put("give", GIVE);
+        actions.put("endergive", GIVE);
+        actions.put("rollback", ROLLBACK);
+        actions.put("reload", ADMIN);
+        return actions;
     }
 }
 
@@ -362,16 +382,31 @@ public final class InventoryModule {
         long start = System.nanoTime();
         plugin.getServer().getPluginManager().registerEvents(new DeathListener(), plugin);
         InventorySubcommand cmd = new InventorySubcommand(plugin);
-        plugin.registerCommand("inventory", cmd);
         if (znCommand != null) {
-            znCommand.registerCommand("inventory", "inv", cmd);
+            znCommand.registerHandler("inventory", "inv", cmd);
+            znCommand.menuRegistry().register(new dev.zellys.nexus.command.MenuRegistry.MenuEntry(
+                    "inventory",
+                    dev.zellys.nexus.common.translation.TranslationKey.DIALOG_ROOT_INVENTORY,
+                    dev.zellys.nexus.common.translation.TranslationKey.DIALOG_ROOT_INVENTORY_TIP,
+                    dev.zellys.nexus.common.dialog.DialogPalette.SOFT_BLUE,
+                    cmd::canUse,
+                    50,
+                    (player, back) -> InventoryMenu.show(plugin.translator(), plugin, player, back)
+            ));
         }
-        plugin.permission("zn.inventory.see", PermissionDefault.OP);
-        plugin.permission("zn.inventory.clear", PermissionDefault.OP);
-        plugin.permission("zn.inventory.clone", PermissionDefault.OP);
-        plugin.permission("zn.inventory.give", PermissionDefault.OP);
-        plugin.permission("zn.inventory.rollback", PermissionDefault.OP);
-        plugin.permission("zn.inventory.admin", PermissionDefault.OP);
+        for (String node : List.of(InventorySubcommand.SEE, InventorySubcommand.CLEAR, InventorySubcommand.CLONE,
+                InventorySubcommand.GIVE, InventorySubcommand.ROLLBACK, InventorySubcommand.ADMIN)) {
+            plugin.permission(node, PermissionDefault.OP);
+        }
+        plugin.registerRootAlias("inventory", cmd);
+        Map<String, SubcommandHandler> aliases = new LinkedHashMap<>();
+        aliases.put("invsee", SubcommandHandler.forward(cmd, InventorySubcommand.SEE, "see"));
+        aliases.put("endersee", SubcommandHandler.forward(cmd, InventorySubcommand.SEE, "endersee"));
+        aliases.put("ecsee", SubcommandHandler.forward(cmd, InventorySubcommand.SEE, "endersee"));
+        aliases.put("clearinventory", SubcommandHandler.forward(cmd, InventorySubcommand.CLEAR, "clear"));
+        aliases.put("ci", SubcommandHandler.forward(cmd, InventorySubcommand.CLEAR, "clear"));
+        aliases.put("invrollback", SubcommandHandler.forward(cmd, InventorySubcommand.ROLLBACK, "rollback"));
+        plugin.registerRootAliases(aliases);
         return (System.nanoTime() - start) / 1_000_000;
     }
 }

@@ -15,7 +15,7 @@ The project is currently in early development. Features, APIs, and compatibility
 
 ## Modules
 
-Every module lives under one root command, `/zn`, with a short alias per module. `/zn help` lists the modules the sender can use.
+Every module lives under one root command, `/zn`, with a short alias per module. `/zn help` lists the modules the sender can use. See [DOCS/COMMANDS.md](DOCS/COMMANDS.md) for every command, permission and root alias.
 
 | Module | Command | What it covers |
 |---|---|---|

@@ -63,6 +63,10 @@ public final class UpdateChecker {
             }
         }
         if (bestStable != null) {
+            if (!current.suffix().isEmpty() && bestAny != null && bestAny.compareTo(bestStable) > 0) {
+                return new UpdateResult(Status.UPDATE_AVAILABLE, bestAnyTag,
+                        "https://github.com/" + repository + "/releases/tag/" + bestAnyTag);
+            }
             return new UpdateResult(Status.UPDATE_AVAILABLE, bestStableTag,
                     "https://github.com/" + repository + "/releases/tag/" + bestStableTag);
         }

@@ -124,12 +124,22 @@ public final class EssentialsListener implements Listener {
         }
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlayerDeath(org.bukkit.event.entity.PlayerDeathEvent event) {
+        data.backLocations.put(event.getEntity().getUniqueId(), event.getEntity().getLocation());
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockPlace(org.bukkit.event.block.BlockPlaceEvent event) {
         Player player = event.getPlayer();
         if (data.unlimited.contains(player.getUniqueId())) {
-            ItemStack hand = event.getItemInHand();
-            ThreadRouter.ownerLater(plugin, player, 1L, () -> player.getInventory().addItem(new ItemStack(hand.getType(), 1)));
+            ItemStack hand = event.getItemInHand().clone();
+            hand.setAmount(1);
+            ThreadRouter.ownerLater(plugin, player, 1L, () -> {
+                if (player.isOnline()) {
+                    player.getInventory().addItem(hand);
+                }
+            });
         }
     }
 }

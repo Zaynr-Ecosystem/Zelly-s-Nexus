@@ -29,13 +29,17 @@ public final class EssentialsDataTest {
         assertEquals(0L, EssentialsData.kitCooldownLeft(0L, 1000L, 1001L));
         assertEquals(0L, EssentialsData.kitCooldownLeft(60L, null, 1030L));
     }
-    
+
     @Test
-    void testDataMaps() {
-        // We cannot instantiate EssentialsData directly because it relies on JavaPlugin getDataFolder()
-        // But we can test the kitCooldownLeft and other static encoding/decoding.
-        
-        // ponytail: we can't test actual map put/get using Bukkit objects since tests don't have paper API.
-        // We ensure compilation is clear and we covered what CAN be tested without Paper API.
+    void kitLastUsedRoundTrips() {
+        UUID id = UUID.randomUUID();
+        Map<UUID, Long> original = new java.util.concurrent.ConcurrentHashMap<>();
+        original.put(id, 1234L);
+        Map<String, Object> encoded = EssentialsData.encodeLastUsed(original);
+        Map<UUID, Long> decoded = EssentialsData.decodeLastUsed(encoded);
+        assertEquals(original, decoded);
+        encoded.put("not-a-uuid", 5L);
+        assertEquals(original, EssentialsData.decodeLastUsed(encoded));
+        assertTrue(EssentialsData.decodeLastUsed(null).isEmpty());
     }
 }

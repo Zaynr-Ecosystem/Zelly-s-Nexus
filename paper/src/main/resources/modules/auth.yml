@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/VictorGugug/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Session duration in hours before players must re-authenticate.
+session-hours: 12
+
+# Maximum number of registered accounts allowed per IP address.
+max-accounts-per-ip: 3
+
+# Minimum and maximum password lengths allowed.
+min-password-length: 4
+max-password-length: 64
+
+# Maximum failed login attempts allowed before temporary lockout.
+max-failed-attempts: 5
+
+# Lockout duration in seconds once max failed attempts is exceeded.
+lockout-seconds: 60
+
+# Expiration window in seconds for one-time passwords (TOTP/PIN).
+otp-expiry-seconds: 300
+
+# Tick delay before displaying the authentication dialog form on join.
+form-delay-ticks: 20
+
+# Mojang API verification and caching settings.
+mojang:
+  timeout-seconds: 4
+  cache-seconds: 3600

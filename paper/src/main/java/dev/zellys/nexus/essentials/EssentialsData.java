@@ -15,6 +15,7 @@ import dev.zellys.nexus.common.translation.TranslationKey;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -42,8 +43,7 @@ public final class EssentialsData {
     public final Map<String, Location> jails = new ConcurrentHashMap<>();
     public final Map<String, Kit> kits = new ConcurrentHashMap<>();
     public final Map<UUID, List<String>> mail = new ConcurrentHashMap<>();
-    public int tprMin = -1000;
-    public int tprMax = 1000;
+    private volatile TprRange tprRange = new TprRange(-1000, 1000);
     public final Set<UUID> unlimited = ConcurrentHashMap.newKeySet();
 
     public final Map<String, Object> spawnData = new ConcurrentHashMap<>();
@@ -66,6 +66,7 @@ public final class EssentialsData {
 
     public record Kit(String name, long cooldownSeconds, ItemStack[] items, Map<UUID, Long> lastUsed) {}
     public record TpaRequest(UUID sender, UUID target, boolean here, long timestamp) {}
+    public record TprRange(int min, int max) {}
 
     public static long kitCooldownLeft(long cooldownSeconds, Long lastUsedEpochSeconds, long nowEpochSeconds) {
         if (cooldownSeconds <= 0 || lastUsedEpochSeconds == null) {
@@ -76,18 +77,30 @@ public final class EssentialsData {
     }
 
     public EssentialsData(ZellysNexus plugin) {
+        this(plugin, plugin.getDataFolder().toPath());
+    }
+
+    EssentialsData(ZellysNexus plugin, Path folder) {
         this.plugin = plugin;
-        this.spawns = new YamlStore(plugin.getDataFolder().toPath().resolve("spawn.yml"));
-        this.homes = new YamlStore(plugin.getDataFolder().toPath().resolve("homes.yml"));
-        this.warps = new YamlStore(plugin.getDataFolder().toPath().resolve("warps.yml"));
-        this.jailsStore = new YamlStore(plugin.getDataFolder().toPath().resolve("jails.yml"));
-        this.kitsStore = new YamlStore(plugin.getDataFolder().toPath().resolve("kits.yml"));
-        this.mailStore = new YamlStore(plugin.getDataFolder().toPath().resolve("mail.yml"));
-        this.jailedStore = new YamlStore(plugin.getDataFolder().toPath().resolve("jailed.yml"));
-        this.lastSeenStore = new YamlStore(plugin.getDataFolder().toPath().resolve("lastseen.yml"));
-        this.nicknamesStore = new YamlStore(plugin.getDataFolder().toPath().resolve("nicknames.yml"));
+        this.spawns = new YamlStore(folder.resolve("spawn.yml"));
+        this.homes = new YamlStore(folder.resolve("homes.yml"));
+        this.warps = new YamlStore(folder.resolve("warps.yml"));
+        this.jailsStore = new YamlStore(folder.resolve("jails.yml"));
+        this.kitsStore = new YamlStore(folder.resolve("kits.yml"));
+        this.mailStore = new YamlStore(folder.resolve("mail.yml"));
+        this.jailedStore = new YamlStore(folder.resolve("jailed.yml"));
+        this.lastSeenStore = new YamlStore(folder.resolve("lastseen.yml"));
+        this.nicknamesStore = new YamlStore(folder.resolve("nicknames.yml"));
         
         load();
+    }
+
+    public TprRange tprRange() {
+        return tprRange;
+    }
+
+    public void setTprRange(int first, int second) {
+        tprRange = new TprRange(Math.min(first, second), Math.max(first, second));
     }
 
     public void load() {
@@ -176,9 +189,11 @@ public final class EssentialsData {
                     }
                 }
             }
-            kits.put(entry.getKey().toLowerCase(), new Kit(entry.getKey(), cooldown, items.toArray(new ItemStack[0]), new ConcurrentHashMap<>()));
+            kits.put(entry.getKey().toLowerCase(), new Kit(entry.getKey(), cooldown, items.toArray(new ItemStack[0]), decodeLastUsed(node.get("last-used"))));
         }
     }
+
+    private static final java.util.regex.Pattern UUID_PATTERN = java.util.regex.Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
 
     public void saveKits() {
         Map<String, Object> out = new HashMap<>();
@@ -192,9 +207,31 @@ public final class EssentialsData {
                 }
             }
             node.put("items", items);
+            node.put("last-used", encodeLastUsed(kit.lastUsed()));
             out.put(kit.name(), node);
         }
         kitsStore.save(out);
+    }
+
+    static Map<String, Object> encodeLastUsed(Map<UUID, Long> lastUsed) {
+        Map<String, Object> out = new HashMap<>();
+        for (Map.Entry<UUID, Long> entry : lastUsed.entrySet()) {
+            out.put(entry.getKey().toString(), entry.getValue());
+        }
+        return out;
+    }
+
+    static Map<UUID, Long> decodeLastUsed(Object raw) {
+        Map<UUID, Long> out = new ConcurrentHashMap<>();
+        if (raw instanceof Map<?, ?> map) {
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                String key = String.valueOf(entry.getKey());
+                if (entry.getValue() instanceof Number number && UUID_PATTERN.matcher(key).matches()) {
+                    out.put(UUID.fromString(key), number.longValue());
+                }
+            }
+        }
+        return out;
     }
 
     @SuppressWarnings("unchecked")

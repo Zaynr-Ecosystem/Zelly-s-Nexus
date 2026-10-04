@@ -6,6 +6,7 @@
 // plus this project's additional terms. Both are included in full in the
 // LICENSE file at the root of this repository.
 
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.gradle.api.tasks.bundling.AbstractArchiveTask
 import org.gradle.language.jvm.tasks.ProcessResources
 
@@ -22,10 +23,12 @@ dependencies {
     implementation(project(":common"))
     implementation("at.favre.lib:bcrypt:0.10.2")
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
+    compileOnly("org.apache.logging.log4j:log4j-core:2.26.0")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("io.papermc.paper:paper-api:26.3.build.+")
+    testImplementation("org.apache.logging.log4j:log4j-core:2.26.0")
 }
 
 base {
@@ -41,9 +44,11 @@ tasks {
     named<AbstractArchiveTask>("jar") {
         isEnabled = false
     }
-    named<AbstractArchiveTask>("shadowJar") {
+    named<ShadowJar>("shadowJar") {
         archiveBaseName.set("ZellysNexus")
         archiveClassifier.set("")
+        relocate("at.favre.lib", "dev.zellys.nexus.lib.bcrypt")
+        relocate("org.yaml.snakeyaml", "dev.zellys.nexus.lib.snakeyaml")
     }
     named<ProcessResources>("processResources") {
         val replacements = mapOf("version" to project.version.toString())

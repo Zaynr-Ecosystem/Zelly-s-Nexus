@@ -20,6 +20,6 @@ public record BootLine(List<Segment> segments) {
     }
 
     public BootLine {
-        segments = List.copyOf(segments);
+        segments = segments == null ? List.of() : List.copyOf(segments);
     }
 }

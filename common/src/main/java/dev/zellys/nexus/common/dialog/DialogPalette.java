@@ -20,6 +20,8 @@ public final class DialogPalette {
     public static final int BULLET_YELLOW = 0xF5DE6B;
     public static final int TEXT_WHITE = 0xFFFFFF;
     public static final int TEXT_GRAY = 0x9AA0A6;
+    public static final int HINT_GRAY = 0x888888;
+    public static final int SOFT_GRAY = 0xAAAAAA;
 
     private DialogPalette() {
     }

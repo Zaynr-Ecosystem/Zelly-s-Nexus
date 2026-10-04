@@ -12,7 +12,7 @@ package dev.zellys.nexus.auth;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.text.Messages;
-import io.papermc.paper.command.brigadier.BasicCommand;
+import dev.zellys.nexus.command.SubcommandHandler;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
@@ -21,25 +21,28 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Supplier;
 
-public final class AuthSubcommand implements BasicCommand {
+public final class AuthSubcommand implements SubcommandHandler {
+    static final String PLAYER_PERMISSION = "zn.auth.player";
+    static final String ADMIN_PERMISSION = "zn.auth.admin";
+    static final Set<String> PRE_LOGIN = Set.of("login", "register", "captcha", "form", "menu");
+    private static final Set<String> ADMIN = Set.of("delacc", "premium", "cracked", "freemium", "getlogs", "admin");
     private static final List<String> SUBCOMMANDS = Arrays.asList(
             "register", "login", "logout", "unregister", "delacc", "changepassword", "email",
             "totp", "otp", "pin", "remember", "captcha", "verification", "premium", "cracked",
             "freemium", "getlogs", "admin", "form", "menu", "antibot", "ab"
     );
 
-    private final Translator translator;
+    private final Supplier<Translator> translators;
     private final AuthService service;
     private final Server server;
     private final dev.zellys.nexus.dialog.DialogManager dialogs;
 
-    public AuthSubcommand(Translator translator, AuthService service, Server server) {
-        this(translator, service, server, null);
-    }
-
-    public AuthSubcommand(Translator translator, AuthService service, Server server, dev.zellys.nexus.dialog.DialogManager dialogs) {
-        this.translator = translator;
+    public AuthSubcommand(Supplier<Translator> translators, AuthService service, Server server, dev.zellys.nexus.dialog.DialogManager dialogs) {
+        this.translators = translators;
         this.service = service;
         this.server = server;
         this.dialogs = dialogs;
@@ -47,6 +50,7 @@ public final class AuthSubcommand implements BasicCommand {
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
+        Translator translator = translators.get();
         if (!(source.getSender() instanceof Player player)) {
             return;
         }
@@ -59,7 +63,15 @@ public final class AuthSubcommand implements BasicCommand {
             return;
         }
 
-        String sub = args[0].toLowerCase();
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        if (!PRE_LOGIN.contains(sub) && !service.isAuthed(player.getUniqueId(), AuthModule.address(player))) {
+            player.sendMessage(Messages.of(translator, TranslationKey.AUTH_NEED_LOGIN));
+            return;
+        }
+        if (ADMIN.contains(sub) && !player.hasPermission(ADMIN_PERMISSION)) {
+            player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
+            return;
+        }
         switch (sub) {
             case "register":
                 if (args.length != 2) {
@@ -71,6 +83,7 @@ public final class AuthSubcommand implements BasicCommand {
                     case ALREADY_REGISTERED -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_ALREADY_REGISTERED));
                     case TOO_MANY_ACCOUNTS -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_TOO_MANY_ACCOUNTS));
                     case WEAK_PASSWORD -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_WEAK_PASSWORD));
+                    case LONG_PASSWORD -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_LONG_PASSWORD, service.security().maxPasswordLength()));
                     default -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_SHORT_PASSWORD));
                 }
                 break;
@@ -105,7 +118,6 @@ public final class AuthSubcommand implements BasicCommand {
                 }
                 break;
             case "delacc":
-                if (!player.hasPermission("zn.auth.admin")) return;
                 if (args.length != 2) {
                     player.sendMessage(Messages.of(translator, TranslationKey.AUTH_ADMIN_USAGE));
                     return;
@@ -253,7 +265,6 @@ public final class AuthSubcommand implements BasicCommand {
                 }
                 break;
             case "premium":
-                if (!player.hasPermission("zn.auth.admin")) return;
                 if (args.length == 2) {
                     Player target = server.getPlayer(args[1]);
                     if (target != null) {
@@ -263,7 +274,6 @@ public final class AuthSubcommand implements BasicCommand {
                 }
                 break;
             case "cracked":
-                if (!player.hasPermission("zn.auth.admin")) return;
                 if (args.length == 2) {
                     Player target = server.getPlayer(args[1]);
                     if (target != null) {
@@ -273,7 +283,6 @@ public final class AuthSubcommand implements BasicCommand {
                 }
                 break;
             case "freemium":
-                if (!player.hasPermission("zn.auth.admin")) return;
                 if (args.length == 2) {
                     Player target = server.getPlayer(args[1]);
                     if (target != null) {
@@ -283,7 +292,6 @@ public final class AuthSubcommand implements BasicCommand {
                 }
                 break;
             case "getlogs":
-                if (!player.hasPermission("zn.auth.admin")) return;
                 if (args.length == 2) {
                     Player target = server.getPlayer(args[1]);
                     if (target != null) {
@@ -300,7 +308,6 @@ public final class AuthSubcommand implements BasicCommand {
                 }
                 break;
             case "admin":
-                if (!player.hasPermission("zn.auth.admin")) return;
                 if (args.length < 2) {
                     player.sendMessage(Messages.of(translator, TranslationKey.AUTH_ADMIN_USAGE));
                     return;
@@ -325,62 +332,16 @@ public final class AuthSubcommand implements BasicCommand {
                 }
                 break;
             case "antibot", "ab":
-                if (!player.hasPermission("zn.antibot")) {
-                    player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
-                    return;
-                }
-                dev.zellys.nexus.antibot.AntibotService antibot = dev.zellys.nexus.antibot.AntibotModule.getService();
+                SubcommandHandler antibot = dev.zellys.nexus.antibot.AntibotModule.getCommand();
                 if (antibot == null) {
                     player.sendMessage(Messages.of(translator, TranslationKey.CMD_UNKNOWN_SUB, sub));
                     return;
                 }
-                String[] abArgs = Arrays.copyOfRange(args, 1, args.length);
-                if (abArgs.length == 0 || abArgs[0].equalsIgnoreCase("menu")) {
-                    if (dialogs != null && dialogs.useDialogs()) {
-                        dev.zellys.nexus.antibot.AntibotMenu.show(translator, antibot, player);
-                        return;
-                    }
-                    player.sendMessage(Messages.of(translator, TranslationKey.ANTIBOT_USAGE));
+                if (!antibot.canUse(player)) {
+                    player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
                     return;
                 }
-                if (abArgs[0].equalsIgnoreCase("list")) {
-                    if (antibot.blocked().isEmpty()) {
-                        player.sendMessage(Messages.of(translator, TranslationKey.ANTIBOT_LIST_EMPTY));
-                        return;
-                    }
-                    for (String ip : antibot.blocked()) {
-                        player.sendMessage(Messages.of(translator, TranslationKey.ANTIBOT_LIST_ENTRY, ip));
-                    }
-                    return;
-                }
-                if (abArgs[0].equalsIgnoreCase("status")) {
-                    player.sendMessage(Messages.of(translator, TranslationKey.ANTIBOT_STATUS,
-                            antibot.connectionRate(), antibot.blockedCount(), antibot.isPanic()));
-                    return;
-                }
-                if (abArgs[0].equalsIgnoreCase("panic")) {
-                    if (abArgs.length == 2) {
-                        boolean on = abArgs[1].equalsIgnoreCase("on");
-                        antibot.setPanic(on);
-                        player.sendMessage(Messages.of(translator, on ? TranslationKey.ANTIBOT_PANIC_ON : TranslationKey.ANTIBOT_PANIC_OFF));
-                    } else {
-                        player.sendMessage(Messages.of(translator, TranslationKey.ANTIBOT_USAGE));
-                    }
-                    return;
-                }
-                if (abArgs.length != 2) {
-                    player.sendMessage(Messages.of(translator, TranslationKey.ANTIBOT_USAGE));
-                    return;
-                }
-                if (abArgs[0].equalsIgnoreCase("add")) {
-                    player.sendMessage(Messages.of(translator, TranslationKey.ANTIBOT_ADDED, abArgs[1]));
-                    antibot.block(abArgs[1]);
-                } else if (abArgs[0].equalsIgnoreCase("remove")) {
-                    player.sendMessage(Messages.of(translator, TranslationKey.ANTIBOT_REMOVED, abArgs[1]));
-                    antibot.unblock(abArgs[1]);
-                } else {
-                    player.sendMessage(Messages.of(translator, TranslationKey.ANTIBOT_USAGE));
-                }
+                antibot.execute(source, Arrays.copyOfRange(args, 1, args.length));
                 break;
             case "form":
                 if (dialogs != null && dialogs.useDialogs()) {
@@ -396,17 +357,65 @@ public final class AuthSubcommand implements BasicCommand {
     }
 
     @Override
-    public Collection<String> suggest(CommandSourceStack commandSourceStack, String[] args) {
+    public Collection<String> suggest(CommandSourceStack source, String[] args) {
+        if (!(source.getSender() instanceof Player player)) {
+            return List.of();
+        }
+        boolean authed = service.isAuthed(player.getUniqueId(), AuthModule.address(player));
         if (args.length <= 1) {
-            String partial = args.length == 1 ? args[0].toLowerCase() : "";
-            List<String> list = new ArrayList<>();
+            List<String> visible = new ArrayList<>();
             for (String sub : SUBCOMMANDS) {
-                if (sub.startsWith(partial)) {
-                    list.add(sub);
+                if (authed ? canSee(player, sub) : PRE_LOGIN.contains(sub)) {
+                    visible.add(sub);
                 }
             }
-            return list;
+            return SubcommandHandler.matching(visible, args.length == 0 ? new String[] {""} : args, 0);
         }
-        return List.of();
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        if (!authed || !canSee(player, sub)) {
+            return List.of();
+        }
+        return switch (sub) {
+            case "email" -> SubcommandHandler.matching(List.of("add", "change", "recover"), args, 1);
+            case "totp" -> SubcommandHandler.matching(List.of("setup", "confirm", "disable"), args, 1);
+            case "otp" -> SubcommandHandler.matching(List.of("generate", "verify"), args, 1);
+            case "pin" -> SubcommandHandler.matching(List.of("set", "verify", "reset"), args, 1);
+            case "remember" -> SubcommandHandler.matching(List.of("on", "off"), args, 1);
+            case "delacc", "premium", "cracked", "freemium", "getlogs" -> SubcommandHandler.players(args, 1);
+            case "admin" -> args.length == 3 && args[1].equalsIgnoreCase("forcelogin")
+                    ? SubcommandHandler.players(args, 2)
+                    : SubcommandHandler.matching(List.of("reload", "purge", "forcelogin"), args, 1);
+            case "antibot", "ab" -> {
+                SubcommandHandler antibot = dev.zellys.nexus.antibot.AntibotModule.getCommand();
+                yield antibot != null ? antibot.suggest(source, Arrays.copyOfRange(args, 1, args.length)) : List.of();
+            }
+            default -> List.of();
+        };
+    }
+
+    @Override
+    public String permission() {
+        return PLAYER_PERMISSION;
+    }
+
+    @Override
+    public boolean allowConsole() {
+        return false;
+    }
+
+    @Override
+    public boolean openBeforeLogin() {
+        return true;
+    }
+
+    private static boolean canSee(Player player, String sub) {
+        if (ADMIN.contains(sub)) {
+            return player.hasPermission(ADMIN_PERMISSION);
+        }
+        if (sub.equals("antibot") || sub.equals("ab")) {
+            SubcommandHandler antibot = dev.zellys.nexus.antibot.AntibotModule.getCommand();
+            return antibot != null && antibot.canUse(player);
+        }
+        return true;
     }
 }

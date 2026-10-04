@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/VictorGugug/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Welcome boss bar shown to players on join. Header and footer text come from the language files.
+bossbar:
+  # Ticks the boss bar stays visible (20 ticks = 1 second).
+  duration-ticks: 200
+  # BossBar color: PINK, BLUE, RED, GREEN, YELLOW, PURPLE or WHITE.
+  color: BLUE
+  # BossBar overlay: PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12 or NOTCHED_20.
+  overlay: PROGRESS

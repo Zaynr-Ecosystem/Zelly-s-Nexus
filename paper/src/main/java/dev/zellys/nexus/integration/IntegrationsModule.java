@@ -13,8 +13,11 @@ import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.text.Messages;
-import io.papermc.paper.command.brigadier.BasicCommand;
+import dev.zellys.nexus.command.SubcommandHandler;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.RegisteredServiceProvider;
 
@@ -28,29 +31,40 @@ public final class IntegrationsModule {
 
     public static long enable(ZellysNexus plugin, dev.zellys.nexus.command.ZnRootCommand znCommand) {
         long start = System.nanoTime();
-        plugin.permission("zn.admin.integrations", org.bukkit.permissions.PermissionDefault.OP);
+        plugin.permission(IntegrationsSubcommand.PERMISSION, org.bukkit.permissions.PermissionDefault.OP);
         if (znCommand != null) {
-            znCommand.registerCommand("integrations", "int", "zn.admin.integrations", null, new IntegrationsSubcommand(plugin));
+            IntegrationsSubcommand cmd = new IntegrationsSubcommand(plugin);
+            znCommand.registerHandler("integrations", "int", cmd);
+            znCommand.menuRegistry().register(new dev.zellys.nexus.command.MenuRegistry.MenuEntry(
+                    "integrations",
+                    dev.zellys.nexus.common.translation.TranslationKey.DIALOG_ROOT_INTEGRATIONS,
+                    dev.zellys.nexus.common.translation.TranslationKey.DIALOG_ROOT_INTEGRATIONS_TIP,
+                    dev.zellys.nexus.common.dialog.DialogPalette.PASTEL_MINT,
+                    cmd::canUse,
+                    90,
+                    (player, back) -> IntegrationsMenu.show(plugin.translator(), plugin, player, back)
+            ));
         }
         return (System.nanoTime() - start) / 1_000_000;
     }
 }
 
-final class IntegrationsSubcommand implements BasicCommand {
+final class IntegrationsSubcommand implements SubcommandHandler {
+    static final String PERMISSION = "zn.admin.integrations";
     private final ZellysNexus plugin;
-    private final Translator translator;
 
     IntegrationsSubcommand(ZellysNexus plugin) {
         this.plugin = plugin;
-        this.translator = plugin.translator();
     }
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
+        Translator translator = plugin.translator();
         if (!(source.getSender() instanceof Player player)) {
             return;
         }
-        if (!player.hasPermission("zn.admin.integrations")) {
+        if (!player.hasPermission(PERMISSION)) {
+            player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
             return;
         }
         if (args.length == 0 || args[0].equalsIgnoreCase("menu")) {
@@ -71,6 +85,7 @@ final class IntegrationsSubcommand implements BasicCommand {
                 }
                 Player target = plugin.getServer().getPlayer(args[1]);
                 if (target == null) {
+                    player.sendMessage(Messages.of(translator, TranslationKey.ESS_PLAYER_OFFLINE, args[1]));
                     return;
                 }
                 try {
@@ -103,6 +118,7 @@ final class IntegrationsSubcommand implements BasicCommand {
                 }
                 Player targetBedrock = plugin.getServer().getPlayer(args[1]);
                 if (targetBedrock == null) {
+                    player.sendMessage(Messages.of(translator, TranslationKey.ESS_PLAYER_OFFLINE, args[1]));
                     return;
                 }
                 try {
@@ -122,5 +138,24 @@ final class IntegrationsSubcommand implements BasicCommand {
                 player.sendMessage(Messages.of(translator, TranslationKey.INT_USAGE));
                 break;
         }
+    }
+
+    @Override
+    public Collection<String> suggest(CommandSourceStack source, String[] args) {
+        if (args.length <= 1) {
+            return SubcommandHandler.matching(List.of("menu", "perms", "bedrock"), args.length == 0 ? new String[] {""} : args, 0);
+        }
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        return sub.equals("perms") || sub.equals("bedrock") ? SubcommandHandler.players(args, 1) : List.of();
+    }
+
+    @Override
+    public String permission() {
+        return PERMISSION;
+    }
+
+    @Override
+    public boolean allowConsole() {
+        return false;
     }
 }

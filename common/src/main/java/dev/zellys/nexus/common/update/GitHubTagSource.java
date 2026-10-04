@@ -31,8 +31,11 @@ public final class GitHubTagSource implements UpdateChecker.TagSource {
     public List<String> tags() throws Exception {
         URI uri = URI.create("https://api.github.com/repos/" + repository + "/tags?per_page=100");
         StringBuilder body = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(uri.toURL().openStream(), StandardCharsets.UTF_8))) {
+        java.net.URLConnection conn = uri.toURL().openConnection();
+        conn.setConnectTimeout(5000);
+        conn.setReadTimeout(5000);
+        try (java.io.InputStream in = conn.getInputStream();
+             BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 body.append(line).append('\n');

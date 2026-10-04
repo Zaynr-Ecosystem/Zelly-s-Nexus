@@ -15,12 +15,15 @@ import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.text.Messages;
 import dev.zellys.nexus.thread.ThreadRouter;
 import io.papermc.paper.event.player.AsyncChatEvent;
+import java.util.Locale;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -33,23 +36,35 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 public final class AuthListener implements Listener {
-    private static final Set<String> OPEN_COMMANDS = Set.of("/login", "/l", "/register", "/reg", "/auth");
-    private static final Set<String> OPEN_ZN_MODULES = Set.of("help", "auth", "a", "antibot", "ab");
-
-    private static final long FORM_DELAY_TICKS = 20L;
+    private static final Set<String> OPEN_ZN_MODULES = Set.of("help", "menu", "auth", "a");
 
     private final ZellysNexus plugin;
-    private final Translator translator;
     private final AuthService service;
+    private final long formDelayTicks;
+    private final Set<String> openCommands;
 
-    public AuthListener(ZellysNexus plugin, AuthService service) {
+    public AuthListener(ZellysNexus plugin, AuthService service, long formDelayTicks, Set<String> openAliases) {
         this.plugin = plugin;
-        this.translator = plugin.translator();
         this.service = service;
+        this.formDelayTicks = formDelayTicks;
+        this.openCommands = openCommands(openAliases);
+    }
+
+    static Set<String> openCommands(Set<String> aliases) {
+        return aliases.stream().map(alias -> "/" + alias.toLowerCase(Locale.ROOT)).collect(Collectors.toUnmodifiableSet());
+    }
+
+    static boolean allowedBeforeLogin(Set<String> openCommands, String message) {
+        String[] parts = message.toLowerCase(Locale.ROOT).trim().split("\\s+");
+        if (parts[0].equals("/zn")) {
+            return parts.length == 1 || OPEN_ZN_MODULES.contains(parts[1]);
+        }
+        return openCommands.contains(parts[0]);
     }
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onPreLogin(AsyncPlayerPreLoginEvent event) {
+        Translator translator = plugin.translator();
         String name = event.getName();
         String ip = event.getAddress().getHostAddress();
         AuthSecurity.LockStatus lock = service.security().checkLock(event.getUniqueId(), ip);
@@ -63,6 +78,7 @@ public final class AuthListener implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
+        Translator translator = plugin.translator();
         Player player = event.getPlayer();
         String ip = AuthModule.address(player);
         if (service.isAuthed(player.getUniqueId(), ip)) {
@@ -78,7 +94,7 @@ public final class AuthListener implements Listener {
 
         player.sendMessage(Messages.of(translator, TranslationKey.AUTH_NEED_LOGIN));
         if (plugin.dialogs().useDialogs()) {
-            ThreadRouter.ownerLater(plugin, player, FORM_DELAY_TICKS, () -> {
+            ThreadRouter.ownerLater(plugin, player, formDelayTicks, () -> {
                 if (player.isOnline() && !service.isAuthed(player.getUniqueId(), AuthModule.address(player))) {
                     AuthForm.show(translator, service, player);
                 }
@@ -128,19 +144,11 @@ public final class AuthListener implements Listener {
 
     @EventHandler
     public void onCommand(PlayerCommandPreprocessEvent event) {
+        Translator translator = plugin.translator();
         if (authed(event.getPlayer())) {
             return;
         }
-        String[] parts = event.getMessage().toLowerCase().split(" ");
-        if (parts.length > 0 && parts[0].equals("/zn")) {
-            if (parts.length == 1 || OPEN_ZN_MODULES.contains(parts[1])) {
-                return;
-            }
-            event.setCancelled(true);
-            event.getPlayer().sendMessage(Messages.of(translator, TranslationKey.AUTH_NEED_LOGIN));
-            return;
-        }
-        if (!OPEN_COMMANDS.contains(parts[0])) {
+        if (!allowedBeforeLogin(openCommands, event.getMessage())) {
             event.setCancelled(true);
             event.getPlayer().sendMessage(Messages.of(translator, TranslationKey.AUTH_NEED_LOGIN));
         }
@@ -163,6 +171,13 @@ public final class AuthListener implements Listener {
     @EventHandler
     public void onDamage(EntityDamageEvent event) {
         if (event.getEntity() instanceof Player player && !authed(player)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onDamageByEntity(EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof Player player && !authed(player)) {
             event.setCancelled(true);
         }
     }

@@ -35,14 +35,22 @@ public final class AntibotService {
     }
 
     private final YamlStore store;
+    private final long windowSeconds;
+    private final int maxJoinsPerWindow;
     private final Map<String, Deque<Long>> joins = new HashMap<>();
     private final Deque<Long> globalJoins = new ArrayDeque<>();
     private final Set<String> blacklist = new HashSet<>();
     private volatile boolean panicMode = false;
 
-    @SuppressWarnings("unchecked")
     public AntibotService(YamlStore store) {
+        this(store, WINDOW_SECONDS, MAX_JOINS_PER_WINDOW);
+    }
+
+    @SuppressWarnings("unchecked")
+    public AntibotService(YamlStore store, long windowSeconds, int maxJoinsPerWindow) {
         this.store = store;
+        this.windowSeconds = windowSeconds;
+        this.maxJoinsPerWindow = maxJoinsPerWindow;
         Object root = store.load().get("ips");
         if (root instanceof List) {
             for (Object entry : (List<?>) root) {
@@ -72,11 +80,11 @@ public final class AntibotService {
         }
         long now = Instant.now().getEpochSecond();
         Deque<Long> times = joins.computeIfAbsent(ip, key -> new ArrayDeque<>());
-        while (!times.isEmpty() && times.peekFirst() < now - WINDOW_SECONDS) {
+        while (!times.isEmpty() && times.peekFirst() < now - windowSeconds) {
             times.pollFirst();
         }
         times.addLast(now);
-        if (times.size() > MAX_JOINS_PER_WINDOW) {
+        if (times.size() > maxJoinsPerWindow) {
             return Verdict.THROTTLED;
         }
         return Verdict.ALLOW;
@@ -118,11 +126,13 @@ public final class AntibotService {
         return panicMode;
     }
 
-    public void setPanic(boolean panicMode) {
-        this.panicMode = panicMode;
+    public void setPanic(boolean panic) {
+        this.panicMode = panic;
     }
 
     private void persist() {
-        store.save(Map.of("ips", List.copyOf(blacklist)));
+        Map<String, Object> data = new HashMap<>();
+        data.put("ips", List.copyOf(blacklist));
+        store.save(data);
     }
 }

@@ -28,7 +28,6 @@ public class ItemStorageTest {
     @BeforeEach
     void setUp() throws Exception {
         tempDir = Files.createTempDirectory("nexus-itemedit");
-        // ponytail: testing YamlStore layer directly since ItemStack requires Paper runtime
         store = new YamlStore(tempDir.resolve("items.yml"));
     }
     
@@ -40,7 +39,6 @@ public class ItemStorageTest {
     
     @Test
     void testSaveAndGetAndDeleteAndList() {
-        // Test save
         Map<String, Object> data = store.load();
         assertTrue(data.isEmpty());
         
@@ -48,13 +46,11 @@ public class ItemStorageTest {
         data.put("test_key", fakeItemData);
         store.save(data);
         
-        // Test list and get
         Map<String, Object> loaded = store.load();
         assertEquals(1, loaded.size());
         assertTrue(loaded.containsKey("test_key"));
         assertEquals(fakeItemData, loaded.get("test_key"));
         
-        // Test delete
         loaded.remove("test_key");
         store.save(loaded);
         

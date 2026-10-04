@@ -14,14 +14,16 @@ import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.thread.ThreadRouter;
 import dev.zellys.nexus.text.Messages;
-import io.papermc.paper.command.brigadier.BasicCommand;
+import dev.zellys.nexus.command.SubcommandHandler;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -47,21 +49,21 @@ final class TabListener implements Listener {
     }
 }
 
-final class TabSubcommand implements BasicCommand {
+final class TabSubcommand implements SubcommandHandler {
+    static final String RELOAD_PERMISSION = "zn.admin.reload";
     private final ZellysNexus plugin;
-    private final Translator translator;
     private final TabService service;
     private final Set<UUID> disabled;
 
     TabSubcommand(ZellysNexus plugin, TabService service, Set<UUID> disabled) {
         this.plugin = plugin;
-        this.translator = plugin.translator();
         this.service = service;
         this.disabled = disabled;
     }
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
+        Translator translator = plugin.translator();
         if (!(source.getSender() instanceof org.bukkit.entity.Player player)) {
             return;
         }
@@ -81,6 +83,10 @@ final class TabSubcommand implements BasicCommand {
                 player.sendMessage(Messages.of(translator, TranslationKey.TAB_INFO, String.valueOf(teams), String.valueOf(online)));
                 break;
             case "reload":
+                if (!player.hasPermission(RELOAD_PERMISSION)) {
+                    player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
+                    return;
+                }
                 service.clear();
                 for (org.bukkit.entity.Player p : plugin.getServer().getOnlinePlayers()) {
                     if (!disabled.contains(p.getUniqueId())) {
@@ -105,18 +111,30 @@ final class TabSubcommand implements BasicCommand {
                 break;
         }
     }
+
+    @Override
+    public Collection<String> suggest(CommandSourceStack source, String[] args) {
+        if (args.length > 1) {
+            return List.of();
+        }
+        List<String> visible = source.getSender().hasPermission(RELOAD_PERMISSION)
+                ? List.of("menu", "info", "reload", "toggle")
+                : List.of("menu", "info", "toggle");
+        return SubcommandHandler.matching(visible, args.length == 0 ? new String[] {""} : args, 0);
+    }
+
+    @Override
+    public boolean allowConsole() {
+        return false;
+    }
 }
 
 public final class TabModule {
     private TabModule() {
     }
 
-    public static TabService enable(ZellysNexus plugin) {
-        return enable(plugin, plugin.znCommand());
-    }
-
-    public static TabService enable(ZellysNexus plugin, dev.zellys.nexus.command.ZnRootCommand znCommand) {
-        TabService service = new TabService(plugin, plugin.translator(), plugin.getDescription().getVersion());
+    public static TabService enable(ZellysNexus plugin, dev.zellys.nexus.command.ZnRootCommand znCommand, dev.zellys.nexus.config.NexusConfig.TabSettings settings) {
+        TabService service = new TabService(plugin, plugin.getDescription().getVersion(), settings);
         Set<UUID> disabled = new HashSet<>();
         plugin.getServer().getPluginManager().registerEvents(new TabListener(service, disabled), plugin);
         for (org.bukkit.entity.Player player : plugin.getServer().getOnlinePlayers()) {
@@ -125,8 +143,19 @@ public final class TabModule {
             }
         }
         if (znCommand != null) {
-            znCommand.registerCommand("tab", "t", new TabSubcommand(plugin, service, disabled));
+            TabSubcommand cmd = new TabSubcommand(plugin, service, disabled);
+            znCommand.registerHandler("tab", "t", cmd);
+            znCommand.menuRegistry().register(new dev.zellys.nexus.command.MenuRegistry.MenuEntry(
+                    "tab",
+                    dev.zellys.nexus.common.translation.TranslationKey.DIALOG_ROOT_TAB,
+                    dev.zellys.nexus.common.translation.TranslationKey.DIALOG_ROOT_TAB_TIP,
+                    dev.zellys.nexus.common.dialog.DialogPalette.SOFT_BLUE,
+                    cmd::canUse,
+                    80,
+                    (player, back) -> TabMenu.show(plugin.translator(), plugin, disabled, player, back)
+            ));
         }
+        plugin.permission(TabSubcommand.RELOAD_PERMISSION, org.bukkit.permissions.PermissionDefault.OP);
         return service;
     }
 }

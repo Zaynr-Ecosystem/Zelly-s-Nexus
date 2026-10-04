@@ -38,6 +38,7 @@ public final class AuthService {
         WRONG_PASSWORD,
         TOO_MANY_ACCOUNTS,
         SHORT_PASSWORD,
+        LONG_PASSWORD,
         WEAK_PASSWORD,
         LOCKED_OUT
     }
@@ -45,6 +46,9 @@ public final class AuthService {
     private final YamlStore store;
     private final AuthSecurity security;
     private final MojangResolver mojangResolver;
+    private final long sessionSeconds;
+    private final int maxAccountsPerIp;
+    private final long otpExpirySeconds;
     private final Map<String, Map<String, Object>> users = new HashMap<>();
     private final Map<UUID, Long> sessions = new HashMap<>();
     private final Map<UUID, String> lastIp = new HashMap<>();
@@ -69,9 +73,23 @@ public final class AuthService {
     }
 
     public AuthService(YamlStore store, AuthSecurity security, MojangResolver mojangResolver) {
+        this(store, security, mojangResolver, SESSION_SECONDS, MAX_ACCOUNTS_PER_IP, 300L);
+    }
+
+    public AuthService(YamlStore store, AuthSecurity security, MojangResolver mojangResolver, dev.zellys.nexus.config.NexusConfig.AuthSettings settings) {
+        this(store, security, mojangResolver,
+                settings.sessionSeconds(),
+                settings.maxAccountsPerIp(),
+                settings.otpExpirySeconds());
+    }
+
+    public AuthService(YamlStore store, AuthSecurity security, MojangResolver mojangResolver, long sessionSeconds, int maxAccountsPerIp, long otpExpirySeconds) {
         this.store = store;
         this.security = security;
         this.mojangResolver = mojangResolver;
+        this.sessionSeconds = sessionSeconds;
+        this.maxAccountsPerIp = maxAccountsPerIp;
+        this.otpExpirySeconds = otpExpirySeconds;
         loadUsers();
     }
 
@@ -114,13 +132,16 @@ public final class AuthService {
         if (strength == AuthSecurity.PasswordStrength.TOO_SHORT) {
             return AuthResult.SHORT_PASSWORD;
         }
+        if (strength == AuthSecurity.PasswordStrength.TOO_LONG) {
+            return AuthResult.LONG_PASSWORD;
+        }
         if (strength != AuthSecurity.PasswordStrength.OK) {
             return AuthResult.WEAK_PASSWORD;
         }
         if (hasAccount(uuid)) {
             return AuthResult.ALREADY_REGISTERED;
         }
-        if (countAccounts(ip) >= MAX_ACCOUNTS_PER_IP) {
+        if (countAccounts(ip) >= maxAccountsPerIp) {
             return AuthResult.TOO_MANY_ACCOUNTS;
         }
         Map<String, Object> data = new HashMap<>();
@@ -163,6 +184,12 @@ public final class AuthService {
     public synchronized void logout(UUID uuid) {
         sessions.remove(uuid);
         lastIp.remove(uuid);
+        pendingTotp.remove(uuid);
+        otpData.remove(uuid);
+        pendingCaptcha.remove(uuid);
+        pendingVerification.remove(uuid);
+        captchaPassed.remove(uuid);
+        verified.remove(uuid);
     }
 
     public synchronized AuthResult unregister(UUID uuid, String password) {
@@ -271,15 +298,21 @@ public final class AuthService {
             sb.append(chars.charAt(random.nextInt(chars.length())));
         }
         String code = sb.toString();
-        otpData.put(uuid, new OtpData(code, Instant.now().getEpochSecond() + 300));
+        otpData.put(uuid, new OtpData(code, Instant.now().getEpochSecond() + otpExpirySeconds));
         return code;
     }
 
     public synchronized boolean verifyOtp(UUID uuid, String code) {
         OtpData data = otpData.get(uuid);
-        if (data != null && data.code.equals(code) && Instant.now().getEpochSecond() <= data.expiry) {
-            otpData.remove(uuid);
-            return true;
+        if (data != null) {
+            if (Instant.now().getEpochSecond() > data.expiry) {
+                otpData.remove(uuid);
+                return false;
+            }
+            if (data.code.equals(code)) {
+                otpData.remove(uuid);
+                return true;
+            }
         }
         return false;
     }
@@ -508,7 +541,7 @@ public final class AuthService {
     }
 
     private void authenticate(UUID uuid, String ip) {
-        sessions.put(uuid, Instant.now().getEpochSecond() + SESSION_SECONDS);
+        sessions.put(uuid, Instant.now().getEpochSecond() + sessionSeconds);
         lastIp.put(uuid, ip);
     }
 

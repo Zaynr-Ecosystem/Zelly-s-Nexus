@@ -66,10 +66,18 @@ public final class BootPrinter {
         lines.add(new BootLine(translator.get(TranslationKey.BOOT_MANAGER), DialogPalette.TEXT_WHITE));
         lines.add(blank());
         for (BootReport.Module module : report.modules()) {
-            lines.add(module.enabled()
-                    ? statusLine("  • ", DialogPalette.PASTEL_MINT, module.name(), translator, TranslationKey.STATUS_LOADED_IN, DialogPalette.PASTEL_MINT, module.millis())
-                    : statusLine("  o ", DialogPalette.TEXT_GRAY, module.name(), translator, TranslationKey.STATUS_DISABLED, DialogPalette.PASTEL_GOLD));
+            lines.add(switch (module.state()) {
+                case LOADED -> statusLine("  • ", DialogPalette.PASTEL_MINT, module.name(), translator, TranslationKey.STATUS_LOADED_IN, DialogPalette.PASTEL_MINT, module.millis());
+                case DISABLED -> statusLine("  o ", DialogPalette.TEXT_GRAY, module.name(), translator, TranslationKey.STATUS_DISABLED, DialogPalette.PASTEL_GOLD);
+                case FAILED -> statusLine("  x ", DialogPalette.PASTEL_CORAL, module.name(), translator, TranslationKey.STATUS_FAILED, DialogPalette.PASTEL_CORAL);
+            });
         }
+        lines.add(blank());
+        long loaded = report.modules().stream().filter(m -> m.state() == BootReport.State.LOADED).count();
+        long disabled = report.modules().stream().filter(m -> m.state() == BootReport.State.DISABLED).count();
+        long failed = report.modules().stream().filter(m -> m.state() == BootReport.State.FAILED).count();
+        long totalMs = report.modules().stream().mapToLong(BootReport.Module::millis).sum();
+        lines.add(new BootLine(translator.get(TranslationKey.BOOT_SUMMARY, loaded, report.modules().size(), totalMs, disabled, failed), DialogPalette.SOFT_BLUE));
         lines.add(blank());
         return lines;
     }

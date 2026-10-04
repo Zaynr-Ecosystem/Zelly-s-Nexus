@@ -1,0 +1,252 @@
+/*
+ * Copyright (c) 2026 Zar
+ *
+ * This file is part of Zelly's Nexus <https://github.com/VictorGugug/Zelly-s-Nexus>.
+ *
+ * Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+ * plus this project's additional terms. Both are included in full in the
+ * LICENSE file at the root of this repository.
+ *
+ * You may view, study, and modify this file for any noncommercial purpose.
+ * You may not use it, or any modified version of it, for commercial purposes,
+ * in a closed-source product, or for passive monetization. See LICENSE for
+ * the complete terms, including the rules on forks and independent projects.
+ */
+package dev.zellys.nexus.essentials.commands;
+
+import dev.zellys.nexus.ZellysNexus;
+import dev.zellys.nexus.command.SubcommandHandler;
+import dev.zellys.nexus.common.translation.TranslationKey;
+import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.essentials.EssentialsData;
+import dev.zellys.nexus.text.Messages;
+import dev.zellys.nexus.thread.ThreadRouter;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.permissions.PermissionDefault;
+
+public abstract class DomainCommands implements SubcommandHandler {
+
+    protected final ZellysNexus plugin;
+    protected final EssentialsData data;
+    private final Translator translator;
+    private final String domain;
+    private final Map<String, Handler> handlers = new LinkedHashMap<>();
+
+    protected DomainCommands(ZellysNexus plugin, EssentialsData data, Translator translator, String domain) {
+        this.plugin = plugin;
+        this.data = Objects.requireNonNull(data, "data must not be null");
+        this.translator = Objects.requireNonNull(translator, "translator must not be null");
+        this.domain = domain;
+    }
+
+    public EssentialsData data() {
+        return data;
+    }
+
+    public Translator translator() {
+        return plugin != null && plugin.translator() != null ? plugin.translator() : translator;
+    }
+
+    public SubcommandHandler handler(String name) {
+        return name != null ? handlers.get(name.toLowerCase()) : null;
+    }
+
+    public Map<String, SubcommandHandler> handlers() {
+        return Collections.<String, SubcommandHandler>unmodifiableMap(handlers);
+    }
+
+    @Override
+    public void execute(CommandSourceStack source, String[] args) {
+        if (args == null || args.length == 0) {
+            source.getSender().sendMessage(Messages.of(translator(), TranslationKey.ESS_USAGE));
+            return;
+        }
+        String sub = args[0].toLowerCase();
+        Handler handler = handlers.get(sub);
+        if (handler == null) {
+            source.getSender().sendMessage(Messages.of(translator(), TranslationKey.CMD_UNKNOWN_SUB, sub));
+            return;
+        }
+        handler.execute(source, Arrays.copyOfRange(args, 1, args.length));
+    }
+
+    @Override
+    public Collection<String> suggest(CommandSourceStack source, String[] args) {
+        if (args == null || args.length <= 1) {
+            String prefix = args != null && args.length == 1 ? args[0].toLowerCase() : "";
+            return handlers.entrySet().stream()
+                    .filter(e -> hasPermission(source.getSender(), e.getValue().name()))
+                    .filter(e -> e.getValue().allowConsole() || source.getSender() instanceof Player)
+                    .map(Map.Entry::getKey)
+                    .filter(name -> name.startsWith(prefix))
+                    .sorted()
+                    .toList();
+        }
+        Handler handler = handlers.get(args[0].toLowerCase());
+        if (handler != null && hasPermission(source.getSender(), handler.name())) {
+            return handler.suggest(source, Arrays.copyOfRange(args, 1, args.length));
+        }
+        return List.of();
+    }
+
+    @Override
+    public String permission() {
+        return null;
+    }
+
+    @Override
+    public boolean allowConsole() {
+        return true;
+    }
+
+    public boolean hasPermission(CommandSender sender, String action) {
+        if (sender == null) {
+            return false;
+        }
+        if (sender.hasPermission("zn.admin") || sender.hasPermission("zn.essentials.admin")) {
+            return true;
+        }
+        String name = action.toLowerCase();
+        return sender.hasPermission("zn." + domain + "." + name)
+                || sender.hasPermission("zn.essentials." + name)
+                || legacyNodes(name).stream().anyMatch(sender::hasPermission);
+    }
+
+    protected List<String> legacyNodes(String action) {
+        return List.of();
+    }
+
+    protected final void declarePermissions(Set<String> openToAll) {
+        if (plugin == null) {
+            return;
+        }
+        for (Handler handler : handlers.values()) {
+            plugin.permission(
+                    "zn." + domain + "." + handler.name(),
+                    openToAll.contains(handler.name()) ? PermissionDefault.TRUE : PermissionDefault.OP
+            );
+        }
+    }
+
+    protected final void register(
+            String name,
+            BiConsumer<CommandSourceStack, String[]> executor,
+            BiFunction<CommandSourceStack, String[], Collection<String>> suggester,
+            boolean consoleAllowed
+    ) {
+        String key = name.toLowerCase();
+        handlers.put(key, new Handler(this, key, executor, suggester, consoleAllowed));
+    }
+
+    protected final void alias(String alias, String name) {
+        handlers.put(alias.toLowerCase(), handlers.get(name.toLowerCase()));
+    }
+
+    protected final void send(CommandSender sender, TranslationKey key, Object... values) {
+        sender.sendMessage(Messages.of(translator(), key, values));
+    }
+
+    protected final Player targetOrSelf(CommandSourceStack source, String[] args, int index) {
+        CommandSender sender = source.getSender();
+        if (args.length > index) {
+            Player target = findPlayer(args[index]);
+            if (target == null) {
+                send(sender, TranslationKey.ESS_PLAYER_OFFLINE);
+            }
+            return target;
+        }
+        if (sender instanceof Player self) {
+            return self;
+        }
+        send(sender, TranslationKey.CMD_PLAYER_ONLY);
+        return null;
+    }
+
+    protected final void runOnOwner(Player target, Runnable action) {
+        if (plugin != null) {
+            ThreadRouter.owner(plugin, target, action);
+        } else {
+            action.run();
+        }
+    }
+
+    protected final void runGlobal(Runnable action) {
+        if (plugin != null) {
+            ThreadRouter.global(plugin, action);
+        } else {
+            action.run();
+        }
+    }
+
+    protected final Player findPlayer(String name) {
+        return Bukkit.getServer() == null || name == null ? null : Bukkit.getPlayerExact(name);
+    }
+
+    protected final Collection<? extends Player> onlinePlayers() {
+        return Bukkit.getServer() == null ? List.of() : Bukkit.getOnlinePlayers();
+    }
+
+    protected final Collection<String> playerNames(String[] args, int index) {
+        return SubcommandHandler.players(args, index);
+    }
+
+    protected final Collection<String> startingWith(Collection<String> options, String[] args, int index) {
+        return SubcommandHandler.matching(options, args, index);
+    }
+
+    private record Handler(
+            DomainCommands owner,
+            String name,
+            BiConsumer<CommandSourceStack, String[]> executor,
+            BiFunction<CommandSourceStack, String[], Collection<String>> suggester,
+            boolean consoleAllowed
+    ) implements SubcommandHandler {
+
+        @Override
+        public void execute(CommandSourceStack source, String[] args) {
+            CommandSender sender = source.getSender();
+            if (!owner.hasPermission(sender, name)) {
+                owner.send(sender, TranslationKey.CMD_NO_PERMISSION);
+                return;
+            }
+            if (!consoleAllowed && !(sender instanceof Player)) {
+                owner.send(sender, TranslationKey.CMD_PLAYER_ONLY);
+                return;
+            }
+            executor.accept(source, args);
+        }
+
+        @Override
+        public Collection<String> suggest(CommandSourceStack source, String[] args) {
+            return suggester.apply(source, args);
+        }
+
+        @Override
+        public boolean canUse(CommandSender sender) {
+            return owner.hasPermission(sender, name);
+        }
+
+        @Override
+        public String permission() {
+            return "zn." + owner.domain + "." + name;
+        }
+
+        @Override
+        public boolean allowConsole() {
+            return consoleAllowed;
+        }
+    }
+}

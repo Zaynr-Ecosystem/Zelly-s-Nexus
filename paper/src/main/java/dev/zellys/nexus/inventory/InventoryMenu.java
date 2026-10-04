@@ -18,22 +18,31 @@ import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.dialog.DialogScreen;
 import dev.zellys.nexus.dialog.PaperDialogs;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
-final class InventoryMenu {
+public final class InventoryMenu {
     private InventoryMenu() {
     }
 
-    static void show(Translator translator, ZellysNexus plugin, Player player) {
-        List<PaperDialogs.Button> buttons = new ArrayList<>();
+    public static void show(Translator translator, ZellysNexus plugin, Player player) {
+        show(translator, plugin, player, null);
+    }
+
+    public static void show(Translator translator, ZellysNexus plugin, Player player, @Nullable Runnable back) {
+        Runnable self = () -> show(translator, plugin, player, back);
+        DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_INV_TITLE)
+                .header(TranslationKey.DIALOG_INV_BODY)
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .input(DialogInput.text("target", PaperDialogs.label(translator, TranslationKey.DIALOG_INV_TARGET_PLAYER, DialogPalette.SOFT_BLUE)).maxLength(32).build())
+                .columns(2);
 
         if (player.hasPermission("zn.inventory.see")) {
-            buttons.add(new PaperDialogs.Button(
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_INV_SEE_BTN, DialogPalette.SOFT_BLUE),
                     view -> {
                         String target = Objects.requireNonNullElse(view.getText("target"), "").strip();
@@ -42,7 +51,7 @@ final class InventoryMenu {
                         }
                     }));
 
-            buttons.add(new PaperDialogs.Button(
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_INV_ENDER_BTN, DialogPalette.SOFT_BLUE),
                     view -> {
                         String target = Objects.requireNonNullElse(view.getText("target"), "").strip();
@@ -50,13 +59,10 @@ final class InventoryMenu {
                             player.performCommand("zn inv endersee " + target);
                         }
                     }));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
-            buttons.add(PaperDialogs.Button.blank());
         }
 
         if (player.hasPermission("zn.inventory.clear")) {
-            buttons.add(new PaperDialogs.Button(
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_INV_CLEAR_BTN, DialogPalette.PASTEL_CORAL),
                     view -> {
                         String target = Objects.requireNonNullElse(view.getText("target"), "").strip();
@@ -64,12 +70,10 @@ final class InventoryMenu {
                             player.performCommand("zn inv clear " + target);
                         }
                     }));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
         }
 
         if (player.hasPermission("zn.inventory.clone")) {
-            buttons.add(new PaperDialogs.Button(
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_INV_CLONE_BTN, DialogPalette.PASTEL_MINT),
                     view -> {
                         String target = Objects.requireNonNullElse(view.getText("target"), "").strip();
@@ -77,45 +81,28 @@ final class InventoryMenu {
                             player.performCommand("zn inv clone " + target);
                         }
                     }));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
         }
 
-        buttons.add(new PaperDialogs.Button(
+        screen.button(new PaperDialogs.Button(
                 PaperDialogs.label(translator, TranslationKey.DIALOG_INV_CLEAR_SELF, DialogPalette.PASTEL_CORAL),
                 view -> player.performCommand("zn inv clear")));
 
         if (player.hasPermission("zn.inventory.rollback")) {
-            buttons.add(new PaperDialogs.Button(
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_INV_ROLLBACK_BTN, DialogPalette.SOFT_BLUE),
-                    view -> RollbackMenu.show(translator, player, 0)));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
+                    view -> RollbackMenu.show(translator, player, 0, self)));
         }
 
         if (player.hasPermission("zn.inventory.admin")) {
-            buttons.add(new PaperDialogs.Button(
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_INV_RELOAD_BTN, DialogPalette.TEXT_WHITE),
                     view -> {
                         player.performCommand("zn inv reload");
-                        show(translator, plugin, player);
+                        show(translator, plugin, player, back);
                     }));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
         }
 
-        while (buttons.size() % PaperDialogs.COLUMNS != 0) {
-            buttons.add(PaperDialogs.Button.blank());
-        }
-        buttons.add(PaperDialogs.Button.blank());
-        buttons.add(PaperDialogs.close(translator));
-        buttons.add(PaperDialogs.Button.blank());
-
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_INV_TITLE),
-                List.of(PaperDialogs.text(translator, TranslationKey.DIALOG_INV_BODY)),
-                List.of(DialogInput.text("target", PaperDialogs.label(translator, TranslationKey.DIALOG_INV_TARGET_PLAYER, DialogPalette.SOFT_BLUE)).maxLength(32).build()),
-                buttons,
-                PaperDialogs.COLUMNS);
+        screen.back(back);
+        screen.open(player);
     }
 }

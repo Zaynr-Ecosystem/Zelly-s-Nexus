@@ -13,26 +13,32 @@ import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.store.YamlStore;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.dialog.DialogManager;
 import dev.zellys.nexus.text.Messages;
-import io.papermc.paper.command.brigadier.BasicCommand;
+import dev.zellys.nexus.command.SubcommandHandler;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
-import net.kyori.adventure.text.Component;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Supplier;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
-import org.jspecify.annotations.Nullable;
+import org.bukkit.permissions.PermissionDefault;
 
 final class AntibotListener implements Listener {
-    private final Translator translator;
+    private final Supplier<Translator> translators;
     private final AntibotService service;
 
-    AntibotListener(Translator translator, AntibotService service) {
-        this.translator = translator;
+    AntibotListener(Supplier<Translator> translators, AntibotService service) {
+        this.translators = translators;
         this.service = service;
     }
 
     @EventHandler
     public void onPreLogin(AsyncPlayerPreLoginEvent event) {
+        Translator translator = translators.get();
         String ip = event.getAddress() != null ? event.getAddress().getHostAddress() : "";
         switch (service.check(event.getName(), ip)) {
             case PANIC -> event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER,
@@ -49,19 +55,24 @@ final class AntibotListener implements Listener {
     }
 }
 
-final class AntibotCommand implements BasicCommand {
-    private final Translator translator;
+final class AntibotCommand implements SubcommandHandler {
+    static final String PERMISSION = "zn.antibot.admin";
+    private static final List<String> ACTIONS = List.of("menu", "status", "panic", "list", "add", "block", "remove", "unblock");
+    private final Supplier<Translator> translators;
     private final AntibotService service;
+    private final DialogManager dialogs;
 
-    AntibotCommand(Translator translator, AntibotService service) {
-        this.translator = translator;
+    AntibotCommand(Supplier<Translator> translators, AntibotService service, DialogManager dialogs) {
+        this.translators = translators;
         this.service = service;
+        this.dialogs = dialogs;
     }
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
+        Translator translator = translators.get();
         if (args.length == 0 || args[0].equalsIgnoreCase("menu")) {
-            if (source.getSender() instanceof org.bukkit.entity.Player player) {
+            if (source.getSender() instanceof org.bukkit.entity.Player player && dialogs != null && dialogs.useDialogs()) {
                 AntibotMenu.show(translator, service, player);
                 return;
             }
@@ -97,10 +108,11 @@ final class AntibotCommand implements BasicCommand {
             source.getSender().sendMessage(Messages.of(translator, TranslationKey.ANTIBOT_USAGE));
             return;
         }
-        if (args[0].equalsIgnoreCase("add")) {
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (action.equals("add") || action.equals("block")) {
             source.getSender().sendMessage(Messages.of(translator, TranslationKey.ANTIBOT_ADDED, args[1]));
             service.block(args[1]);
-        } else if (args[0].equalsIgnoreCase("remove")) {
+        } else if (action.equals("remove") || action.equals("unblock")) {
             source.getSender().sendMessage(Messages.of(translator, TranslationKey.ANTIBOT_REMOVED, args[1]));
             service.unblock(args[1]);
         } else {
@@ -109,13 +121,26 @@ final class AntibotCommand implements BasicCommand {
     }
 
     @Override
-    public @Nullable String permission() {
-        return "zn.antibot";
+    public Collection<String> suggest(CommandSourceStack source, String[] args) {
+        if (args.length <= 1) {
+            return SubcommandHandler.matching(ACTIONS, args.length == 0 ? new String[] {""} : args, 0);
+        }
+        return switch (args[0].toLowerCase(Locale.ROOT)) {
+            case "panic" -> SubcommandHandler.matching(List.of("on", "off"), args, 1);
+            case "remove", "unblock" -> SubcommandHandler.matching(service.blocked(), args, 1);
+            default -> List.of();
+        };
+    }
+
+    @Override
+    public String permission() {
+        return PERMISSION;
     }
 }
 
 public final class AntibotModule {
     private static volatile AntibotService currentService;
+    private static volatile SubcommandHandler currentCommand;
 
     private AntibotModule() {
     }
@@ -124,22 +149,24 @@ public final class AntibotModule {
         return currentService;
     }
 
-    public static long enable(ZellysNexus plugin) {
-        return enable(plugin, plugin.znCommand());
+    public static SubcommandHandler getCommand() {
+        return currentCommand;
     }
 
-    public static long enable(ZellysNexus plugin, dev.zellys.nexus.command.ZnRootCommand znCommand) {
+    public static long enable(ZellysNexus plugin, dev.zellys.nexus.command.ZnRootCommand znCommand, dev.zellys.nexus.config.NexusConfig.AntibotSettings settings) {
         long start = System.nanoTime();
-        AntibotService service = new AntibotService(
-                new YamlStore(plugin.getDataFolder().toPath().resolve("antibot.yml")));
+        AntibotService service = new AntibotService(new YamlStore(plugin.getDataFolder().toPath().resolve("antibot.yml")), settings.windowSeconds(), settings.maxJoinsPerWindow());
         currentService = service;
-        plugin.getServer().getPluginManager().registerEvents(new AntibotListener(plugin.translator(), service), plugin);
-        AntibotCommand cmd = new AntibotCommand(plugin.translator(), service);
-        plugin.registerCommand("zantibot", cmd);
+        plugin.getServer().getPluginManager().registerEvents(new AntibotListener(plugin::translator, service), plugin);
+        AntibotCommand cmd = new AntibotCommand(plugin::translator, service, plugin.dialogs());
+        currentCommand = cmd;
         if (znCommand != null) {
-            znCommand.registerCommand("antibot", "ab", cmd);
+            znCommand.registerHandler("antibot", "ab", cmd);
         }
-        plugin.permission("zn.antibot", org.bukkit.permissions.PermissionDefault.OP);
+        plugin.permission(AntibotCommand.PERMISSION, PermissionDefault.OP);
+        plugin.permission("zn.antibot", PermissionDefault.OP, AntibotCommand.PERMISSION);
+        plugin.registerRootAlias("zantibot", cmd);
+        plugin.registerRootAliases(Map.of("antibot", cmd));
         return (System.nanoTime() - start) / 1_000_000;
     }
 }

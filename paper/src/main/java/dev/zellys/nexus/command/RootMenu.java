@@ -14,77 +14,34 @@
  */
 package dev.zellys.nexus.command;
 
-import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.dialog.DialogScreen;
 import dev.zellys.nexus.dialog.PaperDialogs;
-import java.util.ArrayList;
-import java.util.List;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.entity.Player;
 
 final class RootMenu {
     private RootMenu() {
     }
 
-    static void show(Translator translator, Player player) {
-        List<PaperDialogs.Button> buttons = new ArrayList<>();
+    static void show(Translator translator, MenuRegistry registry, Player player) {
+        DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_ROOT_TITLE)
+                .header(TranslationKey.DIALOG_ROOT_BODY)
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .columns(2);
 
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_ROOT_AUTH, DialogPalette.SOFT_BLUE),
-                view -> player.performCommand("zn auth menu")));
-
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_ROOT_CLANS, DialogPalette.SOFT_BLUE),
-                view -> player.performCommand("zn clans menu")));
-
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_ROOT_UTILS, DialogPalette.SOFT_BLUE),
-                view -> player.performCommand("zn utils menu")));
-
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_ROOT_INVENTORY, DialogPalette.SOFT_BLUE),
-                view -> player.performCommand("zn inventory menu")));
-
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_ROOT_ITEMEDIT, DialogPalette.SOFT_BLUE),
-                view -> player.performCommand("zn itemedit menu")));
-
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_ROOT_CHAT, DialogPalette.SOFT_BLUE),
-                view -> player.performCommand("zn chat menu")));
-
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_ROOT_TAB, DialogPalette.SOFT_BLUE),
-                view -> player.performCommand("zn tab menu")));
-
-        if (player.hasPermission("zn.admin.integrations")) {
-            buttons.add(new PaperDialogs.Button(
-                    PaperDialogs.label(translator, TranslationKey.DIALOG_ROOT_INTEGRATIONS, DialogPalette.PASTEL_MINT),
-                    view -> player.performCommand("zn int menu")));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
+        for (MenuRegistry.MenuEntry entry : registry.entries()) {
+            if (!entry.visible().test(player)) {
+                continue;
+            }
+            Component label = Component.text(translator.get(entry.label()), TextColor.color(entry.accent()));
+            Component tip = DialogScreen.tooltip(translator, entry.tooltip(), entry.accent());
+            screen.button(new PaperDialogs.Button(label, tip, view -> entry.opener().accept(player, () -> show(translator, registry, player))));
         }
 
-        if (player.hasPermission("zn.debug")) {
-            buttons.add(new PaperDialogs.Button(
-                    PaperDialogs.label(translator, TranslationKey.DIALOG_ROOT_DEBUG, DialogPalette.PASTEL_CORAL),
-                    view -> player.performCommand("zn debug menu")));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
-        }
-
-        while (buttons.size() % PaperDialogs.COLUMNS != 0) {
-            buttons.add(PaperDialogs.Button.blank());
-        }
-        buttons.add(PaperDialogs.Button.blank());
-        buttons.add(PaperDialogs.close(translator));
-        buttons.add(PaperDialogs.Button.blank());
-
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_ROOT_TITLE),
-                List.of(PaperDialogs.text(translator, TranslationKey.DIALOG_ROOT_BODY)),
-                List.of(),
-                buttons,
-                PaperDialogs.COLUMNS);
+        screen.back(null);
+        screen.open(player);
     }
 }

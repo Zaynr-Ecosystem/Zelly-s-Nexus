@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/VictorGugug/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Radius in blocks checked for the /near command.
+near-radius: 100
+
+# Duration in ticks that players burn when ignited via moderation commands.
+burn-ticks: 100
+
+# Bounds in blocks for the random teleport (/rtp, /tpr) used until changed with /settpr.
+rtp-min: -1000
+rtp-max: 1000
+
+# Seconds before a pending /tpa or /tpahere request expires.
+tpa-timeout-seconds: 120

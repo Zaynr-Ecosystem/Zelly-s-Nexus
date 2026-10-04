@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.zellys.nexus.clans.ClanService.ClanResult;
 import dev.zellys.nexus.common.store.YamlStore;
+import dev.zellys.nexus.config.NexusConfig;
 import java.nio.file.Path;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -57,6 +58,13 @@ public final class ClanServiceTest {
     }
 
     @Test
+    void defaultNameLengthMatchesConfigDefault() {
+        String longest = "A".repeat(NexusConfig.ClanSettings.DEFAULT_MAX_NAME_LENGTH);
+        assertEquals(ClanResult.BAD_NAME, service.create(UUID.randomUUID(), longest + "B"));
+        assertEquals(ClanResult.OK, service.create(UUID.randomUUID(), longest));
+    }
+
+    @Test
     void allyRivalWarAndFriendlyFire() {
         UUID blue = UUID.randomUUID();
         UUID red = UUID.randomUUID();
@@ -81,6 +89,18 @@ public final class ClanServiceTest {
         assertFalse(service.areFriendly(a, b));
         service.setGlobalFf(false);
         assertTrue(service.areFriendly(a, b));
+
+        UUID lone1 = UUID.randomUUID();
+        UUID lone2 = UUID.randomUUID();
+        service.setPersonalFf(lone1, false);
+        assertFalse(service.areFriendly(lone1, lone2));
+
+        UUID green = UUID.randomUUID();
+        service.create(green, "Green");
+        service.ally(blue, "Green");
+        assertTrue(service.clanOf(blue).allies.contains("Green"));
+        service.disband(green);
+        assertFalse(service.clanOf(blue).allies.contains("Green"));
     }
 
     @Test

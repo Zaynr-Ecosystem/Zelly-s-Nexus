@@ -17,6 +17,7 @@ package dev.zellys.nexus.auth;
 import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.dialog.DialogScreen;
 import dev.zellys.nexus.dialog.PaperDialogs;
 import dev.zellys.nexus.text.Messages;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
@@ -26,19 +27,17 @@ import java.util.Objects;
 import org.bukkit.entity.Player;
 
 final class AuthForm {
-    private static final int MAX_PASSWORD = 64;
-
     private AuthForm() {
     }
 
     static void show(Translator translator, AuthService service, Player player) {
         boolean registered = service.hasAccount(player.getUniqueId());
         List<DialogInput> inputs = new ArrayList<>();
-        inputs.add(password("password", translator, TranslationKey.DIALOG_AUTH_PASSWORD));
+        inputs.add(password("password", translator, TranslationKey.DIALOG_AUTH_PASSWORD, service));
         if (!registered) {
-            inputs.add(password("confirm", translator, TranslationKey.DIALOG_AUTH_CONFIRM));
+            inputs.add(password("confirm", translator, TranslationKey.DIALOG_AUTH_CONFIRM, service));
         }
-        PaperDialogs.Button submit = new PaperDialogs.Button(
+        PaperDialogs.Button submit = PaperDialogs.Button.beforeLogin(
                 PaperDialogs.label(translator, registered ? TranslationKey.DIALOG_AUTH_LOGIN : TranslationKey.DIALOG_AUTH_REGISTER, DialogPalette.PASTEL_MINT),
                 view -> {
                     String password = Objects.requireNonNullElse(view.getText("password"), "");
@@ -51,13 +50,18 @@ final class AuthForm {
                         show(translator, service, player);
                     }
                 });
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, registered ? TranslationKey.DIALOG_AUTH_LOGIN_TITLE : TranslationKey.DIALOG_AUTH_REGISTER_TITLE),
-                List.of(PaperDialogs.text(translator, registered ? TranslationKey.DIALOG_AUTH_LOGIN_BODY : TranslationKey.DIALOG_AUTH_REGISTER_BODY, player.getName())),
-                inputs, List.of(submit), 1);
+        DialogScreen screen = DialogScreen.create(translator, registered ? TranslationKey.DIALOG_AUTH_LOGIN_TITLE : TranslationKey.DIALOG_AUTH_REGISTER_TITLE)
+                .header(registered ? TranslationKey.DIALOG_AUTH_LOGIN_BODY : TranslationKey.DIALOG_AUTH_REGISTER_BODY, player.getName())
+                .columns(1)
+                .canCloseWithEscape(false);
+        for (DialogInput input : inputs) {
+            screen.input(input);
+        }
+        screen.button(submit);
+        screen.open(player);
     }
 
-    private static DialogInput password(String key, Translator translator, TranslationKey label) {
-        return DialogInput.text(key, PaperDialogs.label(translator, label, DialogPalette.SOFT_BLUE)).maxLength(MAX_PASSWORD).build();
+    private static DialogInput password(String key, Translator translator, TranslationKey label, AuthService service) {
+        return DialogInput.text(key, PaperDialogs.label(translator, label, DialogPalette.SOFT_BLUE)).maxLength(service.security().maxPasswordLength()).build();
     }
 }

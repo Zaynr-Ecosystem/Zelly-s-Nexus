@@ -13,7 +13,7 @@ import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.dialog.DialogManager;
 import dev.zellys.nexus.text.Messages;
-import io.papermc.paper.command.brigadier.BasicCommand;
+import dev.zellys.nexus.command.SubcommandHandler;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -22,23 +22,30 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
+import java.util.function.Supplier;
 
-public final class ClanSubcommand implements BasicCommand {
+public final class ClanSubcommand implements SubcommandHandler {
+    static final String PLAYER_PERMISSION = "zn.clans.player";
+    private static final String ADMIN_PERMISSION = "zn.admin";
+    private static final List<String> SUBCOMMANDS = List.of("create", "disband", "invite", "accept", "kick", "leave", "ally", "rival", "war", "rank", "home", "home-set", "description", "verify", "ban", "unban", "ff", "clanff", "globalff", "bb", "stats", "roster", "list", "lookup", "regroup", "trust", "untrust", "mute", "setbanner", "kills", "mostkilled", "coords", "vitals", "rivalries", "profile", "rename", "locale", "help", "menu");
+    private static final Set<String> ADMIN = Set.of("verify", "ban", "unban", "globalff");
     static final java.util.regex.Pattern MEMBER_ID = java.util.regex.Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
-    private final Translator translator;
+    private final Supplier<Translator> translators;
     private final ClanService service;
     private final DialogManager dialogs;
 
-    public ClanSubcommand(Translator translator, ClanService service, DialogManager dialogs) {
-        this.translator = translator;
+    public ClanSubcommand(Supplier<Translator> translators, ClanService service, DialogManager dialogs) {
+        this.translators = translators;
         this.service = service;
         this.dialogs = dialogs;
     }
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
+        Translator translator = translators.get();
         if (!(source.getSender() instanceof Player player)) {
             return;
         }
@@ -378,7 +385,7 @@ public final class ClanSubcommand implements BasicCommand {
                 break;
             }
             case "menu":
-                if (dialogs.useDialogs()) {
+                if (dialogs != null && dialogs.useDialogs()) {
                     ClanMenu.show(translator, service, player);
                 } else {
                     player.sendMessage(Messages.of(translator, TranslationKey.CLAN_USAGE));
@@ -392,10 +399,62 @@ public final class ClanSubcommand implements BasicCommand {
 
     @Override
     public Collection<String> suggest(CommandSourceStack source, String[] args) {
+        if (!(source.getSender() instanceof Player player)) {
+            return List.of();
+        }
+        boolean admin = player.hasPermission(ADMIN_PERMISSION);
         if (args.length <= 1) {
-            return Arrays.asList("create", "disband", "invite", "accept", "kick", "leave", "ally", "rival", "war", "rank", "home", "home-set", "description", "verify", "ban", "unban", "ff", "clanff", "globalff", "bb", "stats", "roster", "list", "lookup", "regroup", "trust", "untrust", "mute", "setbanner", "kills", "mostkilled", "coords", "vitals", "rivalries", "profile", "rename", "locale", "help", "menu").stream().filter(s -> s.startsWith(args.length == 1 ? args[0].toLowerCase() : "")).collect(Collectors.toList());
+            List<String> visible = SUBCOMMANDS.stream().filter(sub -> admin || !ADMIN.contains(sub)).toList();
+            return SubcommandHandler.matching(visible, args.length == 0 ? new String[] {""} : args, 0);
+        }
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        if (ADMIN.contains(sub) && !admin) {
+            return List.of();
+        }
+        return switch (sub) {
+            case "invite", "kick", "trust", "untrust", "mute", "lookup", "ban", "unban" -> SubcommandHandler.players(args, 1);
+            case "ally", "rival" -> args.length == 2
+                    ? SubcommandHandler.matching(List.of("add", "remove"), args, 1)
+                    : SubcommandHandler.matching(clanNames(), args, 2);
+            case "war" -> args.length == 2
+                    ? SubcommandHandler.matching(List.of("start", "end"), args, 1)
+                    : SubcommandHandler.matching(clanNames(), args, 2);
+            case "stats", "roster", "profile", "verify" -> SubcommandHandler.matching(clanNames(), args, 1);
+            case "ff", "clanff", "globalff" -> SubcommandHandler.matching(List.of("on", "off"), args, 1);
+            case "rank" -> suggestRank(player, args);
+            default -> List.of();
+        };
+    }
+
+    private Collection<String> suggestRank(Player player, String[] args) {
+        if (args.length == 2) {
+            return SubcommandHandler.matching(List.of("create", "delete", "set", "list"), args, 1);
+        }
+        String action = args[1].toLowerCase(Locale.ROOT);
+        List<String> ranks = service.listRanks(player.getUniqueId());
+        if (action.equals("delete")) {
+            return SubcommandHandler.matching(ranks != null ? ranks : List.of(), args, 2);
+        }
+        if (action.equals("set")) {
+            return args.length == 3
+                    ? SubcommandHandler.players(args, 2)
+                    : SubcommandHandler.matching(ranks != null ? ranks : List.of(), args, 3);
         }
         return List.of();
+    }
+
+    private List<String> clanNames() {
+        return service.listClans().stream().map(clan -> clan.name).toList();
+    }
+
+    @Override
+    public String permission() {
+        return PLAYER_PERMISSION;
+    }
+
+    @Override
+    public boolean allowConsole() {
+        return false;
     }
 
     private static Player onlineMember(String id) {

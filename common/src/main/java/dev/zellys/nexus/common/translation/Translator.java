@@ -51,12 +51,14 @@ public final class Translator {
     }
 
     public String get(TranslationKey key, Object... args) {
-        return String.format(get(key), args);
+        Object[] safeArgs = args == null ? new Object[]{null} : args;
+        return String.format(get(key), safeArgs);
     }
 
     public List<Part> parts(TranslationKey key, Object... args) {
         String pattern = get(key);
-        if (args.length == 0) {
+        Object[] safeArgs = args == null ? new Object[]{null} : args;
+        if (safeArgs.length == 0) {
             return List.of(new Part(pattern, false));
         }
         List<Part> parts = new ArrayList<>();
@@ -75,11 +77,11 @@ public final class Translator {
             } else {
                 String explicit = matcher.group(1);
                 int index = explicit == null ? next++ : Integer.parseInt(explicit.substring(0, explicit.length() - 1)) - 1;
-                if (index >= args.length) {
+                if (index >= safeArgs.length) {
                     throw new MissingFormatArgumentException(spec);
                 }
                 String plain = explicit == null ? spec : "%" + spec.substring(1 + explicit.length());
-                parts.add(new Part(String.format(plain, args[index]), true));
+                parts.add(new Part(String.format(plain, safeArgs[index]), true));
             }
             last = matcher.end();
         }

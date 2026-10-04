@@ -23,14 +23,12 @@ class ChatModuleTest {
         
         UUID player1 = UUID.randomUUID();
         
-        // Simulating the toggle logic for shout
         shoutEnabled.add(player1);
         assertTrue(shoutEnabled.contains(player1));
         
         shoutEnabled.remove(player1);
         assertFalse(shoutEnabled.contains(player1));
         
-        // Simulating the toggle logic for chat hidden
         chatHidden.add(player1);
         assertTrue(chatHidden.contains(player1));
         

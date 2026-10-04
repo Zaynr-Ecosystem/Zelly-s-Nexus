@@ -35,7 +35,6 @@ public final class AntibotServiceTest {
     @Test
     void testThrottle() {
         String ip = "10.0.0.1";
-        // Max joins is 4, so 5th should be throttled
         assertEquals(Verdict.ALLOW, service.check("Player1", ip));
         assertEquals(Verdict.ALLOW, service.check("Player2", ip));
         assertEquals(Verdict.ALLOW, service.check("Player3", ip));
@@ -61,9 +60,9 @@ public final class AntibotServiceTest {
     void testNameValidation() {
         String ip = "10.0.0.3";
         assertEquals(Verdict.ALLOW, service.check("Zelly", ip));
-        assertEquals(Verdict.BAD_NAME, service.check("Z", ip)); // too short
-        assertEquals(Verdict.BAD_NAME, service.check("Zelly_!*", ip)); // invalid characters
-        assertEquals(Verdict.BAD_NAME, service.check("ThisNameIsWayTooLong", ip)); // too long
+        assertEquals(Verdict.BAD_NAME, service.check("Z", ip));
+        assertEquals(Verdict.BAD_NAME, service.check("Zelly_!*", ip));
+        assertEquals(Verdict.BAD_NAME, service.check("ThisNameIsWayTooLong", ip));
     }
 
     @Test

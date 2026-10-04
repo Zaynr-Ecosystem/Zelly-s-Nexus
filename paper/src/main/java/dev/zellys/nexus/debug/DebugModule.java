@@ -17,7 +17,7 @@ import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.thread.ThreadRouter;
 import dev.zellys.nexus.text.Messages;
-import io.papermc.paper.command.brigadier.BasicCommand;
+import dev.zellys.nexus.command.SubcommandHandler;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -35,7 +35,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Stream;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Server;
@@ -44,21 +43,20 @@ import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.jspecify.annotations.Nullable;
 
-final class DebugSubcommand implements BasicCommand {
+final class DebugSubcommand implements SubcommandHandler {
+    static final String PERMISSION = "zn.debug";
     private static final List<String> AREAS = List.of("translation", "auth", "clans", "files", "essentials", "threads", "world");
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
     private final ZellysNexus plugin;
-    private final Translator translator;
 
     DebugSubcommand(ZellysNexus plugin) {
         this.plugin = plugin;
-        this.translator = plugin.translator();
     }
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
+        Translator translator = plugin.translator();
         CommandSender sender = source.getSender();
         if (args.length == 0 || (args.length == 1 && args[0].equalsIgnoreCase("menu"))) {
             if (sender instanceof Player player && plugin.dialogs() != null && plugin.dialogs().useDialogs()) {
@@ -79,6 +77,7 @@ final class DebugSubcommand implements BasicCommand {
     }
 
     private void report(CommandSender sender, Map<String, CompletableFuture<List<String>>> runs) {
+        Translator translator = plugin.translator();
         List<String> lines = new ArrayList<>();
         int passed = 0;
         int failed = 0;
@@ -110,6 +109,7 @@ final class DebugSubcommand implements BasicCommand {
     }
 
     private void line(CommandSender sender, List<String> lines, TranslationKey key, Object... args) {
+        Translator translator = plugin.translator();
         lines.add(translator.get(key, args));
         sender.sendMessage(Messages.of(translator, key, args));
     }
@@ -170,6 +170,7 @@ final class DebugSubcommand implements BasicCommand {
     }
 
     private List<String> checkTranslation() {
+        Translator translator = plugin.translator();
         List<String> failures = new ArrayList<>();
         if (translator.completion("en") != 100) {
             failures.add("en=" + translator.completion("en"));
@@ -258,6 +259,7 @@ final class DebugSubcommand implements BasicCommand {
         return failures;
     }
 
+    @SuppressWarnings("unchecked")
     private List<String> checkEssentials() {
         List<String> failures = new ArrayList<>();
         Path temp = null;
@@ -314,22 +316,20 @@ final class DebugSubcommand implements BasicCommand {
 
     @Override
     public Collection<String> suggest(CommandSourceStack source, String[] args) {
-        if (args.length <= 1) {
-            String partial = args.length == 1 ? args[0].toLowerCase(Locale.ROOT) : "";
-            List<String> out = new ArrayList<>();
-            for (String area : Stream.concat(AREAS.stream(), Stream.of("all")).toList()) {
-                if (area.startsWith(partial)) {
-                    out.add(area);
-                }
-            }
-            return out;
+        if (args.length > 1) {
+            return List.of();
         }
-        return List.of();
+        List<String> options = new ArrayList<>(AREAS);
+        options.add("all");
+        if (source.getSender() instanceof Player) {
+            options.add("menu");
+        }
+        return SubcommandHandler.matching(options, args.length == 0 ? new String[] {""} : args, 0);
     }
 
     @Override
-    public @Nullable String permission() {
-        return "zn.debug";
+    public String permission() {
+        return PERMISSION;
     }
 }
 
@@ -345,9 +345,18 @@ public final class DebugModule {
         long start = System.nanoTime();
         DebugSubcommand cmd = new DebugSubcommand(plugin);
         if (znCommand != null) {
-            znCommand.registerCommand("debug", "dbg", "zn.debug", null, cmd);
+            znCommand.registerHandler("debug", "dbg", cmd);
+            znCommand.menuRegistry().register(new dev.zellys.nexus.command.MenuRegistry.MenuEntry(
+                    "debug",
+                    dev.zellys.nexus.common.translation.TranslationKey.DIALOG_ROOT_DEBUG,
+                    dev.zellys.nexus.common.translation.TranslationKey.DIALOG_ROOT_DEBUG_TIP,
+                    dev.zellys.nexus.common.dialog.DialogPalette.PASTEL_CORAL,
+                    cmd::canUse,
+                    100,
+                    (player, back) -> DebugMenu.show(plugin.translator(), player, back)
+            ));
         }
-        plugin.permission("zn.debug", org.bukkit.permissions.PermissionDefault.OP);
+        plugin.permission(DebugSubcommand.PERMISSION, org.bukkit.permissions.PermissionDefault.OP);
         return (System.nanoTime() - start) / 1_000_000;
     }
 }

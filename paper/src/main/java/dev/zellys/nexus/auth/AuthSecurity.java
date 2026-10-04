@@ -19,6 +19,7 @@ public final class AuthSecurity {
     public static final int MAX_FAILED_ATTEMPTS = 5;
     public static final long LOCKOUT_SECONDS = 60L;
     public static final int MIN_PASSWORD_LENGTH = 4;
+    public static final int MAX_PASSWORD_LENGTH = 64;
     private static final Set<String> COMMON_PASSWORDS = Set.of(
             "1234", "12345", "123456", "12345678", "password", "qwerty", "minecraft", "admin"
     );
@@ -29,6 +30,7 @@ public final class AuthSecurity {
     public enum PasswordStrength {
         OK,
         TOO_SHORT,
+        TOO_LONG,
         MATCHES_USERNAME,
         COMMON_PASSWORD
     }
@@ -36,7 +38,26 @@ public final class AuthSecurity {
     private record AttemptRecord(int count, long lockExpiry) {
     }
 
+    private final int minPasswordLength;
+    private final int maxPasswordLength;
+    private final int maxFailedAttempts;
+    private final long lockoutSeconds;
     private final Map<String, AttemptRecord> attempts = new ConcurrentHashMap<>();
+
+    public AuthSecurity() {
+        this(MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH, MAX_FAILED_ATTEMPTS, LOCKOUT_SECONDS);
+    }
+
+    public AuthSecurity(int minPasswordLength, int maxPasswordLength, int maxFailedAttempts, long lockoutSeconds) {
+        this.minPasswordLength = minPasswordLength;
+        this.maxPasswordLength = maxPasswordLength;
+        this.maxFailedAttempts = maxFailedAttempts;
+        this.lockoutSeconds = lockoutSeconds;
+    }
+
+    public int maxPasswordLength() {
+        return maxPasswordLength;
+    }
 
     public LockStatus checkLock(UUID uuid, String ip) {
         long now = Instant.now().getEpochSecond();
@@ -65,9 +86,9 @@ public final class AuthSecurity {
     private void recordFailureFor(String key, long now) {
         attempts.compute(key, (k, existing) -> {
             if (existing == null || existing.lockExpiry <= now) {
-                int count = (existing != null && existing.lockExpiry <= now && existing.count >= MAX_FAILED_ATTEMPTS)
+                int count = (existing != null && existing.lockExpiry <= now && existing.count >= maxFailedAttempts)
                         ? 1 : (existing != null ? existing.count + 1 : 1);
-                long lock = count >= MAX_FAILED_ATTEMPTS ? now + LOCKOUT_SECONDS : 0;
+                long lock = count >= maxFailedAttempts ? now + lockoutSeconds : 0;
                 return new AttemptRecord(count, lock);
             } else {
                 return existing;
@@ -83,8 +104,11 @@ public final class AuthSecurity {
     }
 
     public PasswordStrength validatePassword(String username, String password) {
-        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
+        if (password == null || password.length() < minPasswordLength) {
             return PasswordStrength.TOO_SHORT;
+        }
+        if (password.length() > maxPasswordLength) {
+            return PasswordStrength.TOO_LONG;
         }
         if (username != null && password.equalsIgnoreCase(username)) {
             return PasswordStrength.MATCHES_USERNAME;

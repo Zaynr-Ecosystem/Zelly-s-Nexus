@@ -17,42 +17,39 @@ package dev.zellys.nexus.debug;
 import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.dialog.DialogScreen;
 import dev.zellys.nexus.dialog.PaperDialogs;
-import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
-final class DebugMenu {
+public final class DebugMenu {
     private static final List<String> AREAS = List.of("translation", "auth", "clans", "files", "essentials", "threads", "world");
 
     private DebugMenu() {
     }
 
-    static void show(Translator translator, Player player) {
-        List<PaperDialogs.Button> buttons = new ArrayList<>();
+    public static void show(Translator translator, Player player) {
+        show(translator, player, null);
+    }
 
-        buttons.add(new PaperDialogs.Button(
+    public static void show(Translator translator, Player player, @Nullable Runnable back) {
+        DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_DEBUG_TITLE)
+                .header(TranslationKey.DIALOG_DEBUG_STATUS_BODY)
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .columns(2);
+
+        screen.button(new PaperDialogs.Button(
                 PaperDialogs.label(translator, TranslationKey.DIALOG_DEBUG_RUN_ALL, DialogPalette.PASTEL_MINT),
                 view -> player.performCommand("zn debug all")));
 
         for (String area : AREAS) {
-            buttons.add(new PaperDialogs.Button(
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_DEBUG_AREA_BTN, DialogPalette.SOFT_BLUE, area),
                     view -> player.performCommand("zn debug " + area)));
         }
 
-        while (buttons.size() % PaperDialogs.COLUMNS != 0) {
-            buttons.add(PaperDialogs.Button.blank());
-        }
-        buttons.add(PaperDialogs.Button.blank());
-        buttons.add(PaperDialogs.close(translator));
-        buttons.add(PaperDialogs.Button.blank());
-
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_DEBUG_TITLE),
-                List.of(PaperDialogs.text(translator, TranslationKey.DIALOG_DEBUG_STATUS_BODY)),
-                List.of(),
-                buttons,
-                PaperDialogs.COLUMNS);
+        screen.back(back);
+        screen.open(player);
     }
 }

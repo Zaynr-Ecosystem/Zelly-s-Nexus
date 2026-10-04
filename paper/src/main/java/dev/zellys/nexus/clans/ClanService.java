@@ -10,6 +10,7 @@
 package dev.zellys.nexus.clans;
 
 import dev.zellys.nexus.common.store.YamlStore;
+import dev.zellys.nexus.config.NexusConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 
@@ -22,7 +23,6 @@ import java.util.stream.Collectors;
 
 public final class ClanService {
     static final long INVITE_SECONDS = 120;
-    static final Pattern NAME_PATTERN = Pattern.compile("^[A-Za-z0-9]{3,12}$");
 
     public enum ClanResult {
         OK, BAD_NAME, EXISTS, ALREADY, NO_CLAN, NOT_MEMBER, NOT_OWNER, NO_INVITE,
@@ -73,15 +73,35 @@ public final class ClanService {
     }
 
     private final YamlStore store;
+    private final long inviteSeconds;
+    private final boolean friendlyFireDefault;
+    private final Pattern namePattern;
+    private final int maxNameLength;
     private final Map<String, Clan> clans = new HashMap<>();
     private final Map<UUID, Invite> invites = new HashMap<>();
     private final Set<String> banned = new HashSet<>();
     private final Set<String> personalFfOff = new HashSet<>();
     private boolean globalFf = false;
 
-    @SuppressWarnings("unchecked")
+    public int maxNameLength() {
+        return maxNameLength;
+    }
+
     public ClanService(YamlStore store) {
+        this(store, INVITE_SECONDS, NexusConfig.ClanSettings.DEFAULT_MAX_NAME_LENGTH);
+    }
+
+    public ClanService(YamlStore store, long inviteSeconds, int maxNameLength) {
+        this(store, inviteSeconds, maxNameLength, false);
+    }
+
+    @SuppressWarnings("unchecked")
+    public ClanService(YamlStore store, long inviteSeconds, int maxNameLength, boolean friendlyFireDefault) {
         this.store = store;
+        this.friendlyFireDefault = friendlyFireDefault;
+        this.inviteSeconds = inviteSeconds;
+        this.namePattern = Pattern.compile("^[A-Za-z0-9]{3," + maxNameLength + "}$");
+        this.maxNameLength = maxNameLength;
         Map<String, Object> root = store.load();
         if (root.get("banned") instanceof Iterable<?> iter) {
             for (Object o : iter) {
@@ -214,11 +234,12 @@ public final class ClanService {
     }
 
     public synchronized ClanResult create(UUID owner, String name) {
-        if (name == null || !NAME_PATTERN.matcher(name).matches()) return ClanResult.BAD_NAME;
+        if (name == null || !namePattern.matcher(name).matches()) return ClanResult.BAD_NAME;
         if (clans.containsKey(name.toLowerCase())) return ClanResult.EXISTS;
         if (clanOf(owner) != null) return ClanResult.ALREADY;
         if (banned.contains(owner.toString())) return ClanResult.BANNED;
         Clan clan = new Clan(name, owner.toString());
+        clan.friendlyFire = friendlyFireDefault;
         clan.members.add(owner.toString());
         clans.put(name.toLowerCase(), clan);
         persist();
@@ -232,7 +253,7 @@ public final class ClanService {
         if (owner.equals(target)) return ClanResult.SELF;
         if (clanOf(target) != null) return ClanResult.TARGET_HAS_CLAN;
         if (banned.contains(target.toString())) return ClanResult.BANNED;
-        invites.put(target, new Invite(clan.name, Instant.now().getEpochSecond() + INVITE_SECONDS));
+        invites.put(target, new Invite(clan.name, Instant.now().getEpochSecond() + inviteSeconds));
         return ClanResult.OK;
     }
 
@@ -285,8 +306,14 @@ public final class ClanService {
         Clan clan = clanOf(owner);
         if (clan == null) return ClanResult.NO_CLAN;
         if (!clan.owner.equals(owner.toString())) return ClanResult.NOT_OWNER;
-        clans.remove(clan.name.toLowerCase());
-        invites.entrySet().removeIf(entry -> entry.getValue().clan.equalsIgnoreCase(clan.name));
+        String clanName = clan.name;
+        for (Clan other : clans.values()) {
+            other.allies.remove(clanName);
+            other.rivals.remove(clanName);
+            other.wars.remove(clanName);
+        }
+        clans.remove(clanName.toLowerCase());
+        invites.entrySet().removeIf(entry -> entry.getValue().clan.equalsIgnoreCase(clanName));
         persist();
         return ClanResult.OK;
     }
@@ -381,7 +408,7 @@ public final class ClanService {
         if (rankName == null || rankName.isEmpty()) {
             clan.memberRanks.remove(target.toString());
         } else {
-            if (!clan.ranks.containsKey(rankName)) return ClanResult.UNKNOWN_CLAN; // Using UNKNOWN_CLAN loosely here, logic usually returns custom result or generic
+            if (!clan.ranks.containsKey(rankName)) return ClanResult.UNKNOWN_CLAN;
             clan.memberRanks.put(target.toString(), rankName);
         }
         persist();
@@ -598,11 +625,17 @@ public final class ClanService {
         Clan clan = clanOf(owner);
         if (clan == null) return ClanResult.NO_CLAN;
         if (!clan.owner.equals(owner.toString())) return ClanResult.NOT_OWNER;
-        if (newName == null || !NAME_PATTERN.matcher(newName).matches()) return ClanResult.BAD_NAME;
+        if (newName == null || !namePattern.matcher(newName).matches()) return ClanResult.BAD_NAME;
         if (clans.containsKey(newName.toLowerCase())) return ClanResult.EXISTS;
-        clans.remove(clan.name.toLowerCase());
+        String oldName = clan.name;
+        clans.remove(oldName.toLowerCase());
         clan.name = newName;
         clans.put(newName.toLowerCase(), clan);
+        for (Clan other : clans.values()) {
+            if (other.allies.remove(oldName)) other.allies.add(newName);
+            if (other.rivals.remove(oldName)) other.rivals.add(newName);
+            if (other.wars.remove(oldName)) other.wars.add(newName);
+        }
         persist();
         return ClanResult.RENAMED;
     }
@@ -633,11 +666,11 @@ public final class ClanService {
         Clan clanB = clanOf(b);
         if (clanA != null && clanB != null && clanA == clanB) {
             if (!clanA.friendlyFire) return true;
+            if (personalFfOff.contains(a.toString()) || personalFfOff.contains(b.toString())) return true;
         }
         if (clanA != null && clanB != null && clanA.allies.contains(clanB.name)) {
             return true;
         }
-        if (personalFfOff.contains(a.toString()) || personalFfOff.contains(b.toString())) return true;
         return false;
     }
 }

@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/VictorGugug/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Time in seconds before clan membership invitations expire.
+invite-seconds: 120
+
+# Maximum character length allowed for clan names.
+max-name-length: 32
+
+# Whether friendly fire starts enabled for newly created clans.
+friendly-fire-default: false

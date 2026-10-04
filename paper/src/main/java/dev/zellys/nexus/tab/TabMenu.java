@@ -18,47 +18,46 @@ import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.dialog.DialogScreen;
 import dev.zellys.nexus.dialog.PaperDialogs;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
 final class TabMenu {
     private TabMenu() {
     }
 
     static void show(Translator translator, ZellysNexus plugin, Set<UUID> disabled, Player player) {
+        show(translator, plugin, disabled, player, null);
+    }
+
+    static void show(Translator translator, ZellysNexus plugin, Set<UUID> disabled, Player player, @Nullable Runnable back) {
         int teams = plugin.getServer().getScoreboardManager().getMainScoreboard().getTeams().size();
         int online = plugin.getServer().getOnlinePlayers().size();
         boolean enabled = !disabled.contains(player.getUniqueId());
 
-        List<PaperDialogs.Button> buttons = new ArrayList<>();
+        DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_TAB_TITLE)
+                .header(TranslationKey.DIALOG_TAB_STATUS_BODY, teams, online)
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .columns(2);
 
-        buttons.add(PaperDialogs.toggle(translator, TranslationKey.DIALOG_TAB_TOGGLE_BTN, enabled, view -> {
+        screen.button(PaperDialogs.toggle(translator, TranslationKey.DIALOG_TAB_TOGGLE_BTN, enabled, view -> {
             player.performCommand("zn tab toggle");
-            show(translator, plugin, disabled, player);
+            show(translator, plugin, disabled, player, back);
         }));
 
-        if (player.hasPermission("zn.tab.admin")) {
-            buttons.add(new PaperDialogs.Button(
+        if (player.hasPermission(TabSubcommand.RELOAD_PERMISSION)) {
+            screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_TAB_RELOAD_BTN, DialogPalette.PASTEL_MINT),
                     view -> {
                         player.performCommand("zn tab reload");
-                        show(translator, plugin, disabled, player);
+                        show(translator, plugin, disabled, player, back);
                     }));
-        } else {
-            buttons.add(PaperDialogs.Button.blank());
         }
 
-        buttons.add(PaperDialogs.close(translator));
-
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_TAB_TITLE),
-                List.of(PaperDialogs.text(translator, TranslationKey.DIALOG_TAB_STATUS_BODY, teams, online)),
-                List.of(),
-                buttons,
-                buttons.size());
+        screen.back(back);
+        screen.open(player);
     }
 }

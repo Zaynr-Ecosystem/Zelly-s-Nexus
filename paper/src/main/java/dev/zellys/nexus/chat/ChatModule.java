@@ -13,7 +13,7 @@ import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.text.Messages;
-import io.papermc.paper.command.brigadier.BasicCommand;
+import dev.zellys.nexus.command.SubcommandHandler;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
@@ -25,18 +25,31 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.permissions.PermissionDefault;
 
-import java.util.HashSet;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 final class ChatListener implements Listener {
     private final Set<UUID> shoutEnabled;
     private final Set<UUID> chatHidden;
+    private final double localRadiusSquared;
 
     ChatListener(Set<UUID> shoutEnabled, Set<UUID> chatHidden) {
+        this(shoutEnabled, chatHidden, 10000.0);
+    }
+
+    ChatListener(Set<UUID> shoutEnabled, Set<UUID> chatHidden, double localRadiusSquared) {
         this.shoutEnabled = shoutEnabled;
         this.chatHidden = chatHidden;
+        this.localRadiusSquared = localRadiusSquared;
     }
 
     @EventHandler
@@ -49,7 +62,7 @@ final class ChatListener implements Listener {
             event.viewers().removeIf(audience -> {
                 if (audience instanceof Player p) {
                     if (p.getWorld().equals(player.getWorld())) {
-                        return p.getLocation().distanceSquared(player.getLocation()) > 10000;
+                        return p.getLocation().distanceSquared(player.getLocation()) > localRadiusSquared;
                     }
                     return true;
                 }
@@ -78,7 +91,7 @@ final class ChatListener implements Listener {
         if (plain.contains("[ender]")) {
             msg = msg.replaceText(builder -> builder.matchLiteral("[ender]").replacement(
                     Component.text("[Ender Chest]").color(NamedTextColor.LIGHT_PURPLE)
-                            .clickEvent(ClickEvent.runCommand("/zn inv ender " + player.getName()))
+                            .clickEvent(ClickEvent.runCommand("/zn inv endersee " + player.getName()))
                             .hoverEvent(HoverEvent.showText(Component.text("Click to view ender chest")))
             ));
         }
@@ -87,18 +100,15 @@ final class ChatListener implements Listener {
     }
 }
 
-final class ChatSubcommand implements BasicCommand {
-    private final Translator translator;
+final class ChatSubcommand implements SubcommandHandler {
+    static final String SHOUT_PERMISSION = "zn.chat.shout";
+    private final Supplier<Translator> translators;
     private final Set<UUID> shoutEnabled;
     private final Set<UUID> chatHidden;
     private final dev.zellys.nexus.dialog.DialogManager dialogs;
 
-    ChatSubcommand(Translator translator, Set<UUID> shoutEnabled, Set<UUID> chatHidden) {
-        this(translator, shoutEnabled, chatHidden, null);
-    }
-
-    ChatSubcommand(Translator translator, Set<UUID> shoutEnabled, Set<UUID> chatHidden, dev.zellys.nexus.dialog.DialogManager dialogs) {
-        this.translator = translator;
+    ChatSubcommand(Supplier<Translator> translators, Set<UUID> shoutEnabled, Set<UUID> chatHidden, dev.zellys.nexus.dialog.DialogManager dialogs) {
+        this.translators = translators;
         this.shoutEnabled = shoutEnabled;
         this.chatHidden = chatHidden;
         this.dialogs = dialogs;
@@ -106,6 +116,7 @@ final class ChatSubcommand implements BasicCommand {
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
+        Translator translator = translators.get();
         if (!(source.getSender() instanceof Player player)) {
             return;
         }
@@ -118,9 +129,13 @@ final class ChatSubcommand implements BasicCommand {
             return;
         }
 
-        String sub = args[0].toLowerCase();
+        String sub = args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
             case "shout":
+                if (!player.hasPermission(SHOUT_PERMISSION)) {
+                    player.sendMessage(Messages.of(translator, TranslationKey.CMD_NO_PERMISSION));
+                    return;
+                }
                 if (args.length > 1) {
                     if (args[1].equalsIgnoreCase("on")) {
                         shoutEnabled.add(player.getUniqueId());
@@ -153,24 +168,55 @@ final class ChatSubcommand implements BasicCommand {
                 break;
         }
     }
+
+    @Override
+    public Collection<String> suggest(CommandSourceStack source, String[] args) {
+        boolean shout = source.getSender().hasPermission(SHOUT_PERMISSION);
+        if (args.length <= 1) {
+            List<String> visible = shout ? List.of("menu", "shout", "toggle") : List.of("menu", "toggle");
+            return SubcommandHandler.matching(visible, args.length == 0 ? new String[] {""} : args, 0);
+        }
+        if (shout && args[0].equalsIgnoreCase("shout")) {
+            return SubcommandHandler.matching(List.of("on", "off"), args, 1);
+        }
+        return List.of();
+    }
+
+    @Override
+    public boolean allowConsole() {
+        return false;
+    }
 }
 
 public final class ChatModule {
     private ChatModule() {
     }
 
-    public static long enable(ZellysNexus plugin) {
-        return enable(plugin, plugin.znCommand());
-    }
-
-    public static long enable(ZellysNexus plugin, dev.zellys.nexus.command.ZnRootCommand znCommand) {
+    public static long enable(ZellysNexus plugin, dev.zellys.nexus.command.ZnRootCommand znCommand, dev.zellys.nexus.config.NexusConfig.ChatSettings settings) {
         long start = System.nanoTime();
-        Set<UUID> shoutEnabled = new HashSet<>();
-        Set<UUID> chatHidden = new HashSet<>();
-        plugin.getServer().getPluginManager().registerEvents(new ChatListener(shoutEnabled, chatHidden), plugin);
+        Set<UUID> shoutEnabled = ConcurrentHashMap.newKeySet();
+        Set<UUID> chatHidden = ConcurrentHashMap.newKeySet();
+        double radiusSq = settings.localRadiusSquared();
+        plugin.getServer().getPluginManager().registerEvents(new ChatListener(shoutEnabled, chatHidden, radiusSq), plugin);
+        ChatSubcommand cmd = new ChatSubcommand(plugin::translator, shoutEnabled, chatHidden, plugin.dialogs());
         if (znCommand != null) {
-            znCommand.registerCommand("chat", "c", new ChatSubcommand(plugin.translator(), shoutEnabled, chatHidden, plugin.dialogs()));
+            znCommand.registerHandler("chat", "c", cmd);
+            znCommand.menuRegistry().register(new dev.zellys.nexus.command.MenuRegistry.MenuEntry(
+                    "chat",
+                    dev.zellys.nexus.common.translation.TranslationKey.DIALOG_ROOT_CHAT,
+                    dev.zellys.nexus.common.translation.TranslationKey.DIALOG_ROOT_CHAT_TIP,
+                    dev.zellys.nexus.common.dialog.DialogPalette.SOFT_BLUE,
+                    cmd::canUse,
+                    40,
+                    (player, back) -> ChatMenu.show(plugin.translator(), player, shoutEnabled, chatHidden, back)
+            ));
         }
+        plugin.permission(ChatSubcommand.SHOUT_PERMISSION, PermissionDefault.OP);
+        Map<String, SubcommandHandler> aliases = new LinkedHashMap<>();
+        aliases.put("shout", SubcommandHandler.forward(cmd, ChatSubcommand.SHOUT_PERMISSION, "shout"));
+        aliases.put("chattoggle", SubcommandHandler.forward(cmd, null, "toggle"));
+        aliases.put("hidechat", SubcommandHandler.forward(cmd, null, "toggle"));
+        plugin.registerRootAliases(aliases);
         return (System.nanoTime() - start) / 1_000_000;
     }
 }

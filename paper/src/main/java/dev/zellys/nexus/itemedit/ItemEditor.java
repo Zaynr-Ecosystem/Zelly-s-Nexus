@@ -17,6 +17,7 @@ package dev.zellys.nexus.itemedit;
 import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.dialog.DialogScreen;
 import dev.zellys.nexus.dialog.PaperDialogs;
 import dev.zellys.nexus.text.Messages;
 import io.papermc.paper.dialog.DialogResponseView;
@@ -30,8 +31,9 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.jetbrains.annotations.Nullable;
 
-final class ItemEditor {
+public final class ItemEditor {
     private static final int FIELD_WIDTH = 300;
     private static final int LORE_LINES = 8;
     private static final int LORE_HEIGHT = 100;
@@ -39,7 +41,11 @@ final class ItemEditor {
     private ItemEditor() {
     }
 
-    static void show(Translator translator, Player player) {
+    public static void show(Translator translator, Player player) {
+        show(translator, player, null);
+    }
+
+    public static void show(Translator translator, Player player, @Nullable Runnable back) {
         ItemStack hand = player.getInventory().getItemInMainHand();
         if (hand.getType().isAir() || hand.getItemMeta() == null) {
             player.sendMessage(Messages.of(translator, TranslationKey.ITEMEDIT_NO_ITEM));
@@ -58,16 +64,25 @@ final class ItemEditor {
                 field("enchant", translator, TranslationKey.DIALOG_ITEMEDIT_ENCHANT, "", 64).build(),
                 DialogInput.bool("unbreakable", PaperDialogs.label(translator, TranslationKey.DIALOG_ITEMEDIT_UNBREAKABLE, DialogPalette.SOFT_BLUE))
                         .initial(unbreakable).build());
+
         PaperDialogs.Button apply = new PaperDialogs.Button(
                 PaperDialogs.label(translator, TranslationKey.DIALOG_ITEMEDIT_APPLY, DialogPalette.PASTEL_MINT),
                 view -> {
                     apply(player, view, name, lore, model, unbreakable);
-                    show(translator, player);
+                    show(translator, player, back);
                 });
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_ITEMEDIT_TITLE),
-                List.of(DialogBody.item(hand.clone()).build()),
-                inputs, List.of(apply, PaperDialogs.close(translator)), 2);
+
+        DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_ITEMEDIT_TITLE)
+                .body(DialogBody.item(hand.clone()).build())
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .columns(2);
+
+        for (DialogInput input : inputs) {
+            screen.input(input);
+        }
+        screen.button(apply);
+        screen.back(back);
+        screen.open(player);
     }
 
     private static void apply(Player player, DialogResponseView view, String name, String lore, String model, boolean unbreakable) {

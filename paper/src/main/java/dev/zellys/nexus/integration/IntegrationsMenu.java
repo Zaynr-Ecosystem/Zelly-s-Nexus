@@ -18,21 +18,28 @@ import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.dialog.DialogScreen;
 import dev.zellys.nexus.dialog.PaperDialogs;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
-final class IntegrationsMenu {
+public final class IntegrationsMenu {
     private IntegrationsMenu() {
     }
 
-    static void show(Translator translator, ZellysNexus plugin, Player player) {
-        List<PaperDialogs.Button> buttons = new ArrayList<>();
+    public static void show(Translator translator, ZellysNexus plugin, Player player) {
+        show(translator, plugin, player, null);
+    }
 
-        buttons.add(new PaperDialogs.Button(
+    public static void show(Translator translator, ZellysNexus plugin, Player player, @Nullable Runnable back) {
+        DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_INT_TITLE)
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .input(DialogInput.text("target", PaperDialogs.label(translator, TranslationKey.DIALOG_INT_PLAYER_INPUT, DialogPalette.SOFT_BLUE)).maxLength(32).build())
+                .columns(2);
+
+        screen.button(new PaperDialogs.Button(
                 PaperDialogs.label(translator, TranslationKey.DIALOG_INT_PERMS_LOOKUP, DialogPalette.SOFT_BLUE),
                 view -> {
                     String target = Objects.requireNonNullElse(view.getText("target"), "").strip();
@@ -41,7 +48,7 @@ final class IntegrationsMenu {
                     }
                 }));
 
-        buttons.add(new PaperDialogs.Button(
+        screen.button(new PaperDialogs.Button(
                 PaperDialogs.label(translator, TranslationKey.DIALOG_INT_BEDROCK_LOOKUP, DialogPalette.SOFT_BLUE),
                 view -> {
                     String target = Objects.requireNonNullElse(view.getText("target"), "").strip();
@@ -50,20 +57,7 @@ final class IntegrationsMenu {
                     }
                 }));
 
-        buttons.add(new PaperDialogs.Button(
-                PaperDialogs.label(translator, TranslationKey.DIALOG_TAB_RELOAD_BTN, DialogPalette.TEXT_WHITE),
-                view -> {
-                    player.performCommand("zn int reload");
-                    show(translator, plugin, player);
-                }));
-
-        buttons.add(PaperDialogs.close(translator));
-
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_INT_TITLE),
-                List.of(),
-                List.of(DialogInput.text("target", PaperDialogs.label(translator, TranslationKey.DIALOG_INT_PLAYER_INPUT, DialogPalette.SOFT_BLUE)).maxLength(32).build()),
-                buttons,
-                2);
+        screen.back(back);
+        screen.open(player);
     }
 }

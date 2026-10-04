@@ -43,16 +43,26 @@ public final class MojangResolver {
     }
 
     private final HttpClient client;
+    private final Duration timeout;
+    private final long cacheTtlSeconds;
     private final Map<String, CachedEntry> cache = new ConcurrentHashMap<>();
 
     public MojangResolver() {
-        this(HttpClient.newBuilder()
-                .connectTimeout(TIMEOUT)
-                .build());
+        this(TIMEOUT, CACHE_TTL_SECONDS);
+    }
+
+    public MojangResolver(Duration timeout, long cacheTtlSeconds) {
+        this(HttpClient.newBuilder().connectTimeout(timeout).build(), timeout, cacheTtlSeconds);
     }
 
     public MojangResolver(HttpClient client) {
+        this(client, TIMEOUT, CACHE_TTL_SECONDS);
+    }
+
+    public MojangResolver(HttpClient client, Duration timeout, long cacheTtlSeconds) {
         this.client = client;
+        this.timeout = timeout;
+        this.cacheTtlSeconds = cacheTtlSeconds;
     }
 
     public CompletableFuture<MojangProfile> resolve(String username) {
@@ -69,7 +79,7 @@ public final class MojangResolver {
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(MOJANG_API_URL + username))
-                    .timeout(TIMEOUT)
+                    .timeout(timeout)
                     .header("User-Agent", "ZellysNexus-Auth")
                     .GET()
                     .build();
@@ -84,7 +94,7 @@ public final class MojangResolver {
                         } else {
                             profile = MojangProfile.notPremium(username);
                         }
-                        cache.put(key, new CachedEntry(profile, now + CACHE_TTL_SECONDS));
+                        cache.put(key, new CachedEntry(profile, now + cacheTtlSeconds));
                         return profile;
                     })
                     .exceptionally(ex -> MojangProfile.notPremium(username));
@@ -103,7 +113,7 @@ public final class MojangResolver {
 
     public void putCache(String username, MojangProfile profile) {
         if (username != null && profile != null) {
-            cache.put(username.toLowerCase(), new CachedEntry(profile, Instant.now().getEpochSecond() + CACHE_TTL_SECONDS));
+            cache.put(username.toLowerCase(), new CachedEntry(profile, Instant.now().getEpochSecond() + cacheTtlSeconds));
         }
     }
 

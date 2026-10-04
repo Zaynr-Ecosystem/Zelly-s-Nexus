@@ -12,10 +12,19 @@ package dev.zellys.nexus.common.boot;
 import java.util.List;
 
 public final class BootReport {
+    public enum State { LOADED, DISABLED, FAILED }
+
     public record Integration(String name, boolean found) {
     }
 
-    public record Module(String name, boolean enabled, long millis) {
+    public record Module(String name, State state, long millis) {
+        public Module(String name, boolean enabled, long millis) {
+            this(name, enabled ? State.LOADED : State.DISABLED, millis);
+        }
+
+        public boolean enabled() {
+            return state == State.LOADED;
+        }
     }
 
     private final String version;
@@ -24,8 +33,8 @@ public final class BootReport {
 
     public BootReport(String version, List<Integration> integrations, List<Module> modules) {
         this.version = version;
-        this.integrations = List.copyOf(integrations);
-        this.modules = List.copyOf(modules);
+        this.integrations = integrations == null ? List.of() : List.copyOf(integrations);
+        this.modules = modules == null ? List.of() : List.copyOf(modules);
     }
 
     public String version() {

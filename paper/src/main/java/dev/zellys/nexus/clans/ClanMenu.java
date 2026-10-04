@@ -17,6 +17,8 @@ package dev.zellys.nexus.clans;
 import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.dialog.DialogPager;
+import dev.zellys.nexus.dialog.DialogScreen;
 import dev.zellys.nexus.dialog.PaperDialogs;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
@@ -25,90 +27,98 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
-final class ClanMenu {
-    private static final int NAME_LENGTH = 32;
-
+public final class ClanMenu {
     private ClanMenu() {
     }
 
-    static void show(Translator translator, ClanService service, Player player) {
-        ClanService.Clan clan = service.clanOf(player.getUniqueId());
-        if (clan == null) {
-            showWithoutClan(translator, service, player);
-            return;
-        }
-        List<DialogBody> body = List.of(
-                PaperDialogs.text(translator, TranslationKey.DIALOG_CLAN_DESCRIPTION, orNone(translator, clan.description)),
-                PaperDialogs.text(translator, TranslationKey.DIALOG_CLAN_MEMBERS, clan.members.size()),
-                PaperDialogs.text(translator, TranslationKey.DIALOG_CLAN_ALLIES, joined(translator, clan.allies)),
-                PaperDialogs.text(translator, TranslationKey.DIALOG_CLAN_RIVALS, joined(translator, clan.rivals)));
-
-        List<PaperDialogs.Button> buttons = new ArrayList<>();
-        buttons.add(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_MEMBERS_BUTTON, DialogPalette.SOFT_BLUE),
-                view -> members(translator, service, player, 0)));
-        buttons.add(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_HOME, DialogPalette.SOFT_BLUE),
-                view -> player.performCommand("zn clans home")));
-        buttons.add(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_STATS, DialogPalette.SOFT_BLUE),
-                view -> player.performCommand("zn clans stats")));
-
-        buttons.add(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_INVITE_BTN, DialogPalette.PASTEL_MINT),
-                view -> showInvite(translator, service, player)));
-        buttons.add(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_SET_HOME_BTN, DialogPalette.PASTEL_MINT),
-                view -> {
-                    player.performCommand("zn clans home-set");
-                    show(translator, service, player);
-                }));
-        buttons.add(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_DESC_BTN, DialogPalette.PASTEL_MINT),
-                view -> showDescription(translator, service, player)));
-
-        buttons.add(PaperDialogs.toggle(translator, TranslationKey.DIALOG_CLAN_FF, clan.friendlyFire, view -> {
-            player.performCommand("zn clans clanff " + (clan.friendlyFire ? "off" : "on"));
-            show(translator, service, player);
-        }));
-        buttons.add(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_REGROUP_BTN, DialogPalette.SOFT_BLUE),
-                view -> player.performCommand("zn clans regroup")));
-        buttons.add(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_WAR_BTN, DialogPalette.PASTEL_CORAL),
-                view -> showWar(translator, service, player)));
-
-        buttons.add(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_LEAVE, DialogPalette.PASTEL_CORAL),
-                view -> player.performCommand("zn clans leave")));
-        buttons.add(PaperDialogs.Button.blank());
-        buttons.add(PaperDialogs.close(translator));
-
-        PaperDialogs.open(player, PaperDialogs.title(translator, TranslationKey.DIALOG_CLAN_TITLE, clan.name),
-                body, List.of(), buttons, PaperDialogs.COLUMNS);
+    public static void show(Translator translator, ClanService service, Player player) {
+        show(translator, service, player, null);
     }
 
-    private static void showWithoutClan(Translator translator, ClanService service, Player player) {
-        List<DialogBody> body = new ArrayList<>();
-        body.add(PaperDialogs.text(translator, TranslationKey.DIALOG_CLAN_NONE));
-        List<PaperDialogs.Button> buttons = new ArrayList<>();
+    public static void show(Translator translator, ClanService service, Player player, @Nullable Runnable back) {
+        ClanService.Clan clan = service.clanOf(player.getUniqueId());
+        if (clan == null) {
+            showWithoutClan(translator, service, player, back);
+            return;
+        }
+
+        Runnable self = () -> show(translator, service, player, back);
+        DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_CLAN_TITLE, clan.name)
+                .header(TranslationKey.DIALOG_CLAN_DESCRIPTION, orNone(translator, clan.description))
+                .body(DialogBody.plainMessage(Component.text(translator.get(TranslationKey.DIALOG_CLAN_MEMBERS, clan.members.size()), TextColor.color(DialogPalette.TEXT_WHITE))))
+                .body(DialogBody.plainMessage(Component.text(translator.get(TranslationKey.DIALOG_CLAN_ALLIES, joined(translator, clan.allies)), TextColor.color(DialogPalette.TEXT_WHITE))))
+                .body(DialogBody.plainMessage(Component.text(translator.get(TranslationKey.DIALOG_CLAN_RIVALS, joined(translator, clan.rivals)), TextColor.color(DialogPalette.TEXT_WHITE))))
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .columns(2);
+
+        screen.button(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_MEMBERS_BUTTON, DialogPalette.SOFT_BLUE),
+                view -> members(translator, service, player, 0, self)));
+        screen.button(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_HOME, DialogPalette.SOFT_BLUE),
+                view -> player.performCommand("zn clans home")));
+        screen.button(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_STATS, DialogPalette.SOFT_BLUE),
+                view -> player.performCommand("zn clans stats")));
+
+        screen.button(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_INVITE_BTN, DialogPalette.PASTEL_MINT),
+                view -> showInvite(translator, service, player, self)));
+        screen.button(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_SET_HOME_BTN, DialogPalette.PASTEL_MINT),
+                view -> {
+                    player.performCommand("zn clans home-set");
+                    show(translator, service, player, back);
+                }));
+        screen.button(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_DESC_BTN, DialogPalette.PASTEL_MINT),
+                view -> showDescription(translator, service, player, self)));
+
+        screen.button(PaperDialogs.toggle(translator, TranslationKey.DIALOG_CLAN_FF, clan.friendlyFire, view -> {
+            player.performCommand("zn clans clanff " + (clan.friendlyFire ? "off" : "on"));
+            show(translator, service, player, back);
+        }));
+        screen.button(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_REGROUP_BTN, DialogPalette.SOFT_BLUE),
+                view -> player.performCommand("zn clans regroup")));
+        screen.button(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_WAR_BTN, DialogPalette.PASTEL_CORAL),
+                view -> showWar(translator, service, player, self)));
+
+        screen.button(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_LEAVE, DialogPalette.PASTEL_CORAL),
+                view -> player.performCommand("zn clans leave")));
+
+        screen.back(back);
+        screen.open(player);
+    }
+
+    private static void showWithoutClan(Translator translator, ClanService service, Player player, @Nullable Runnable back) {
+        DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_CLAN_NONE_TITLE)
+                .header(TranslationKey.DIALOG_CLAN_NONE)
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .columns(2)
+                .input(DialogInput.text("name", PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_NAME, DialogPalette.SOFT_BLUE)).maxLength(service.maxNameLength()).build());
+
         String invite = service.pendingInvite(player.getUniqueId());
         if (invite != null) {
-            body.add(PaperDialogs.text(translator, TranslationKey.DIALOG_CLAN_INVITE, invite));
-            buttons.add(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_ACCEPT, DialogPalette.PASTEL_MINT), view -> {
+            screen.body(DialogBody.plainMessage(Component.text(translator.get(TranslationKey.DIALOG_CLAN_INVITE, invite), TextColor.color(DialogPalette.PASTEL_GOLD))));
+            screen.button(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_ACCEPT, DialogPalette.PASTEL_MINT), view -> {
                 player.performCommand("zn clans accept");
-                show(translator, service, player);
+                show(translator, service, player, back);
             }));
         }
-        buttons.add(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_CREATE, DialogPalette.PASTEL_MINT), view -> {
+
+        screen.button(new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_CREATE, DialogPalette.PASTEL_MINT), view -> {
             String name = Objects.requireNonNullElse(view.getText("name"), "").strip();
             if (!name.isEmpty() && !name.contains(" ")) {
                 player.performCommand("zn clans create " + name);
             }
-            show(translator, service, player);
+            show(translator, service, player, back);
         }));
-        buttons.add(PaperDialogs.close(translator));
-        PaperDialogs.open(player, PaperDialogs.title(translator, TranslationKey.DIALOG_CLAN_NONE_TITLE), body,
-                List.of(DialogInput.text("name", PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_NAME, DialogPalette.SOFT_BLUE))
-                        .maxLength(NAME_LENGTH).build()),
-                buttons, buttons.size());
+
+        screen.back(back);
+        screen.open(player);
     }
 
-    private static void showInvite(Translator translator, ClanService service, Player player) {
+    private static void showInvite(Translator translator, ClanService service, Player player, @Nullable Runnable back) {
         PaperDialogs.Button submit = new PaperDialogs.Button(
                 PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_INVITE_BTN, DialogPalette.PASTEL_MINT),
                 view -> {
@@ -116,18 +126,21 @@ final class ClanMenu {
                     if (!target.isEmpty()) {
                         player.performCommand("zn clans invite " + target);
                     }
-                    show(translator, service, player);
+                    if (back != null) {
+                        back.run();
+                    }
                 });
 
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_CLAN_INVITE_BTN),
-                List.of(),
-                List.of(DialogInput.text("target", PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_INVITE_INPUT, DialogPalette.SOFT_BLUE)).maxLength(32).build()),
-                List.of(submit, PaperDialogs.close(translator)),
-                2);
+        DialogScreen.create(translator, TranslationKey.DIALOG_CLAN_INVITE_BTN)
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .columns(2)
+                .input(DialogInput.text("target", PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_INVITE_INPUT, DialogPalette.SOFT_BLUE)).maxLength(32).build())
+                .button(submit)
+                .back(back, TranslationKey.DIALOG_CLAN_TITLE)
+                .open(player);
     }
 
-    private static void showDescription(Translator translator, ClanService service, Player player) {
+    private static void showDescription(Translator translator, ClanService service, Player player, @Nullable Runnable back) {
         PaperDialogs.Button submit = new PaperDialogs.Button(
                 PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_DESC_BTN, DialogPalette.PASTEL_MINT),
                 view -> {
@@ -135,18 +148,21 @@ final class ClanMenu {
                     if (!desc.isEmpty()) {
                         player.performCommand("zn clans description " + desc);
                     }
-                    show(translator, service, player);
+                    if (back != null) {
+                        back.run();
+                    }
                 });
 
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_CLAN_DESC_BTN),
-                List.of(),
-                List.of(DialogInput.text("desc", PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_DESC_INPUT, DialogPalette.SOFT_BLUE)).maxLength(128).build()),
-                List.of(submit, PaperDialogs.close(translator)),
-                2);
+        DialogScreen.create(translator, TranslationKey.DIALOG_CLAN_DESC_BTN)
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .columns(2)
+                .input(DialogInput.text("desc", PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_DESC_INPUT, DialogPalette.SOFT_BLUE)).maxLength(128).build())
+                .button(submit)
+                .back(back, TranslationKey.DIALOG_CLAN_TITLE)
+                .open(player);
     }
 
-    private static void showWar(Translator translator, ClanService service, Player player) {
+    private static void showWar(Translator translator, ClanService service, Player player, @Nullable Runnable back) {
         PaperDialogs.Button submit = new PaperDialogs.Button(
                 PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_WAR_BTN, DialogPalette.PASTEL_CORAL),
                 view -> {
@@ -154,21 +170,28 @@ final class ClanMenu {
                     if (!targetClan.isEmpty()) {
                         player.performCommand("zn clans war " + targetClan);
                     }
-                    show(translator, service, player);
+                    if (back != null) {
+                        back.run();
+                    }
                 });
 
-        PaperDialogs.open(player,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_CLAN_WAR_BTN),
-                List.of(),
-                List.of(DialogInput.text("clan", PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_NAME, DialogPalette.SOFT_BLUE)).maxLength(32).build()),
-                List.of(submit, PaperDialogs.close(translator)),
-                2);
+        DialogScreen.create(translator, TranslationKey.DIALOG_CLAN_WAR_BTN)
+                .hint(TranslationKey.DIALOG_HINT_CHOOSE)
+                .columns(2)
+                .input(DialogInput.text("clan", PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_NAME, DialogPalette.SOFT_BLUE)).maxLength(32).build())
+                .button(submit)
+                .back(back, TranslationKey.DIALOG_CLAN_TITLE)
+                .open(player);
     }
 
     static void members(Translator translator, ClanService service, Player player, int page) {
+        members(translator, service, player, page, null);
+    }
+
+    static void members(Translator translator, ClanService service, Player player, int page, @Nullable Runnable back) {
         ClanService.Clan clan = service.clanOf(player.getUniqueId());
         if (clan == null) {
-            show(translator, service, player);
+            show(translator, service, player, back);
             return;
         }
         boolean isOwner = clan.owner.equals(player.getUniqueId().toString());
@@ -185,21 +208,25 @@ final class ClanMenu {
                         PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_MEMBER, DialogPalette.TEXT_WHITE, name, translator.get(TranslationKey.DIALOG_CLAN_KICK_BTN)),
                         view -> {
                             player.performCommand("zn clans kick " + name);
-                            members(translator, service, player, page);
+                            members(translator, service, player, page, back);
                         }));
             } else {
                 entries.add(PaperDialogs.Button.idle(PaperDialogs.label(translator, TranslationKey.DIALOG_CLAN_MEMBER, DialogPalette.TEXT_WHITE, name, rank)));
             }
         }
-        int pages = PaperDialogs.pages(entries.size());
-        PaperDialogs.open(player, PaperDialogs.title(translator, TranslationKey.DIALOG_CLAN_MEMBERS_TITLE, clan.name),
-                List.of(PaperDialogs.text(translator, TranslationKey.DIALOG_PAGE, Math.min(page, pages - 1) + 1, pages)),
-                List.of(),
-                PaperDialogs.page(translator, entries, page,
-                        new PaperDialogs.Button(PaperDialogs.label(translator, TranslationKey.DIALOG_BACK, DialogPalette.TEXT_WHITE),
-                                view -> show(translator, service, player)),
-                        next -> members(translator, service, player, next)),
-                PaperDialogs.COLUMNS);
+
+        DialogPager.show(
+                player,
+                translator,
+                Component.text(translator.get(TranslationKey.DIALOG_CLAN_MEMBERS_TITLE, clan.name), TextColor.color(DialogPalette.PASTEL_BLUE)),
+                null,
+                null,
+                entries,
+                page,
+                back,
+                TranslationKey.DIALOG_CLAN_TITLE,
+                next -> members(translator, service, player, next, back)
+        );
     }
 
     private static String joined(Translator translator, Collection<String> names) {

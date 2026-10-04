@@ -17,19 +17,27 @@ package dev.zellys.nexus.inventory;
 import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
+import dev.zellys.nexus.dialog.DialogPager;
 import dev.zellys.nexus.dialog.PaperDialogs;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
-final class RollbackMenu {
+public final class RollbackMenu {
     private RollbackMenu() {
     }
 
-    static void show(Translator translator, Player viewer, int page) {
+    public static void show(Translator translator, Player viewer, int page) {
+        show(translator, viewer, page, null);
+    }
+
+    public static void show(Translator translator, Player viewer, int page, @Nullable Runnable back) {
         List<Map.Entry<String, DeathBackup.Snapshot>> online = new ArrayList<>();
         for (Map.Entry<UUID, DeathBackup.Snapshot> backup : List.copyOf(DeathBackup.BACKUPS.entrySet())) {
             Player owner = viewer.getServer().getPlayer(backup.getKey());
@@ -46,16 +54,21 @@ final class RollbackMenu {
                     PaperDialogs.label(translator, TranslationKey.DIALOG_ROLLBACK_ENTRY, DialogPalette.TEXT_WHITE, name, items),
                     view -> {
                         viewer.performCommand("zn inventory rollback " + name);
-                        show(translator, viewer, page);
+                        show(translator, viewer, page, back);
                     }));
         }
-        int pages = PaperDialogs.pages(entries.size());
-        PaperDialogs.open(viewer,
-                PaperDialogs.title(translator, TranslationKey.DIALOG_ROLLBACK_TITLE),
-                List.of(PaperDialogs.text(translator, entries.isEmpty() ? TranslationKey.DIALOG_ROLLBACK_EMPTY : TranslationKey.DIALOG_ROLLBACK_HINT),
-                        PaperDialogs.text(translator, TranslationKey.DIALOG_PAGE, Math.min(page, pages - 1) + 1, pages)),
-                List.of(),
-                PaperDialogs.page(translator, entries, page, PaperDialogs.close(translator), next -> show(translator, viewer, next)),
-                PaperDialogs.COLUMNS);
+
+        DialogPager.show(
+                viewer,
+                translator,
+                Component.text(translator.get(TranslationKey.DIALOG_ROLLBACK_TITLE), TextColor.color(DialogPalette.PASTEL_BLUE)),
+                entries.isEmpty() ? null : TranslationKey.DIALOG_ROLLBACK_HINT,
+                TranslationKey.DIALOG_ROLLBACK_EMPTY,
+                entries,
+                page,
+                back,
+                TranslationKey.DIALOG_INV_TITLE,
+                next -> show(translator, viewer, next, back)
+        );
     }
 }
