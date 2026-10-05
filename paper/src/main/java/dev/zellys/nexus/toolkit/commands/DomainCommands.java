@@ -122,7 +122,6 @@ public abstract class DomainCommands implements SubcommandHandler {
         String name = action.toLowerCase();
         return sender.hasPermission("zn." + domain + "." + name)
                 || sender.hasPermission("zn.toolkit." + name)
-                || sender.hasPermission("zn.essentials." + name)
                 || legacyNodes(name).stream().anyMatch(sender::hasPermission);
     }
 

@@ -48,17 +48,15 @@ public final class ToolkitModule {
         );
         ToolkitSubcommand command = new ToolkitSubcommand(plugin, data, domains);
         if (znCommand != null) {
-            znCommand.registerCommand("utilities", "utils", command);
-            znCommand.registerCommand("util", "u", command);
             znCommand.registerCommand("toolkit", "tools", command);
             znCommand.menuRegistry().register(new MenuRegistry.MenuEntry(
                     "toolkit",
-                    TranslationKey.DIALOG_ROOT_UTILS,
-                    TranslationKey.DIALOG_ROOT_UTILS_TIP,
+                    TranslationKey.DIALOG_ROOT_TOOLKIT,
+                    TranslationKey.DIALOG_ROOT_TOOLKIT_TIP,
                     DialogPalette.SOFT_BLUE,
                     command::canUse,
                     30,
-                    (player, back) -> UtilitiesMenu.showMain(plugin.translator(), command, data, player, back)
+                    (player, back) -> ToolkitMenu.showMain(plugin.translator(), command, data, player, back)
             ));
         }
 

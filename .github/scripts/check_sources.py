@@ -93,9 +93,16 @@ def license_headers(files):
     for file in files:
         if file.suffix not in HEADER_TYPES or HEADER_EXEMPT.search(file.relative_to(ROOT).as_posix()):
             continue
-        head = "\n".join(file.read_text(encoding="utf-8").splitlines()[:15])
+        lines = file.read_text(encoding="utf-8").splitlines()[:15]
+        head = "\n".join(lines)
         if not all(line in head for line in HEADER_LINES):
             problems.append(file.relative_to(ROOT).as_posix())
+            continue
+        if file.suffix == ".java":
+            if not lines or not lines[0].strip().startswith("/*"):
+                problems.append(f"{file.relative_to(ROOT).as_posix()}: Java license header must start with /* block comment")
+            elif any(line.strip().startswith("//") for line in lines[:10]):
+                problems.append(f"{file.relative_to(ROOT).as_posix()}: Java license header must use /* */ block comment, not //")
     return problems
 
 

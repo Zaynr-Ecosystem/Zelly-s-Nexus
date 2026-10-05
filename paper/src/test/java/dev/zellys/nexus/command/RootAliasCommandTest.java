@@ -368,7 +368,7 @@ class RootAliasCommandTest {
         };
         ZnRootCommand root = new ZnRootCommand(translator);
         root.loginGate().install(player -> pending.get(), player -> prompted.set(true));
-        root.registerHandler("utils", "u", module);
+        root.registerHandler("toolkit", "tools", module);
         root.registerHandler("auth", "a", auth);
         List<Component> messages = new ArrayList<>();
         CommandSourceStack player = createSource(createSender(true, Set.of(), messages));
@@ -376,7 +376,7 @@ class RootAliasCommandTest {
 
         root.execute(player, new String[] {});
         assertTrue(prompted.get());
-        root.execute(player, new String[] {"utils", "spawn"});
+        root.execute(player, new String[] {"toolkit", "spawn"});
         assertFalse(moduleRan.get());
         assertEquals(needLogin, PlainTextComponentSerializer.plainText().serialize(messages.getLast()));
         root.execute(player, new String[] {"reload"});
@@ -384,7 +384,7 @@ class RootAliasCommandTest {
         root.execute(player, new String[] {"a", "login", "secret"});
         assertTrue(authRan.get());
         assertEquals(List.of("auth"), new ArrayList<>(root.suggest(player, new String[] {""})));
-        assertTrue(root.suggest(player, new String[] {"utils", ""}).isEmpty());
+        assertTrue(root.suggest(player, new String[] {"toolkit", ""}).isEmpty());
 
         new RootAliasCommand(module, translator, root.loginGate()).execute(player, new String[] {});
         assertFalse(moduleRan.get());
@@ -393,7 +393,7 @@ class RootAliasCommandTest {
         assertTrue(authRan.get());
 
         CommandSourceStack console = createSource(createSender(false, Set.of(), new ArrayList<>()));
-        root.execute(console, new String[] {"utils"});
+        root.execute(console, new String[] {"toolkit"});
         assertTrue(moduleRan.get());
 
         moduleRan.set(false);

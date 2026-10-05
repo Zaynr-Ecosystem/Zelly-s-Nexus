@@ -47,7 +47,7 @@ class AuthListenerTest {
         assertFalse(AuthListener.allowedBeforeLogin(open, "/register secret"));
         assertFalse(AuthListener.allowedBeforeLogin(open, "/spawn"));
         assertFalse(AuthListener.allowedBeforeLogin(open, "/zn antibot panic on"));
-        assertFalse(AuthListener.allowedBeforeLogin(open, "/zn utils spawn"));
+        assertFalse(AuthListener.allowedBeforeLogin(open, "/zn toolkit spawn"));
         assertFalse(AuthListener.allowedBeforeLogin(open, "/loginx"));
     }
 }

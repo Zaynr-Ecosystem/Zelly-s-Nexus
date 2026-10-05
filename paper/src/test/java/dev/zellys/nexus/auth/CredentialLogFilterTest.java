@@ -42,7 +42,7 @@ class CredentialLogFilterTest {
 
     @Test
     void leavesEverythingElseUntouched() {
-        for (String command : new String[] {"/spawn", "/zn utils home base", "/zn auth logout", "/zn auth", "/login", "/logout", "/zn clans create login", "/msg Alex login secret"}) {
+        for (String command : new String[] {"/spawn", "/zn toolkit home base", "/zn auth logout", "/zn auth", "/login", "/logout", "/zn clans create login", "/msg Alex login secret"}) {
             assertEquals(ISSUED + command, CredentialLogFilter.mask(ISSUED + command), command);
         }
         assertEquals("Server started", CredentialLogFilter.mask("Server started"));

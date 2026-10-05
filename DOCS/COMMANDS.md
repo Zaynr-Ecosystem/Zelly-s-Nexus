@@ -22,7 +22,7 @@ Every feature is reachable through one root command, `/zn <module> <action>`. Ea
 |---|---|---|
 | Auth | `/zn auth` | `a` |
 | Antibot | `/zn antibot` | `ab` |
-| Utilities (teleportation, player, server, moderation, kits) | `/zn utils` | `utilities`, `util`, `u`, `toolkit`, `ess` |
+| Toolkit (teleportation, player, server, moderation, kits) | `/zn toolkit` | `tools` |
 | Chat | `/zn chat` | `c` |
 | Inventory | `/zn inventory` | `inv` |
 | Clans | `/zn clans` | `clan` |
@@ -35,7 +35,7 @@ A module appears only when it is enabled under `modules` in `config.yml`. Every 
 
 ### Root aliases
 
-Most actions can also be run as a direct root command, for example `/spawn` instead of `/zn utils spawn`. These aliases are optional and are controlled in `config.yml`:
+Most actions can also be run as a direct root command, for example `/spawn` instead of `/zn toolkit spawn`. These aliases are optional and are controlled in `config.yml`:
 
 - `commands.register-root-aliases` turns every optional root alias on or off. The default is `true`.
 - `commands.disabled-root-aliases` lists root command names that are never registered. The default list is `kill`, `kick`, `time`, `weather`, `msg` and `gamemode`. These names collide with vanilla commands, so the vanilla versions keep working. Remove a name from the list to let Zelly's Nexus replace the vanilla command. The `/zn` route is unaffected and always works.
@@ -117,124 +117,124 @@ Route: `/zn antibot` (alias `ab`). Root aliases: `/zantibot` is always registere
 
 ## Teleportation
 
-Route: `/zn utils <action>`. Every command is also available as an optional root alias with the same name, and `/rtp` is an additional alias of `/tpr`. The nodes `zn.teleport.sethome`, `zn.teleport.delhome`, `zn.teleport.homes`, `zn.teleport.renamehome`, `zn.teleport.warps`, `zn.teleport.warpinfo`, `zn.teleport.tpahere`, `zn.teleport.tpaccept`, `zn.teleport.tpdeny`, `zn.teleport.tpacancel` and `zn.teleport.tptoggle` are declared for operators, but those actions are open to everyone through `zn.teleport.home`, `zn.teleport.warp` and `zn.teleport.tpa`, as described in the Permissions overview.
+Route: `/zn toolkit <action>`. Every command is also available as an optional root alias with the same name, and `/rtp` is an additional alias of `/tpr`. The nodes `zn.teleport.sethome`, `zn.teleport.delhome`, `zn.teleport.homes`, `zn.teleport.renamehome`, `zn.teleport.warps`, `zn.teleport.warpinfo`, `zn.teleport.tpahere`, `zn.teleport.tpaccept`, `zn.teleport.tpdeny`, `zn.teleport.tpacancel` and `zn.teleport.tptoggle` are declared for operators, but those actions are open to everyone through `zn.teleport.home`, `zn.teleport.warp` and `zn.teleport.tpa`, as described in the Permissions overview.
 
 | Command | Syntax | Description | Permission | Default | Console | Route |
 |---|---|---|---|---|---|---|
-| `/spawn` | none | Teleports to the server spawn. | `zn.teleport.spawn` | Everyone | No | `/zn utils spawn` |
-| `/setspawn` | none | Sets the server spawn to the current position. | `zn.teleport.setspawn` | Operators | No | `/zn utils setspawn` |
-| `/home` | `[name]` | Teleports to a home; the name defaults to `home`. | `zn.teleport.home` | Everyone | No | `/zn utils home` |
-| `/sethome` | `[name]` | Saves the current position as a home; the name defaults to `home`. | `zn.teleport.sethome` | Everyone | No | `/zn utils sethome` |
-| `/delhome` | `<name>` | Deletes a home. | `zn.teleport.delhome` | Everyone | No | `/zn utils delhome` |
-| `/homes` | none | Lists the saved homes. | `zn.teleport.homes` | Everyone | No | `/zn utils homes` |
-| `/renamehome` | `<home> <newName>` | Renames a home. | `zn.teleport.renamehome` | Everyone | No | `/zn utils renamehome` |
-| `/warp` | `[name]` | Teleports to a warp, or lists the warps when no name is given. | `zn.teleport.warp` | Everyone | No | `/zn utils warp` |
-| `/setwarp` | `<name>` | Creates a warp at the current position. | `zn.teleport.setwarp` | Operators | No | `/zn utils setwarp` |
-| `/delwarp` | `<name>` | Deletes a warp. | `zn.teleport.delwarp` | Operators | No | `/zn utils delwarp` |
-| `/warps` | none | Lists the warps. | `zn.teleport.warps` | Everyone | Yes | `/zn utils warps` |
-| `/warpinfo` | `<name>` | Shows the coordinates and world of a warp. | `zn.teleport.warpinfo` | Everyone | Yes | `/zn utils warpinfo` |
-| `/tpa` | `<player>` | Sends a teleport request to a player. | `zn.teleport.tpa` | Everyone | No | `/zn utils tpa` |
-| `/tpahere` | `<player>` | Asks a player to teleport to you. | `zn.teleport.tpahere` | Everyone | No | `/zn utils tpahere` |
-| `/tpaccept` | none | Accepts the pending teleport request. | `zn.teleport.tpaccept` | Everyone | No | `/zn utils tpaccept` |
-| `/tpdeny` | none | Denies the pending teleport request. | `zn.teleport.tpdeny` | Everyone | No | `/zn utils tpdeny` |
-| `/tpacancel` | none | Cancels the requests you sent. | `zn.teleport.tpacancel` | Everyone | No | `/zn utils tpacancel` |
-| `/tpaall` | none | Sends a teleport request to every online player that accepts requests. | `zn.teleport.tpaall` | Operators | No | `/zn utils tpaall` |
-| `/tptoggle` | none | Toggles whether you receive teleport requests. | `zn.teleport.tptoggle` | Everyone | No | `/zn utils tptoggle` |
-| `/tpr`, `/rtp` | none | Teleports to a random location within the configured range. | `zn.teleport.tpr` | Operators | No | `/zn utils tpr` |
-| `/settpr` | `<min> <max>` | Sets the random teleport range until the next restart. The range is not saved; `rtp-min` and `rtp-max` in modules/toolkit.yml apply again on the next start. | `zn.teleport.settpr` | Operators | Yes | `/zn utils settpr` |
-| `/back` | none | Returns to the last saved location. | `zn.teleport.back` | Operators | No | `/zn utils back` |
-| `/top` | none | Teleports to the highest block at the current position. | `zn.teleport.top` | Operators | No | `/zn utils top` |
-| `/bottom` | none | Teleports to the bottom of the world at the current position. | `zn.teleport.bottom` | Operators | No | `/zn utils bottom` |
-| `/jump` | none | Teleports to the block you are looking at, up to 32 blocks away. | `zn.teleport.jump` | Operators | No | `/zn utils jump` |
-| `/tpo` | `<player>` | Teleports to a player without a request. | `zn.teleport.tpo` | Operators | No | `/zn utils tpo` |
-| `/tphere` | `<player>` | Teleports a player to you. | `zn.teleport.tphere` | Operators | No | `/zn utils tphere` |
-| `/tpall` | none | Teleports every online player to you. | `zn.teleport.tpall` | Operators | No | `/zn utils tpall` |
-| `/tppos` | `<x> <y> <z>` | Teleports to coordinates in the current world. | `zn.teleport.tppos` | Operators | No | `/zn utils tppos` |
+| `/spawn` | none | Teleports to the server spawn. | `zn.teleport.spawn` | Everyone | No | `/zn toolkit spawn` |
+| `/setspawn` | none | Sets the server spawn to the current position. | `zn.teleport.setspawn` | Operators | No | `/zn toolkit setspawn` |
+| `/home` | `[name]` | Teleports to a home; the name defaults to `home`. | `zn.teleport.home` | Everyone | No | `/zn toolkit home` |
+| `/sethome` | `[name]` | Saves the current position as a home; the name defaults to `home`. | `zn.teleport.sethome` | Everyone | No | `/zn toolkit sethome` |
+| `/delhome` | `<name>` | Deletes a home. | `zn.teleport.delhome` | Everyone | No | `/zn toolkit delhome` |
+| `/homes` | none | Lists the saved homes. | `zn.teleport.homes` | Everyone | No | `/zn toolkit homes` |
+| `/renamehome` | `<home> <newName>` | Renames a home. | `zn.teleport.renamehome` | Everyone | No | `/zn toolkit renamehome` |
+| `/warp` | `[name]` | Teleports to a warp, or lists the warps when no name is given. | `zn.teleport.warp` | Everyone | No | `/zn toolkit warp` |
+| `/setwarp` | `<name>` | Creates a warp at the current position. | `zn.teleport.setwarp` | Operators | No | `/zn toolkit setwarp` |
+| `/delwarp` | `<name>` | Deletes a warp. | `zn.teleport.delwarp` | Operators | No | `/zn toolkit delwarp` |
+| `/warps` | none | Lists the warps. | `zn.teleport.warps` | Everyone | Yes | `/zn toolkit warps` |
+| `/warpinfo` | `<name>` | Shows the coordinates and world of a warp. | `zn.teleport.warpinfo` | Everyone | Yes | `/zn toolkit warpinfo` |
+| `/tpa` | `<player>` | Sends a teleport request to a player. | `zn.teleport.tpa` | Everyone | No | `/zn toolkit tpa` |
+| `/tpahere` | `<player>` | Asks a player to teleport to you. | `zn.teleport.tpahere` | Everyone | No | `/zn toolkit tpahere` |
+| `/tpaccept` | none | Accepts the pending teleport request. | `zn.teleport.tpaccept` | Everyone | No | `/zn toolkit tpaccept` |
+| `/tpdeny` | none | Denies the pending teleport request. | `zn.teleport.tpdeny` | Everyone | No | `/zn toolkit tpdeny` |
+| `/tpacancel` | none | Cancels the requests you sent. | `zn.teleport.tpacancel` | Everyone | No | `/zn toolkit tpacancel` |
+| `/tpaall` | none | Sends a teleport request to every online player that accepts requests. | `zn.teleport.tpaall` | Operators | No | `/zn toolkit tpaall` |
+| `/tptoggle` | none | Toggles whether you receive teleport requests. | `zn.teleport.tptoggle` | Everyone | No | `/zn toolkit tptoggle` |
+| `/tpr`, `/rtp` | none | Teleports to a random location within the configured range. | `zn.teleport.tpr` | Operators | No | `/zn toolkit tpr` |
+| `/settpr` | `<min> <max>` | Sets the random teleport range until the next restart. The range is not saved; `rtp-min` and `rtp-max` in modules/toolkit.yml apply again on the next start. | `zn.teleport.settpr` | Operators | Yes | `/zn toolkit settpr` |
+| `/back` | none | Returns to the last saved location. | `zn.teleport.back` | Operators | No | `/zn toolkit back` |
+| `/top` | none | Teleports to the highest block at the current position. | `zn.teleport.top` | Operators | No | `/zn toolkit top` |
+| `/bottom` | none | Teleports to the bottom of the world at the current position. | `zn.teleport.bottom` | Operators | No | `/zn toolkit bottom` |
+| `/jump` | none | Teleports to the block you are looking at, up to 32 blocks away. | `zn.teleport.jump` | Operators | No | `/zn toolkit jump` |
+| `/tpo` | `<player>` | Teleports to a player without a request. | `zn.teleport.tpo` | Operators | No | `/zn toolkit tpo` |
+| `/tphere` | `<player>` | Teleports a player to you. | `zn.teleport.tphere` | Operators | No | `/zn toolkit tphere` |
+| `/tpall` | none | Teleports every online player to you. | `zn.teleport.tpall` | Operators | No | `/zn toolkit tpall` |
+| `/tppos` | `<x> <y> <z>` | Teleports to coordinates in the current world. | `zn.teleport.tppos` | Operators | No | `/zn toolkit tppos` |
 
 ## Player
 
-Route: `/zn utils <action>`. Every command is also available as an optional root alias with the same name. Additional aliases: `/wb` for `/workbench`, `/ec` for `/enderchest` and `/r` for `/reply`. `/msg` and `/gamemode` are in the default disabled list.
+Route: `/zn toolkit <action>`. Every command is also available as an optional root alias with the same name. Additional aliases: `/wb` for `/workbench`, `/ec` for `/enderchest` and `/r` for `/reply`. `/msg` and `/gamemode` are in the default disabled list.
 
 | Command | Syntax | Description | Permission | Default | Console | Route |
 |---|---|---|---|---|---|---|
-| `/heal` | `[player]` | Restores health to full. | `zn.player.heal` | Operators | Yes (target required) | `/zn utils heal` |
-| `/feed` | `[player]` | Restores the food level to full. | `zn.player.feed` | Operators | Yes (target required) | `/zn utils feed` |
-| `/fly` | `[player]` | Toggles flight. | `zn.player.fly` | Operators | Yes (target required) | `/zn utils fly` |
-| `/god` | `[player]` | Toggles god mode. | `zn.player.god` | Operators | Yes (target required) | `/zn utils god` |
-| `/speed` | `<1-10> [player]` | Sets walk and fly speed. | `zn.player.speed` | Operators | Yes (target required) | `/zn utils speed` |
-| `/workbench`, `/wb` | none | Opens a crafting table. | `zn.player.workbench` | Operators | No | `/zn utils workbench` |
-| `/enderchest`, `/ec` | none | Opens your ender chest. | `zn.player.enderchest` | Operators | No | `/zn utils enderchest` |
-| `/disposal` | none | Opens a disposal inventory. | `zn.player.disposal` | Operators | No | `/zn utils disposal` |
-| `/hat` | none | Places the held item on your head. | `zn.player.hat` | Operators | No | `/zn utils hat` |
-| `/ping` | `[player]` | Shows the latency of a player. | `zn.player.ping` | Everyone | Yes (target required) | `/zn utils ping` |
-| `/near` | none | Lists players within the configured radius. | `zn.player.near` | Everyone | No | `/zn utils near` |
-| `/msg` | `<player> <text>` | Sends a private message. | `zn.player.msg` | Everyone | Yes | `/zn utils msg` |
-| `/reply`, `/r` | `<text>` | Replies to the last private message. | `zn.player.reply` | Everyone | No | `/zn utils reply` |
-| `/msgtoggle` | none | Toggles receiving private messages. | `zn.player.msgtoggle` | Everyone | No | `/zn utils msgtoggle` |
-| `/socialspy` | none | Toggles viewing the private messages of others. | `zn.player.socialspy` | Operators | No | `/zn utils socialspy` |
-| `/nick` | `[name]` | Sets the display name, or resets it when no name is given. | `zn.player.nick` | Everyone | No | `/zn utils nick` |
-| `/realname` | `<nick>` | Shows the real name behind a nickname. | `zn.player.realname` | Everyone | Yes | `/zn utils realname` |
-| `/suicide` | none | Kills yourself. | `zn.player.suicide` | Everyone | No | `/zn utils suicide` |
-| `/mail` | `read \| clear \| send <player> <text>` | Reads or clears your mail, or sends mail to an online player. | `zn.player.mail` | Everyone | Yes (send only) | `/zn utils mail` |
-| `/getpos` | none | Shows your coordinates and world. | `zn.player.getpos` | Everyone | No | `/zn utils getpos` |
-| `/seen` | `<player>` | Shows how long ago a player was last online. | `zn.player.seen` | Everyone | Yes | `/zn utils seen` |
-| `/helpop` | `<text>` | Sends a message to online staff. | `zn.player.helpop` | Everyone | Yes | `/zn utils helpop` |
-| `/more` | none | Fills the held stack to its maximum size. | `zn.player.more` | Operators | No | `/zn utils more` |
-| `/repair` | none | Restores the durability of the held item. | `zn.player.repair` | Operators | No | `/zn utils repair` |
-| `/unlimited` | none | Toggles unlimited block placement. | `zn.player.unlimited` | Operators | No | `/zn utils unlimited` |
-| `/gamemode` | `<survival\|creative\|adventure\|spectator> [player]` | Sets the game mode. | `zn.player.gamemode` | Operators | Yes (target required) | `/zn utils gamemode` |
+| `/heal` | `[player]` | Restores health to full. | `zn.player.heal` | Operators | Yes (target required) | `/zn toolkit heal` |
+| `/feed` | `[player]` | Restores the food level to full. | `zn.player.feed` | Operators | Yes (target required) | `/zn toolkit feed` |
+| `/fly` | `[player]` | Toggles flight. | `zn.player.fly` | Operators | Yes (target required) | `/zn toolkit fly` |
+| `/god` | `[player]` | Toggles god mode. | `zn.player.god` | Operators | Yes (target required) | `/zn toolkit god` |
+| `/speed` | `<1-10> [player]` | Sets walk and fly speed. | `zn.player.speed` | Operators | Yes (target required) | `/zn toolkit speed` |
+| `/workbench`, `/wb` | none | Opens a crafting table. | `zn.player.workbench` | Operators | No | `/zn toolkit workbench` |
+| `/enderchest`, `/ec` | none | Opens your ender chest. | `zn.player.enderchest` | Operators | No | `/zn toolkit enderchest` |
+| `/disposal` | none | Opens a disposal inventory. | `zn.player.disposal` | Operators | No | `/zn toolkit disposal` |
+| `/hat` | none | Places the held item on your head. | `zn.player.hat` | Operators | No | `/zn toolkit hat` |
+| `/ping` | `[player]` | Shows the latency of a player. | `zn.player.ping` | Everyone | Yes (target required) | `/zn toolkit ping` |
+| `/near` | none | Lists players within the configured radius. | `zn.player.near` | Everyone | No | `/zn toolkit near` |
+| `/msg` | `<player> <text>` | Sends a private message. | `zn.player.msg` | Everyone | Yes | `/zn toolkit msg` |
+| `/reply`, `/r` | `<text>` | Replies to the last private message. | `zn.player.reply` | Everyone | No | `/zn toolkit reply` |
+| `/msgtoggle` | none | Toggles receiving private messages. | `zn.player.msgtoggle` | Everyone | No | `/zn toolkit msgtoggle` |
+| `/socialspy` | none | Toggles viewing the private messages of others. | `zn.player.socialspy` | Operators | No | `/zn toolkit socialspy` |
+| `/nick` | `[name]` | Sets the display name, or resets it when no name is given. | `zn.player.nick` | Everyone | No | `/zn toolkit nick` |
+| `/realname` | `<nick>` | Shows the real name behind a nickname. | `zn.player.realname` | Everyone | Yes | `/zn toolkit realname` |
+| `/suicide` | none | Kills yourself. | `zn.player.suicide` | Everyone | No | `/zn toolkit suicide` |
+| `/mail` | `read \| clear \| send <player> <text>` | Reads or clears your mail, or sends mail to an online player. | `zn.player.mail` | Everyone | Yes (send only) | `/zn toolkit mail` |
+| `/getpos` | none | Shows your coordinates and world. | `zn.player.getpos` | Everyone | No | `/zn toolkit getpos` |
+| `/seen` | `<player>` | Shows how long ago a player was last online. | `zn.player.seen` | Everyone | Yes | `/zn toolkit seen` |
+| `/helpop` | `<text>` | Sends a message to online staff. | `zn.player.helpop` | Everyone | Yes | `/zn toolkit helpop` |
+| `/more` | none | Fills the held stack to its maximum size. | `zn.player.more` | Operators | No | `/zn toolkit more` |
+| `/repair` | none | Restores the durability of the held item. | `zn.player.repair` | Operators | No | `/zn toolkit repair` |
+| `/unlimited` | none | Toggles unlimited block placement. | `zn.player.unlimited` | Operators | No | `/zn toolkit unlimited` |
+| `/gamemode` | `<survival\|creative\|adventure\|spectator> [player]` | Sets the game mode. | `zn.player.gamemode` | Operators | Yes (target required) | `/zn toolkit gamemode` |
 
 ## Server
 
-Route: `/zn utils <action>`. Every command is also available as an optional root alias with the same name. `/time` and `/weather` are in the default disabled list.
+Route: `/zn toolkit <action>`. Every command is also available as an optional root alias with the same name. `/time` and `/weather` are in the default disabled list.
 
 | Command | Syntax | Description | Permission | Default | Console | Route |
 |---|---|---|---|---|---|---|
-| `/time` | `<day\|noon\|night\|midnight\|ticks> [world]` | Sets the world time. | `zn.server.time` | Operators | Yes | `/zn utils time` |
-| `/weather` | `<clear\|rain\|thunder> [world]` | Sets the weather. | `zn.server.weather` | Operators | Yes | `/zn utils weather` |
-| `/thunder` | `[world]` | Toggles thunder. | `zn.server.thunder` | Operators | Yes | `/zn utils thunder` |
-| `/broadcast` | `<text>` | Broadcasts a message to all players. | `zn.server.broadcast` | Operators | Yes | `/zn utils broadcast` |
-| `/motd` | none | Shows the server message of the day. | `zn.server.motd` | Everyone | Yes | `/zn utils motd` |
-| `/rules` | none | Shows the server rules. | `zn.server.rules` | Everyone | Yes | `/zn utils rules` |
-| `/powertool` | `<command\|clear\|list\|toggle>` | Binds a command to the held item, clears the binding, lists the bindings or toggles powertools. | `zn.server.powertool` | Operators | No | `/zn utils powertool` |
+| `/time` | `<day\|noon\|night\|midnight\|ticks> [world]` | Sets the world time. | `zn.server.time` | Operators | Yes | `/zn toolkit time` |
+| `/weather` | `<clear\|rain\|thunder> [world]` | Sets the weather. | `zn.server.weather` | Operators | Yes | `/zn toolkit weather` |
+| `/thunder` | `[world]` | Toggles thunder. | `zn.server.thunder` | Operators | Yes | `/zn toolkit thunder` |
+| `/broadcast` | `<text>` | Broadcasts a message to all players. | `zn.server.broadcast` | Operators | Yes | `/zn toolkit broadcast` |
+| `/motd` | none | Shows the server message of the day. | `zn.server.motd` | Everyone | Yes | `/zn toolkit motd` |
+| `/rules` | none | Shows the server rules. | `zn.server.rules` | Everyone | Yes | `/zn toolkit rules` |
+| `/powertool` | `<command\|clear\|list\|toggle>` | Binds a command to the held item, clears the binding, lists the bindings or toggles powertools. | `zn.server.powertool` | Operators | No | `/zn toolkit powertool` |
 
 ## Moderation
 
-Route: `/zn utils <action>`. Every command is also available as an optional root alias with the same name, and `/ext` is an additional alias of `/extinguish`. `/kill` and `/kick` are in the default disabled list. See the Permissions overview for the legacy nodes accepted here.
+Route: `/zn toolkit <action>`. Every command is also available as an optional root alias with the same name, and `/ext` is an additional alias of `/extinguish`. `/kill` and `/kick` are in the default disabled list. See the Permissions overview for the legacy nodes accepted here.
 
 | Command | Syntax | Description | Permission | Default | Console | Route |
 |---|---|---|---|---|---|---|
-| `/kick` | `<player> [reason]` | Kicks a player. | `zn.moderation.kick` | Operators | Yes | `/zn utils kick` |
-| `/kickall` | none | Kicks every online player except the sender. | `zn.moderation.kickall` | Operators | Yes | `/zn utils kickall` |
-| `/kill` | `[player]` | Kills a player, or yourself. | `zn.moderation.kill` | Operators | Yes (target required) | `/zn utils kill` |
-| `/vanish` | none | Toggles invisibility from other players. | `zn.moderation.vanish` | Operators | No | `/zn utils vanish` |
-| `/mute` | `<player>` | Mutes a player in chat. | `zn.moderation.mute` | Operators | Yes | `/zn utils mute` |
-| `/unmute` | `<player>` | Unmutes a player. | `zn.moderation.unmute` | Operators | Yes | `/zn utils unmute` |
-| `/jail` | `<player> [jail]` | Jails a player in the named jail, or in the first defined jail. | `zn.moderation.jail` | Operators | Yes | `/zn utils jail` |
-| `/togglejail` | `<player> [jail]` | Jails a player, or releases a player who is already jailed. | `zn.moderation.togglejail` | Operators | Yes | `/zn utils togglejail` |
-| `/unjail` | `<player>` | Releases a jailed player. | `zn.moderation.unjail` | Operators | Yes | `/zn utils unjail` |
-| `/setjail` | `<name>` | Creates a jail at the current position. | `zn.moderation.setjail` | Operators | No | `/zn utils setjail` |
-| `/deljail` | `<name>` | Deletes a jail. | `zn.moderation.deljail` | Operators | Yes | `/zn utils deljail` |
-| `/jails` | none | Lists the jails. | `zn.moderation.jails` | Operators | Yes | `/zn utils jails` |
-| `/jailedplayers` | none | Lists the jailed players. | `zn.moderation.jailedplayers` | Operators | Yes | `/zn utils jailedplayers` |
-| `/sudo` | `<player> <command>` | Makes a player run a command. | `zn.moderation.sudo` | Operators | Yes | `/zn utils sudo` |
-| `/burn` | `<player>` | Sets a player on fire for the configured duration. | `zn.moderation.burn` | Operators | Yes | `/zn utils burn` |
-| `/extinguish`, `/ext` | `[player]` | Extinguishes a player. | `zn.moderation.extinguish` | Operators | Yes (target required) | `/zn utils extinguish` |
-| `/lightning` | `[player]` | Strikes lightning at a player, or at the block you are looking at. | `zn.moderation.lightning` | Operators | Yes (target required) | `/zn utils lightning` |
-| `/whois` | `[player]` | Shows the address, UUID and game mode of a player. | `zn.moderation.whois` | Operators | Yes (target required) | `/zn utils whois` |
+| `/kick` | `<player> [reason]` | Kicks a player. | `zn.moderation.kick` | Operators | Yes | `/zn toolkit kick` |
+| `/kickall` | none | Kicks every online player except the sender. | `zn.moderation.kickall` | Operators | Yes | `/zn toolkit kickall` |
+| `/kill` | `[player]` | Kills a player, or yourself. | `zn.moderation.kill` | Operators | Yes (target required) | `/zn toolkit kill` |
+| `/vanish` | none | Toggles invisibility from other players. | `zn.moderation.vanish` | Operators | No | `/zn toolkit vanish` |
+| `/mute` | `<player>` | Mutes a player in chat. | `zn.moderation.mute` | Operators | Yes | `/zn toolkit mute` |
+| `/unmute` | `<player>` | Unmutes a player. | `zn.moderation.unmute` | Operators | Yes | `/zn toolkit unmute` |
+| `/jail` | `<player> [jail]` | Jails a player in the named jail, or in the first defined jail. | `zn.moderation.jail` | Operators | Yes | `/zn toolkit jail` |
+| `/togglejail` | `<player> [jail]` | Jails a player, or releases a player who is already jailed. | `zn.moderation.togglejail` | Operators | Yes | `/zn toolkit togglejail` |
+| `/unjail` | `<player>` | Releases a jailed player. | `zn.moderation.unjail` | Operators | Yes | `/zn toolkit unjail` |
+| `/setjail` | `<name>` | Creates a jail at the current position. | `zn.moderation.setjail` | Operators | No | `/zn toolkit setjail` |
+| `/deljail` | `<name>` | Deletes a jail. | `zn.moderation.deljail` | Operators | Yes | `/zn toolkit deljail` |
+| `/jails` | none | Lists the jails. | `zn.moderation.jails` | Operators | Yes | `/zn toolkit jails` |
+| `/jailedplayers` | none | Lists the jailed players. | `zn.moderation.jailedplayers` | Operators | Yes | `/zn toolkit jailedplayers` |
+| `/sudo` | `<player> <command>` | Makes a player run a command. | `zn.moderation.sudo` | Operators | Yes | `/zn toolkit sudo` |
+| `/burn` | `<player>` | Sets a player on fire for the configured duration. | `zn.moderation.burn` | Operators | Yes | `/zn toolkit burn` |
+| `/extinguish`, `/ext` | `[player]` | Extinguishes a player. | `zn.moderation.extinguish` | Operators | Yes (target required) | `/zn toolkit extinguish` |
+| `/lightning` | `[player]` | Strikes lightning at a player, or at the block you are looking at. | `zn.moderation.lightning` | Operators | Yes (target required) | `/zn toolkit lightning` |
+| `/whois` | `[player]` | Shows the address, UUID and game mode of a player. | `zn.moderation.whois` | Operators | Yes (target required) | `/zn toolkit whois` |
 
 ## Kits
 
-Route: `/zn utils <action>`. Every command is also available as an optional root alias with the same name.
+Route: `/zn toolkit <action>`. Every command is also available as an optional root alias with the same name.
 
 | Command | Syntax | Description | Permission | Default | Console | Route |
 |---|---|---|---|---|---|---|
-| `/kit` | `[name]` | Gives a kit, or lists the kits when no name is given. | `zn.kit.kit` | Everyone | Yes (list only) | `/zn utils kit` |
-| `/kits` | none | Lists the kits. | `zn.kit.kits` | Everyone | Yes | `/zn utils kits` |
-| `/showkit` | `<name>` | Shows the item count of a kit. | `zn.kit.showkit` | Everyone | Yes | `/zn utils showkit` |
-| `/createkit` | `<name> [cooldownSeconds]` | Creates a kit from your inventory with an optional cooldown in seconds. | `zn.kit.createkit` | Operators | No | `/zn utils createkit` |
-| `/delkit` | `<name>` | Deletes a kit. | `zn.kit.delkit` | Operators | Yes | `/zn utils delkit` |
-| `/kitreset` | `<player> [kit]` | Resets the cooldown of one kit, or of every kit, for a player. | `zn.kit.kitreset` | Operators | Yes | `/zn utils kitreset` |
+| `/kit` | `[name]` | Gives a kit, or lists the kits when no name is given. | `zn.kit.kit` | Everyone | Yes (list only) | `/zn toolkit kit` |
+| `/kits` | none | Lists the kits. | `zn.kit.kits` | Everyone | Yes | `/zn toolkit kits` |
+| `/showkit` | `<name>` | Shows the item count of a kit. | `zn.kit.showkit` | Everyone | Yes | `/zn toolkit showkit` |
+| `/createkit` | `<name> [cooldownSeconds]` | Creates a kit from your inventory with an optional cooldown in seconds. | `zn.kit.createkit` | Operators | No | `/zn toolkit createkit` |
+| `/delkit` | `<name>` | Deletes a kit. | `zn.kit.delkit` | Operators | Yes | `/zn toolkit delkit` |
+| `/kitreset` | `<player> [kit]` | Resets the cooldown of one kit, or of every kit, for a player. | `zn.kit.kitreset` | Operators | Yes | `/zn toolkit kitreset` |
 
 ## Clans
 

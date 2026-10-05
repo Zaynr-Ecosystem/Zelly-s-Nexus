@@ -95,7 +95,11 @@ final class AntibotCommand implements SubcommandHandler {
             return;
         }
         if (args[0].equalsIgnoreCase("panic")) {
-            if (args.length == 2) {
+            if (args.length == 1) {
+                boolean next = !service.isPanic();
+                service.setPanic(next);
+                source.getSender().sendMessage(Messages.of(translator, next ? TranslationKey.ANTIBOT_PANIC_ON : TranslationKey.ANTIBOT_PANIC_OFF));
+            } else if (args.length == 2) {
                 boolean on = args[1].equalsIgnoreCase("on");
                 service.setPanic(on);
                 source.getSender().sendMessage(Messages.of(translator, on ? TranslationKey.ANTIBOT_PANIC_ON : TranslationKey.ANTIBOT_PANIC_OFF));

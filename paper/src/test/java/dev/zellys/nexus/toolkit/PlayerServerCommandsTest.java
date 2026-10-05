@@ -297,7 +297,7 @@ public final class PlayerServerCommandsTest {
     }
 
     @Test
-    void testCoordinatorReachesEveryUtilitiesCommandOnce() {
+    void testCoordinatorReachesEveryToolkitCommandOnce() {
         ToolkitSubcommand coordinator = new ToolkitSubcommand(null, data, domains);
         List<String> previousSubcommands = List.of(
                 "spawn", "setspawn", "home", "sethome", "delhome", "homes", "renamehome", "warp", "setwarp", "delwarp",

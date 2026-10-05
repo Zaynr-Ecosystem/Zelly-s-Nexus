@@ -36,7 +36,7 @@ Only the owner changes these fields; pull requests must not touch them.
 ## Windows
 
 Wrapper: `gradlew.bat`. No `chmod` needed. PowerShell and `cmd.exe`
-both work; the outputs below assume PowerShell.
+both work; the outputs below use PowerShell syntax.
 
 1. `gradlew.bat build`
    Full build: compiles `:common` and `:paper`, runs every JUnit suite

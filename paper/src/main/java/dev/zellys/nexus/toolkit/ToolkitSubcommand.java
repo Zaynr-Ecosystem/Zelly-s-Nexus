@@ -47,7 +47,7 @@ public final class ToolkitSubcommand implements BasicCommand {
     public void execute(CommandSourceStack source, String[] args) {
         if (args.length == 0 || args[0].equalsIgnoreCase("menu")) {
             if (source.getSender() instanceof Player player && plugin != null && plugin.dialogs() != null && plugin.dialogs().useDialogs()) {
-                UtilitiesMenu.showMain(plugin.translator(), this, data, player);
+                ToolkitMenu.showMain(plugin.translator(), this, data, player);
                 return;
             }
             source.getSender().sendMessage(Messages.of(domains.getFirst().translator(), TranslationKey.TOOLKIT_USAGE));

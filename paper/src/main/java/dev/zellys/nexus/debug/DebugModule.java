@@ -264,7 +264,7 @@ final class DebugSubcommand implements SubcommandHandler {
         List<String> failures = new ArrayList<>();
         Path temp = null;
         try {
-            temp = Files.createTempDirectory("zn-debug-ess");
+            temp = Files.createTempDirectory("zn-debug-toolkit");
             YamlStore store = new YamlStore(temp.resolve("kits.yml"));
             org.bukkit.inventory.ItemStack original = new org.bukkit.inventory.ItemStack(org.bukkit.Material.STONE, 2);
             Map<String, Object> node = new HashMap<>();

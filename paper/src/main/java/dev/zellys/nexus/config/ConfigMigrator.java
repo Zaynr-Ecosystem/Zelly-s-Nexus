@@ -36,16 +36,6 @@ public final class ConfigMigrator {
             modulesDir.mkdirs();
         }
 
-        File oldEssentials = new File(modulesDir, "essentials.yml");
-        File newToolkit = new File(modulesDir, "toolkit.yml");
-        if (oldEssentials.exists() && !newToolkit.exists()) {
-            try {
-                java.nio.file.Files.copy(oldEssentials.toPath(), newToolkit.toPath());
-            } catch (java.io.IOException e) {
-                plugin.getLogger().warning("Failed to migrate essentials.yml to toolkit.yml");
-            }
-        }
-
         for (String module : MODULE_TEMPLATES) {
             File moduleFile = new File(modulesDir, module + ".yml");
             if (!moduleFile.exists()) {
