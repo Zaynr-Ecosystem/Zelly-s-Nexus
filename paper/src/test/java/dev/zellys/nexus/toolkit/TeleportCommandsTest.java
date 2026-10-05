@@ -12,7 +12,7 @@
  * in a closed-source product, or for passive monetization. See LICENSE for
  * the complete terms, including the rules on forks and independent projects.
  */
-package dev.zellys.nexus.essentials;
+package dev.zellys.nexus.toolkit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.zellys.nexus.command.SubcommandHandler;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
-import dev.zellys.nexus.essentials.commands.TeleportCommands;
+import dev.zellys.nexus.toolkit.commands.TeleportCommands;
 import dev.zellys.nexus.text.Messages;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.io.IOException;
@@ -50,7 +50,7 @@ import org.junit.jupiter.api.Test;
 public final class TeleportCommandsTest {
 
     private Translator translator;
-    private EssentialsData data;
+    private ToolkitData data;
     private TeleportCommands teleportCommands;
     private UUID playerUuid;
 
@@ -147,7 +147,7 @@ public final class TeleportCommandsTest {
         teleportCommands.spawnHandler().execute(authorizedSource, new String[] {});
         assertEquals(1, authorizedMessages.size());
         assertEquals(
-                PlainTextComponentSerializer.plainText().serialize(Messages.of(translator, TranslationKey.ESS_SPAWN_TELEPORT)),
+                PlainTextComponentSerializer.plainText().serialize(Messages.of(translator, TranslationKey.TOOLKIT_SPAWN_TELEPORT)),
                 PlainTextComponentSerializer.plainText().serialize(authorizedMessages.getFirst())
         );
 
@@ -158,11 +158,11 @@ public final class TeleportCommandsTest {
         assertTrue(teleportCommands.hasPermission(adminPlayer, "setspawn"));
         assertTrue(teleportCommands.hasPermission(adminPlayer, "tpo"));
 
-        Player legacyAdminPlayer = createPlayer(UUID.randomUUID(), "LegacyAdmin", Set.of("zn.essentials.admin"), new ArrayList<>());
+        Player legacyAdminPlayer = createPlayer(UUID.randomUUID(), "LegacyAdmin", Set.of("zn.toolkit.admin"), new ArrayList<>());
         assertTrue(teleportCommands.hasPermission(legacyAdminPlayer, "setspawn"));
         assertTrue(teleportCommands.hasPermission(legacyAdminPlayer, "tphere"));
 
-        Player legacyNodePlayer = createPlayer(UUID.randomUUID(), "LegacyPlayer", Set.of("zn.essentials.home"), new ArrayList<>());
+        Player legacyNodePlayer = createPlayer(UUID.randomUUID(), "LegacyPlayer", Set.of("zn.toolkit.home"), new ArrayList<>());
         assertTrue(teleportCommands.hasPermission(legacyNodePlayer, "home"));
         assertFalse(teleportCommands.hasPermission(legacyNodePlayer, "warp"));
     }
@@ -191,7 +191,7 @@ public final class TeleportCommandsTest {
         consoleMessages.clear();
         teleportCommands.settprHandler().execute(consoleSource, new String[] {"-500", "500"});
         assertEquals(1, consoleMessages.size());
-        assertEquals(new EssentialsData.TprRange(-500, 500), data.tprRange());
+        assertEquals(new ToolkitData.TprRange(-500, 500), data.tprRange());
     }
 
     @Test
@@ -243,26 +243,26 @@ public final class TeleportCommandsTest {
         Player target = createPlayer(playerUuid, "Target", Set.of("zn.teleport.tpa"), messages);
         CommandSourceStack source = createSource(target);
 
-        data.tpaRequests.put(playerUuid, new EssentialsData.TpaRequest(UUID.randomUUID(), playerUuid, false, System.currentTimeMillis() - 5_000L));
+        data.tpaRequests.put(playerUuid, new ToolkitData.TpaRequest(UUID.randomUUID(), playerUuid, false, System.currentTimeMillis() - 5_000L));
         shortLived.tpacceptHandler().execute(source, new String[] {});
         assertEquals(
-                PlainTextComponentSerializer.plainText().serialize(Messages.of(translator, TranslationKey.ESS_REQUEST_EXPIRED)),
+                PlainTextComponentSerializer.plainText().serialize(Messages.of(translator, TranslationKey.TOOLKIT_REQUEST_EXPIRED)),
                 PlainTextComponentSerializer.plainText().serialize(messages.getFirst())
         );
         assertFalse(data.tpaRequests.containsKey(playerUuid));
 
         messages.clear();
-        data.tpaRequests.put(playerUuid, new EssentialsData.TpaRequest(UUID.randomUUID(), playerUuid, false, System.currentTimeMillis()));
+        data.tpaRequests.put(playerUuid, new ToolkitData.TpaRequest(UUID.randomUUID(), playerUuid, false, System.currentTimeMillis()));
         shortLived.tpdenyHandler().execute(source, new String[] {});
         assertEquals(
-                PlainTextComponentSerializer.plainText().serialize(Messages.of(translator, TranslationKey.ESS_REQUEST_DENIED)),
+                PlainTextComponentSerializer.plainText().serialize(Messages.of(translator, TranslationKey.TOOLKIT_REQUEST_DENIED)),
                 PlainTextComponentSerializer.plainText().serialize(messages.getFirst())
         );
 
         messages.clear();
         shortLived.tpdenyHandler().execute(source, new String[] {});
         assertEquals(
-                PlainTextComponentSerializer.plainText().serialize(Messages.of(translator, TranslationKey.ESS_NO_REQUEST)),
+                PlainTextComponentSerializer.plainText().serialize(Messages.of(translator, TranslationKey.TOOLKIT_NO_REQUEST)),
                 PlainTextComponentSerializer.plainText().serialize(messages.getFirst())
         );
     }
@@ -272,17 +272,17 @@ public final class TeleportCommandsTest {
         List<Component> messages = new ArrayList<>();
         CommandSourceStack admin = createSource(createPlayer(playerUuid, "Admin", Set.of("zn.admin"), messages));
         Map<String, Component> expected = new java.util.LinkedHashMap<>();
-        expected.put("tpa", Messages.of(translator, TranslationKey.ESS_USAGE_TARGET, "tpa"));
-        expected.put("tpahere", Messages.of(translator, TranslationKey.ESS_USAGE_TARGET, "tpahere"));
-        expected.put("tpo", Messages.of(translator, TranslationKey.ESS_USAGE_TARGET, "tpo"));
-        expected.put("tphere", Messages.of(translator, TranslationKey.ESS_USAGE_TARGET, "tphere"));
-        expected.put("delhome", Messages.of(translator, TranslationKey.ESS_USAGE_HOME, "delhome"));
-        expected.put("renamehome", Messages.of(translator, TranslationKey.ESS_USAGE_RENAMEHOME));
-        expected.put("setwarp", Messages.of(translator, TranslationKey.ESS_USAGE_WARP, "setwarp"));
-        expected.put("delwarp", Messages.of(translator, TranslationKey.ESS_USAGE_WARP, "delwarp"));
-        expected.put("warpinfo", Messages.of(translator, TranslationKey.ESS_USAGE_WARP, "warpinfo"));
-        expected.put("settpr", Messages.of(translator, TranslationKey.ESS_USAGE_SETTPR));
-        expected.put("tppos", Messages.of(translator, TranslationKey.ESS_USAGE_TPPOS));
+        expected.put("tpa", Messages.of(translator, TranslationKey.TOOLKIT_USAGE_TARGET, "tpa"));
+        expected.put("tpahere", Messages.of(translator, TranslationKey.TOOLKIT_USAGE_TARGET, "tpahere"));
+        expected.put("tpo", Messages.of(translator, TranslationKey.TOOLKIT_USAGE_TARGET, "tpo"));
+        expected.put("tphere", Messages.of(translator, TranslationKey.TOOLKIT_USAGE_TARGET, "tphere"));
+        expected.put("delhome", Messages.of(translator, TranslationKey.TOOLKIT_USAGE_HOME, "delhome"));
+        expected.put("renamehome", Messages.of(translator, TranslationKey.TOOLKIT_USAGE_RENAMEHOME));
+        expected.put("setwarp", Messages.of(translator, TranslationKey.TOOLKIT_USAGE_WARP, "setwarp"));
+        expected.put("delwarp", Messages.of(translator, TranslationKey.TOOLKIT_USAGE_WARP, "delwarp"));
+        expected.put("warpinfo", Messages.of(translator, TranslationKey.TOOLKIT_USAGE_WARP, "warpinfo"));
+        expected.put("settpr", Messages.of(translator, TranslationKey.TOOLKIT_USAGE_SETTPR));
+        expected.put("tppos", Messages.of(translator, TranslationKey.TOOLKIT_USAGE_TPPOS));
         for (Map.Entry<String, Component> entry : expected.entrySet()) {
             messages.clear();
             teleportCommands.execute(admin, new String[] {entry.getKey()});
@@ -297,7 +297,7 @@ public final class TeleportCommandsTest {
         messages.clear();
         teleportCommands.execute(admin, new String[] {"tppos", "1", "x", "3"});
         assertEquals(
-                PlainTextComponentSerializer.plainText().serialize(Messages.of(translator, TranslationKey.ESS_USAGE_TPPOS)),
+                PlainTextComponentSerializer.plainText().serialize(Messages.of(translator, TranslationKey.TOOLKIT_USAGE_TPPOS)),
                 PlainTextComponentSerializer.plainText().serialize(messages.getFirst())
         );
     }
@@ -318,9 +318,9 @@ public final class TeleportCommandsTest {
         assertTrue(teleportCommands.rtpHandler().canUse(rtpOnly));
     }
 
-    private static EssentialsData createTestData() {
+    private static ToolkitData createTestData() {
         try {
-            return new EssentialsData(null, Files.createTempDirectory("essentials"));
+            return new ToolkitData(null, Files.createTempDirectory("toolkit"));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

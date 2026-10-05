@@ -212,8 +212,15 @@ public final class AuthService {
         if (data == null) {
             return AuthResult.NOT_REGISTERED;
         }
-        if (newPassword == null || newPassword.length() < MIN_PASSWORD_LENGTH) {
+        AuthSecurity.PasswordStrength strength = security.validatePassword(null, newPassword);
+        if (strength == AuthSecurity.PasswordStrength.TOO_SHORT) {
             return AuthResult.SHORT_PASSWORD;
+        }
+        if (strength == AuthSecurity.PasswordStrength.TOO_LONG) {
+            return AuthResult.LONG_PASSWORD;
+        }
+        if (strength != AuthSecurity.PasswordStrength.OK) {
+            return AuthResult.WEAK_PASSWORD;
         }
         data.put("hash", BCrypt.withDefaults().hashToString(10, newPassword.toCharArray()));
         persist();
@@ -234,8 +241,15 @@ public final class AuthService {
         if (data == null) {
             return AuthResult.NOT_REGISTERED;
         }
-        if (newPassword == null || newPassword.length() < MIN_PASSWORD_LENGTH) {
+        AuthSecurity.PasswordStrength strength = security.validatePassword(null, newPassword);
+        if (strength == AuthSecurity.PasswordStrength.TOO_SHORT) {
             return AuthResult.SHORT_PASSWORD;
+        }
+        if (strength == AuthSecurity.PasswordStrength.TOO_LONG) {
+            return AuthResult.LONG_PASSWORD;
+        }
+        if (strength != AuthSecurity.PasswordStrength.OK) {
+            return AuthResult.WEAK_PASSWORD;
         }
         Object hash = data.get("hash");
         if (!(hash instanceof String) || !BCrypt.verifyer().verify(oldPassword.toCharArray(), ((String) hash).toCharArray()).verified) {

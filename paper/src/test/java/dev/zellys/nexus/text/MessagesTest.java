@@ -33,8 +33,8 @@ class MessagesTest {
 
     @Test
     void infoMessageHasPrefixAndHighlightsValues() {
-        Component message = Messages.of(translator, TranslationKey.ESS_HOME_SET, "base");
-        assertEquals(translator.get(TranslationKey.PREFIX) + " " + translator.get(TranslationKey.ESS_HOME_SET, "base"),
+        Component message = Messages.of(translator, TranslationKey.TOOLKIT_HOME_SET, "base");
+        assertEquals(translator.get(TranslationKey.PREFIX) + " " + translator.get(TranslationKey.TOOLKIT_HOME_SET, "base"),
                 PlainTextComponentSerializer.plainText().serialize(message));
         List<TextComponent> leaves = leaves(message);
         assertEquals(TextColor.color(DialogPalette.PASTEL_BLUE), leaves.get(0).color());

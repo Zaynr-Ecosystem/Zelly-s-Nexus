@@ -21,6 +21,7 @@ repositories {
 
 dependencies {
     implementation(project(":common"))
+    implementation(project(":api"))
     implementation("at.favre.lib:bcrypt:0.10.2")
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
     compileOnly("org.apache.logging.log4j:log4j-core:2.26.0")

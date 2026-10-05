@@ -12,7 +12,7 @@
  * in a closed-source product, or for passive monetization. See LICENSE for
  * the complete terms, including the rules on forks and independent projects.
  */
-package dev.zellys.nexus.essentials;
+package dev.zellys.nexus.toolkit;
 
 import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.translation.TranslationKey;
@@ -20,7 +20,7 @@ import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.dialog.DialogPager;
 import dev.zellys.nexus.dialog.DialogScreen;
 import dev.zellys.nexus.dialog.PaperDialogs;
-import dev.zellys.nexus.essentials.commands.DomainCommands;
+import dev.zellys.nexus.toolkit.commands.DomainCommands;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -33,16 +33,16 @@ public final class UtilitiesMenu {
     private UtilitiesMenu() {
     }
 
-    private static boolean can(EssentialsSubcommand utils, Player player, String action) {
+    private static boolean can(ToolkitSubcommand utils, Player player, String action) {
         DomainCommands domain = utils.domainOf(action);
         return domain != null && domain.hasPermission(player, action);
     }
 
-    public static void showMain(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player) {
+    public static void showMain(Translator translator, ToolkitSubcommand utils, ToolkitData data, Player player) {
         showMain(translator, utils, data, player, null);
     }
 
-    public static void showMain(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, @Nullable Runnable back) {
+    public static void showMain(Translator translator, ToolkitSubcommand utils, ToolkitData data, Player player, @Nullable Runnable back) {
         Runnable self = () -> showMain(translator, utils, data, player, back);
         DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_UTILS_TITLE)
                 .header(TranslationKey.DIALOG_UTILS_BODY)
@@ -71,11 +71,11 @@ public final class UtilitiesMenu {
         screen.open(player);
     }
 
-    public static void showTeleports(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player) {
+    public static void showTeleports(Translator translator, ToolkitSubcommand utils, ToolkitData data, Player player) {
         showTeleports(translator, utils, data, player, null);
     }
 
-    public static void showTeleports(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, @Nullable Runnable back) {
+    public static void showTeleports(Translator translator, ToolkitSubcommand utils, ToolkitData data, Player player, @Nullable Runnable back) {
         Runnable self = () -> showTeleports(translator, utils, data, player, back);
         DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_UTILS_TELEPORTS)
                 .header(TranslationKey.DIALOG_UTILS_BODY)
@@ -122,11 +122,11 @@ public final class UtilitiesMenu {
         screen.open(player);
     }
 
-    public static void showHomes(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, int page) {
+    public static void showHomes(Translator translator, ToolkitSubcommand utils, ToolkitData data, Player player, int page) {
         showHomes(translator, utils, data, player, page, null);
     }
 
-    public static void showHomes(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, int page, @Nullable Runnable back) {
+    public static void showHomes(Translator translator, ToolkitSubcommand utils, ToolkitData data, Player player, int page, @Nullable Runnable back) {
         Object raw = data.homesData.get(player.getUniqueId().toString());
         List<PaperDialogs.Button> entries = new ArrayList<>();
         if (raw instanceof Map<?, ?> userHomes) {
@@ -152,11 +152,11 @@ public final class UtilitiesMenu {
         );
     }
 
-    public static void showWarps(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, int page) {
+    public static void showWarps(Translator translator, ToolkitSubcommand utils, ToolkitData data, Player player, int page) {
         showWarps(translator, utils, data, player, page, null);
     }
 
-    public static void showWarps(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, int page, @Nullable Runnable back) {
+    public static void showWarps(Translator translator, ToolkitSubcommand utils, ToolkitData data, Player player, int page, @Nullable Runnable back) {
         List<PaperDialogs.Button> entries = new ArrayList<>();
         for (String warp : data.warpsData.keySet()) {
             entries.add(new PaperDialogs.Button(
@@ -178,11 +178,11 @@ public final class UtilitiesMenu {
         );
     }
 
-    public static void showActions(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player) {
+    public static void showActions(Translator translator, ToolkitSubcommand utils, ToolkitData data, Player player) {
         showActions(translator, utils, data, player, null);
     }
 
-    public static void showActions(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, @Nullable Runnable back) {
+    public static void showActions(Translator translator, ToolkitSubcommand utils, ToolkitData data, Player player, @Nullable Runnable back) {
         DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_UTILS_ACTIONS)
                 .header(TranslationKey.DIALOG_UTILS_BODY)
                 .hint(TranslationKey.DIALOG_HINT_CHOOSE)
@@ -213,6 +213,24 @@ public final class UtilitiesMenu {
                     view -> player.performCommand("zn utils workbench")));
         }
 
+        if (can(utils, player, "god")) {
+            screen.button(PaperDialogs.toggle(translator, TranslationKey.DIALOG_UTILS_GOD, data.godMode.getOrDefault(player.getUniqueId(), false), view -> {
+                player.performCommand("zn utils god");
+                showActions(translator, utils, data, player, back);
+            }));
+        }
+
+        if (can(utils, player, "disposal")) {
+            screen.button(new PaperDialogs.Button(
+                    PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_DISPOSAL, DialogPalette.SOFT_BLUE),
+                    view -> player.performCommand("zn utils disposal")));
+        }
+
+        if (can(utils, player, "hat")) {
+            screen.button(new PaperDialogs.Button(
+                    PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_HAT, DialogPalette.SOFT_BLUE),
+                    view -> player.performCommand("zn utils hat")));
+        }
         if (can(utils, player, "enderchest")) {
             screen.button(new PaperDialogs.Button(
                     PaperDialogs.label(translator, TranslationKey.DIALOG_UTILS_ENDERCHEST, DialogPalette.SOFT_BLUE),
@@ -223,11 +241,11 @@ public final class UtilitiesMenu {
         screen.open(player);
     }
 
-    public static void showKits(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, int page) {
+    public static void showKits(Translator translator, ToolkitSubcommand utils, ToolkitData data, Player player, int page) {
         showKits(translator, utils, data, player, page, null);
     }
 
-    public static void showKits(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, int page, @Nullable Runnable back) {
+    public static void showKits(Translator translator, ToolkitSubcommand utils, ToolkitData data, Player player, int page, @Nullable Runnable back) {
         List<PaperDialogs.Button> entries = new ArrayList<>();
         for (String kit : data.kits.keySet()) {
             entries.add(new PaperDialogs.Button(
@@ -249,11 +267,11 @@ public final class UtilitiesMenu {
         );
     }
 
-    public static void showServer(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player) {
+    public static void showServer(Translator translator, ToolkitSubcommand utils, ToolkitData data, Player player) {
         showServer(translator, utils, data, player, null);
     }
 
-    public static void showServer(Translator translator, EssentialsSubcommand utils, EssentialsData data, Player player, @Nullable Runnable back) {
+    public static void showServer(Translator translator, ToolkitSubcommand utils, ToolkitData data, Player player, @Nullable Runnable back) {
         DialogScreen screen = DialogScreen.create(translator, TranslationKey.DIALOG_UTILS_SERVER)
                 .header(TranslationKey.DIALOG_UTILS_BODY)
                 .hint(TranslationKey.DIALOG_HINT_CHOOSE)

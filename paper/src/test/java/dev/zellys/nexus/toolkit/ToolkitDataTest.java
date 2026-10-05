@@ -7,7 +7,7 @@
  * plus this project's additional terms. Both are included in full in the
  * LICENSE file at the root of this repository.
  */
-package dev.zellys.nexus.essentials;
+package dev.zellys.nexus.toolkit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,14 +20,14 @@ import java.util.Map;
 import java.util.HashMap;
 import java.util.List;
 
-public final class EssentialsDataTest {
+public final class ToolkitDataTest {
 
     @Test
     void kitCooldownCountsDown() {
-        assertEquals(30L, EssentialsData.kitCooldownLeft(60L, 1000L, 1030L));
-        assertEquals(0L, EssentialsData.kitCooldownLeft(60L, 1000L, 2000L));
-        assertEquals(0L, EssentialsData.kitCooldownLeft(0L, 1000L, 1001L));
-        assertEquals(0L, EssentialsData.kitCooldownLeft(60L, null, 1030L));
+        assertEquals(30L, ToolkitData.kitCooldownLeft(60L, 1000L, 1030L));
+        assertEquals(0L, ToolkitData.kitCooldownLeft(60L, 1000L, 2000L));
+        assertEquals(0L, ToolkitData.kitCooldownLeft(0L, 1000L, 1001L));
+        assertEquals(0L, ToolkitData.kitCooldownLeft(60L, null, 1030L));
     }
 
     @Test
@@ -35,11 +35,11 @@ public final class EssentialsDataTest {
         UUID id = UUID.randomUUID();
         Map<UUID, Long> original = new java.util.concurrent.ConcurrentHashMap<>();
         original.put(id, 1234L);
-        Map<String, Object> encoded = EssentialsData.encodeLastUsed(original);
-        Map<UUID, Long> decoded = EssentialsData.decodeLastUsed(encoded);
+        Map<String, Object> encoded = ToolkitData.encodeLastUsed(original);
+        Map<UUID, Long> decoded = ToolkitData.decodeLastUsed(encoded);
         assertEquals(original, decoded);
         encoded.put("not-a-uuid", 5L);
-        assertEquals(original, EssentialsData.decodeLastUsed(encoded));
-        assertTrue(EssentialsData.decodeLastUsed(null).isEmpty());
+        assertEquals(original, ToolkitData.decodeLastUsed(encoded));
+        assertTrue(ToolkitData.decodeLastUsed(null).isEmpty());
     }
 }

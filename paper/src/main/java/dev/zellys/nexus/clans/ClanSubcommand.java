@@ -85,7 +85,7 @@ public final class ClanSubcommand implements SubcommandHandler {
                 if (args.length < 2) return;
                 Player target = Bukkit.getPlayerExact(args[1]);
                 if (target == null) {
-                    player.sendMessage(Messages.of(translator, TranslationKey.ESS_PLAYER_OFFLINE));
+                    player.sendMessage(Messages.of(translator, TranslationKey.TOOLKIT_PLAYER_OFFLINE));
                     return;
                 }
                 if (service.invite(uuid, target.getUniqueId()) == ClanService.ClanResult.OK) {

@@ -7,7 +7,7 @@
  * plus this project's additional terms. Both are included in full in the
  * LICENSE file at the root of this repository.
  */
-package dev.zellys.nexus.essentials;
+package dev.zellys.nexus.toolkit;
 
 import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.store.YamlStore;
@@ -26,7 +26,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public final class EssentialsData {
+public final class ToolkitData {
     public final Map<UUID, Location> backLocations = new ConcurrentHashMap<>();
     public final Map<UUID, Boolean> tpToggles = new ConcurrentHashMap<>();
     public final Map<UUID, Boolean> godMode = new ConcurrentHashMap<>();
@@ -76,11 +76,11 @@ public final class EssentialsData {
         return Math.max(0L, left);
     }
 
-    public EssentialsData(ZellysNexus plugin) {
+    public ToolkitData(ZellysNexus plugin) {
         this(plugin, plugin.getDataFolder().toPath());
     }
 
-    EssentialsData(ZellysNexus plugin, Path folder) {
+    ToolkitData(ZellysNexus plugin, Path folder) {
         this.plugin = plugin;
         this.spawns = new YamlStore(folder.resolve("spawn.yml"));
         this.homes = new YamlStore(folder.resolve("homes.yml"));
@@ -101,6 +101,19 @@ public final class EssentialsData {
 
     public void setTprRange(int first, int second) {
         tprRange = new TprRange(Math.min(first, second), Math.max(first, second));
+        if (plugin != null) {
+            java.io.File moduleFile = new java.io.File(new java.io.File(plugin.getDataFolder(), "modules"), "toolkit.yml");
+            if (moduleFile.exists()) {
+                org.bukkit.configuration.file.YamlConfiguration yaml = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(moduleFile);
+                yaml.set("toolkit.rtp-min", tprRange.min());
+                yaml.set("toolkit.rtp-max", tprRange.max());
+                try {
+                    yaml.save(moduleFile);
+                } catch (java.io.IOException e) {
+                    throw new RuntimeException("Failed to save toolkit.yml", e);
+                }
+            }
+        }
     }
 
     public void load() {

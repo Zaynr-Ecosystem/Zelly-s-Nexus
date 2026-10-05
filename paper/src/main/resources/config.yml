@@ -22,7 +22,7 @@ commands:
 modules:
   auth:         { enabled: true }
   antibot:      { enabled: true }
-  essentials:   { enabled: true }
+  toolkit:   { enabled: true }
   chat:         { enabled: true }
   inventory:    { enabled: true }
   clans:        { enabled: true }

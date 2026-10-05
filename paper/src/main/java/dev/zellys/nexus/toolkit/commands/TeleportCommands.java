@@ -12,13 +12,13 @@
  * in a closed-source product, or for passive monetization. See LICENSE for
  * the complete terms, including the rules on forks and independent projects.
  */
-package dev.zellys.nexus.essentials.commands;
+package dev.zellys.nexus.toolkit.commands;
 
 import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.command.SubcommandHandler;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
-import dev.zellys.nexus.essentials.EssentialsData;
+import dev.zellys.nexus.toolkit.ToolkitData;
 import dev.zellys.nexus.thread.ThreadRouter;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
@@ -41,15 +41,15 @@ public final class TeleportCommands extends DomainCommands {
 
     private final long tpaTimeoutSeconds;
 
-    public TeleportCommands(ZellysNexus plugin, EssentialsData data) {
+    public TeleportCommands(ZellysNexus plugin, ToolkitData data) {
         this(plugin, data, plugin != null ? plugin.translator() : new Translator("en"));
     }
 
-    public TeleportCommands(ZellysNexus plugin, EssentialsData data, Translator translator) {
+    public TeleportCommands(ZellysNexus plugin, ToolkitData data, Translator translator) {
         this(plugin, data, translator, DEFAULT_TPA_TIMEOUT_SECONDS);
     }
 
-    public TeleportCommands(ZellysNexus plugin, EssentialsData data, Translator translator, long tpaTimeoutSeconds) {
+    public TeleportCommands(ZellysNexus plugin, ToolkitData data, Translator translator, long tpaTimeoutSeconds) {
         super(plugin, data, translator, "teleport");
         this.tpaTimeoutSeconds = tpaTimeoutSeconds;
         registerHandlers();
@@ -65,7 +65,7 @@ public final class TeleportCommands extends DomainCommands {
             case "sethome", "delhome", "homes", "renamehome" -> List.of("zn.teleport.home");
             case "warps", "warpinfo" -> List.of("zn.teleport.warp");
             case "tpahere", "tpaccept", "tpdeny", "tpacancel", "tptoggle" -> List.of("zn.teleport.tpa");
-            case "tpr" -> List.of("zn.teleport.rtp", "zn.essentials.rtp");
+            case "tpr" -> List.of("zn.teleport.rtp", "zn.toolkit.rtp");
             default -> List.of();
         };
     }
@@ -235,9 +235,9 @@ public final class TeleportCommands extends DomainCommands {
         Player player = (Player) source.getSender();
         Location loc = (Location) data.spawnData.get("spawn");
         if (loc != null && loc.getWorld() != null) {
-            teleport(player, loc, TranslationKey.ESS_SPAWN_TELEPORT);
+            teleport(player, loc, TranslationKey.TOOLKIT_SPAWN_TELEPORT);
         } else {
-            send(player, TranslationKey.ESS_NO_SPAWN);
+            send(player, TranslationKey.TOOLKIT_NO_SPAWN);
         }
     }
 
@@ -245,7 +245,7 @@ public final class TeleportCommands extends DomainCommands {
         Player player = (Player) source.getSender();
         data.spawnData.put("spawn", player.getLocation());
         data.saveSpawns();
-        send(player, TranslationKey.ESS_SPAWN_SET);
+        send(player, TranslationKey.TOOLKIT_SPAWN_SET);
     }
 
     private void executeHome(CommandSourceStack source, String[] args) {
@@ -254,10 +254,10 @@ public final class TeleportCommands extends DomainCommands {
         if (data.homesData.get(player.getUniqueId().toString()) instanceof Map<?, ?> userHomes
                 && userHomes.get(name) instanceof Location loc
                 && loc.getWorld() != null) {
-            teleport(player, loc, TranslationKey.ESS_HOME_TELEPORT);
+            teleport(player, loc, TranslationKey.TOOLKIT_HOME_TELEPORT);
             return;
         }
-        send(player, TranslationKey.ESS_NO_HOME, name);
+        send(player, TranslationKey.TOOLKIT_NO_HOME, name);
     }
 
     private void executeSethome(CommandSourceStack source, String[] args) {
@@ -268,38 +268,38 @@ public final class TeleportCommands extends DomainCommands {
         Map<String, Object> userHomes = (Map<String, Object>) data.homesData.get(player.getUniqueId().toString());
         userHomes.put(name, player.getLocation());
         data.saveHomes();
-        send(player, TranslationKey.ESS_HOME_SET, name);
+        send(player, TranslationKey.TOOLKIT_HOME_SET, name);
     }
 
     private void executeDelhome(CommandSourceStack source, String[] args) {
         Player player = (Player) source.getSender();
         if (args.length < 1) {
-            send(player, TranslationKey.ESS_USAGE_HOME, "delhome");
+            send(player, TranslationKey.TOOLKIT_USAGE_HOME, "delhome");
             return;
         }
         String name = args[0];
         if (data.homesData.get(player.getUniqueId().toString()) instanceof Map<?, ?> userHomes
                 && userHomes.remove(name) != null) {
             data.saveHomes();
-            send(player, TranslationKey.ESS_HOME_DELETED, name);
+            send(player, TranslationKey.TOOLKIT_HOME_DELETED, name);
             return;
         }
-        send(player, TranslationKey.ESS_NO_HOME, name);
+        send(player, TranslationKey.TOOLKIT_NO_HOME, name);
     }
 
     private void executeHomes(CommandSourceStack source, String[] args) {
         Player player = (Player) source.getSender();
         if (data.homesData.get(player.getUniqueId().toString()) instanceof Map<?, ?> userHomes && !userHomes.isEmpty()) {
-            send(player, TranslationKey.ESS_HOME_LIST, String.join(", ", userHomes.keySet().stream().map(Object::toString).toList()));
+            send(player, TranslationKey.TOOLKIT_HOME_LIST, String.join(", ", userHomes.keySet().stream().map(Object::toString).toList()));
         } else {
-            send(player, TranslationKey.ESS_HOME_NONE);
+            send(player, TranslationKey.TOOLKIT_HOME_NONE);
         }
     }
 
     private void executeRenamehome(CommandSourceStack source, String[] args) {
         Player player = (Player) source.getSender();
         if (args.length < 2) {
-            send(player, TranslationKey.ESS_USAGE_RENAMEHOME);
+            send(player, TranslationKey.TOOLKIT_USAGE_RENAMEHOME);
             return;
         }
         if (data.homesData.get(player.getUniqueId().toString()) instanceof Map<?, ?> userHomes) {
@@ -309,11 +309,11 @@ public final class TeleportCommands extends DomainCommands {
                 Map<String, Object> homes = (Map<String, Object>) userHomes;
                 homes.put(args[1], loc);
                 data.saveHomes();
-                send(player, TranslationKey.ESS_HOME_RENAMED, args[0], args[1]);
+                send(player, TranslationKey.TOOLKIT_HOME_RENAMED, args[0], args[1]);
                 return;
             }
         }
-        send(player, TranslationKey.ESS_NO_HOME, args[0]);
+        send(player, TranslationKey.TOOLKIT_NO_HOME, args[0]);
     }
 
     private void executeWarp(CommandSourceStack source, String[] args) {
@@ -324,55 +324,55 @@ public final class TeleportCommands extends DomainCommands {
         }
         String warpName = args[0];
         if (data.warpsData.get(warpName) instanceof Location loc && loc.getWorld() != null) {
-            teleport(player, loc, TranslationKey.ESS_WARP_TELEPORT, warpName);
+            teleport(player, loc, TranslationKey.TOOLKIT_WARP_TELEPORT, warpName);
         } else {
-            send(player, TranslationKey.ESS_NO_WARP, warpName);
+            send(player, TranslationKey.TOOLKIT_NO_WARP, warpName);
         }
     }
 
     private void executeSetwarp(CommandSourceStack source, String[] args) {
         Player player = (Player) source.getSender();
         if (args.length < 1) {
-            send(player, TranslationKey.ESS_USAGE_WARP, "setwarp");
+            send(player, TranslationKey.TOOLKIT_USAGE_WARP, "setwarp");
             return;
         }
         data.warpsData.put(args[0], player.getLocation());
         data.saveWarps();
-        send(player, TranslationKey.ESS_WARP_SET, args[0]);
+        send(player, TranslationKey.TOOLKIT_WARP_SET, args[0]);
     }
 
     private void executeDelwarp(CommandSourceStack source, String[] args) {
         if (args.length < 1) {
-            send(source.getSender(), TranslationKey.ESS_USAGE_WARP, "delwarp");
+            send(source.getSender(), TranslationKey.TOOLKIT_USAGE_WARP, "delwarp");
             return;
         }
         if (data.warpsData.remove(args[0]) != null) {
             data.saveWarps();
-            send(source.getSender(), TranslationKey.ESS_WARP_DELETED, args[0]);
+            send(source.getSender(), TranslationKey.TOOLKIT_WARP_DELETED, args[0]);
         } else {
-            send(source.getSender(), TranslationKey.ESS_NO_WARP, args[0]);
+            send(source.getSender(), TranslationKey.TOOLKIT_NO_WARP, args[0]);
         }
     }
 
     private void executeWarps(CommandSourceStack source, String[] args) {
         if (data.warpsData.isEmpty()) {
-            send(source.getSender(), TranslationKey.ESS_WARP_NONE);
+            send(source.getSender(), TranslationKey.TOOLKIT_WARP_NONE);
         } else {
-            send(source.getSender(), TranslationKey.ESS_WARP_LIST, String.join(", ", data.warpsData.keySet()));
+            send(source.getSender(), TranslationKey.TOOLKIT_WARP_LIST, String.join(", ", data.warpsData.keySet()));
         }
     }
 
     private void executeWarpinfo(CommandSourceStack source, String[] args) {
         if (args.length < 1) {
-            send(source.getSender(), TranslationKey.ESS_USAGE_WARP, "warpinfo");
+            send(source.getSender(), TranslationKey.TOOLKIT_USAGE_WARP, "warpinfo");
             return;
         }
         if (data.warpsData.get(args[0]) instanceof Location loc) {
             String world = loc.getWorld() != null ? loc.getWorld().getName() : "-";
-            send(source.getSender(), TranslationKey.ESS_WARP_INFO, args[0],
+            send(source.getSender(), TranslationKey.TOOLKIT_WARP_INFO, args[0],
                     loc.getBlockX() + "," + loc.getBlockY() + "," + loc.getBlockZ() + " " + world);
         } else {
-            send(source.getSender(), TranslationKey.ESS_NO_WARP, args[0]);
+            send(source.getSender(), TranslationKey.TOOLKIT_NO_WARP, args[0]);
         }
     }
 
@@ -386,35 +386,35 @@ public final class TeleportCommands extends DomainCommands {
 
     private void request(Player player, String[] args, boolean here, String action) {
         if (args.length < 1) {
-            send(player, TranslationKey.ESS_USAGE_TARGET, action);
+            send(player, TranslationKey.TOOLKIT_USAGE_TARGET, action);
             return;
         }
         Player target = findPlayer(args[0]);
         if (target == null) {
-            send(player, TranslationKey.ESS_PLAYER_OFFLINE);
+            send(player, TranslationKey.TOOLKIT_PLAYER_OFFLINE);
             return;
         }
         if (!data.tpToggles.getOrDefault(target.getUniqueId(), true)) {
-            send(player, TranslationKey.ESS_TP_DISABLED, target.getName());
+            send(player, TranslationKey.TOOLKIT_TP_DISABLED, target.getName());
             return;
         }
-        data.tpaRequests.put(target.getUniqueId(), new EssentialsData.TpaRequest(player.getUniqueId(), target.getUniqueId(), here, System.currentTimeMillis()));
-        send(player, TranslationKey.ESS_REQUEST_SENT, target.getName());
-        send(target, here ? TranslationKey.ESS_REQUEST_HERE : TranslationKey.ESS_REQUEST_RECEIVED, player.getName());
+        data.tpaRequests.put(target.getUniqueId(), new ToolkitData.TpaRequest(player.getUniqueId(), target.getUniqueId(), here, System.currentTimeMillis()));
+        send(player, TranslationKey.TOOLKIT_REQUEST_SENT, target.getName());
+        send(target, here ? TranslationKey.TOOLKIT_REQUEST_HERE : TranslationKey.TOOLKIT_REQUEST_RECEIVED, player.getName());
     }
 
-    public boolean expired(EssentialsData.TpaRequest request) {
+    public boolean expired(ToolkitData.TpaRequest request) {
         return System.currentTimeMillis() - request.timestamp() > tpaTimeoutSeconds * 1000L;
     }
 
-    private EssentialsData.TpaRequest takeRequest(Player player) {
-        EssentialsData.TpaRequest req = data.tpaRequests.remove(player.getUniqueId());
+    private ToolkitData.TpaRequest takeRequest(Player player) {
+        ToolkitData.TpaRequest req = data.tpaRequests.remove(player.getUniqueId());
         if (req == null) {
-            send(player, TranslationKey.ESS_NO_REQUEST);
+            send(player, TranslationKey.TOOLKIT_NO_REQUEST);
             return null;
         }
         if (expired(req)) {
-            send(player, TranslationKey.ESS_REQUEST_EXPIRED);
+            send(player, TranslationKey.TOOLKIT_REQUEST_EXPIRED);
             return null;
         }
         return req;
@@ -422,13 +422,13 @@ public final class TeleportCommands extends DomainCommands {
 
     private void executeTpaccept(CommandSourceStack source, String[] args) {
         Player player = (Player) source.getSender();
-        EssentialsData.TpaRequest req = takeRequest(player);
+        ToolkitData.TpaRequest req = takeRequest(player);
         if (req == null) {
             return;
         }
         Player sender = Bukkit.getServer() != null ? Bukkit.getPlayer(req.sender()) : null;
         if (sender == null) {
-            send(player, TranslationKey.ESS_PLAYER_OFFLINE);
+            send(player, TranslationKey.TOOLKIT_PLAYER_OFFLINE);
             return;
         }
         if (req.here()) {
@@ -436,20 +436,20 @@ public final class TeleportCommands extends DomainCommands {
         } else {
             sender.teleportAsync(player.getLocation());
         }
-        send(player, TranslationKey.ESS_REQUEST_ACCEPTED);
-        send(sender, TranslationKey.ESS_REQUEST_ACCEPTED);
+        send(player, TranslationKey.TOOLKIT_REQUEST_ACCEPTED);
+        send(sender, TranslationKey.TOOLKIT_REQUEST_ACCEPTED);
     }
 
     private void executeTpdeny(CommandSourceStack source, String[] args) {
         Player player = (Player) source.getSender();
-        EssentialsData.TpaRequest req = takeRequest(player);
+        ToolkitData.TpaRequest req = takeRequest(player);
         if (req == null) {
             return;
         }
-        send(player, TranslationKey.ESS_REQUEST_DENIED);
+        send(player, TranslationKey.TOOLKIT_REQUEST_DENIED);
         Player sender = Bukkit.getServer() != null ? Bukkit.getPlayer(req.sender()) : null;
         if (sender != null) {
-            send(sender, TranslationKey.ESS_REQUEST_DENIED);
+            send(sender, TranslationKey.TOOLKIT_REQUEST_DENIED);
         }
     }
 
@@ -457,7 +457,7 @@ public final class TeleportCommands extends DomainCommands {
         Player player = (Player) source.getSender();
         data.tpaRequests.values().removeIf(this::expired);
         boolean removed = data.tpaRequests.values().removeIf(req -> req.sender().equals(player.getUniqueId()));
-        send(player, removed ? TranslationKey.ESS_REQUEST_CANCELLED : TranslationKey.ESS_NO_REQUEST);
+        send(player, removed ? TranslationKey.TOOLKIT_REQUEST_CANCELLED : TranslationKey.TOOLKIT_NO_REQUEST);
     }
 
     private void executeTpaall(CommandSourceStack source, String[] args) {
@@ -465,15 +465,15 @@ public final class TeleportCommands extends DomainCommands {
         List<String> names = new ArrayList<>();
         for (Player online : onlinePlayers()) {
             if (!online.equals(player) && data.tpToggles.getOrDefault(online.getUniqueId(), true)) {
-                data.tpaRequests.put(online.getUniqueId(), new EssentialsData.TpaRequest(player.getUniqueId(), online.getUniqueId(), false, System.currentTimeMillis()));
-                send(online, TranslationKey.ESS_REQUEST_RECEIVED, player.getName());
+                data.tpaRequests.put(online.getUniqueId(), new ToolkitData.TpaRequest(player.getUniqueId(), online.getUniqueId(), false, System.currentTimeMillis()));
+                send(online, TranslationKey.TOOLKIT_REQUEST_RECEIVED, player.getName());
                 names.add(online.getName());
             }
         }
         if (names.isEmpty()) {
-            send(player, TranslationKey.ESS_NO_REQUEST);
+            send(player, TranslationKey.TOOLKIT_NO_REQUEST);
         } else {
-            send(player, TranslationKey.ESS_REQUEST_SENT, String.join(", ", names));
+            send(player, TranslationKey.TOOLKIT_REQUEST_SENT, String.join(", ", names));
         }
     }
 
@@ -481,12 +481,12 @@ public final class TeleportCommands extends DomainCommands {
         Player player = (Player) source.getSender();
         boolean enable = !data.tpToggles.getOrDefault(player.getUniqueId(), true);
         data.tpToggles.put(player.getUniqueId(), enable);
-        send(player, enable ? TranslationKey.ESS_TP_TOGGLE_ON : TranslationKey.ESS_TP_TOGGLE_OFF);
+        send(player, enable ? TranslationKey.TOOLKIT_TP_TOGGLE_ON : TranslationKey.TOOLKIT_TP_TOGGLE_OFF);
     }
 
     private void executeTpr(CommandSourceStack source, String[] args) {
         Player player = (Player) source.getSender();
-        EssentialsData.TprRange range = data.tprRange();
+        ToolkitData.TprRange range = data.tprRange();
         int min = range.min();
         int max = range.max();
         int diff = Math.max(1, max - min);
@@ -496,7 +496,7 @@ public final class TeleportCommands extends DomainCommands {
         if (world == null) {
             return;
         }
-        Runnable land = () -> teleport(player, new Location(world, x, world.getHighestBlockYAt(x, z) + 1, z), TranslationKey.ESS_TP_RANDOM);
+        Runnable land = () -> teleport(player, new Location(world, x, world.getHighestBlockYAt(x, z) + 1, z), TranslationKey.TOOLKIT_TP_RANDOM);
         if (plugin == null) {
             land.run();
             return;
@@ -507,16 +507,16 @@ public final class TeleportCommands extends DomainCommands {
 
     private void executeSettpr(CommandSourceStack source, String[] args) {
         if (args.length < 2) {
-            send(source.getSender(), TranslationKey.ESS_USAGE_SETTPR);
+            send(source.getSender(), TranslationKey.TOOLKIT_USAGE_SETTPR);
             return;
         }
         try {
             int first = Integer.parseInt(args[0]);
             int second = Integer.parseInt(args[1]);
             data.setTprRange(first, second);
-            send(source.getSender(), TranslationKey.ESS_TP_RANDOM_SET, args[0], args[1]);
+            send(source.getSender(), TranslationKey.TOOLKIT_TP_RANDOM_SET, args[0], args[1]);
         } catch (NumberFormatException e) {
-            send(source.getSender(), TranslationKey.ESS_USAGE_SETTPR);
+            send(source.getSender(), TranslationKey.TOOLKIT_USAGE_SETTPR);
         }
     }
 
@@ -524,9 +524,9 @@ public final class TeleportCommands extends DomainCommands {
         Player player = (Player) source.getSender();
         Location back = data.backLocations.get(player.getUniqueId());
         if (back != null && back.getWorld() != null) {
-            teleport(player, back, TranslationKey.ESS_BACK);
+            teleport(player, back, TranslationKey.TOOLKIT_BACK);
         } else {
-            send(player, TranslationKey.ESS_NO_BACK);
+            send(player, TranslationKey.TOOLKIT_NO_BACK);
         }
     }
 
@@ -534,7 +534,7 @@ public final class TeleportCommands extends DomainCommands {
         Player player = (Player) source.getSender();
         World world = player.getWorld();
         if (world != null) {
-            teleport(player, world.getHighestBlockAt(player.getLocation()).getLocation().add(0, 1, 0), TranslationKey.ESS_TOP);
+            teleport(player, world.getHighestBlockAt(player.getLocation()).getLocation().add(0, 1, 0), TranslationKey.TOOLKIT_TOP);
         }
     }
 
@@ -543,7 +543,7 @@ public final class TeleportCommands extends DomainCommands {
         World world = player.getWorld();
         if (world != null) {
             Location l = player.getLocation();
-            teleport(player, new Location(world, l.getX(), world.getMinHeight() + 1, l.getZ()), TranslationKey.ESS_BOTTOM);
+            teleport(player, new Location(world, l.getX(), world.getMinHeight() + 1, l.getZ()), TranslationKey.TOOLKIT_BOTTOM);
         }
     }
 
@@ -551,38 +551,38 @@ public final class TeleportCommands extends DomainCommands {
         Player player = (Player) source.getSender();
         Block target = player.getTargetBlockExact(32);
         if (target != null && target.getWorld() != null) {
-            teleport(player, target.getLocation().add(0, 1, 0), TranslationKey.ESS_JUMP);
+            teleport(player, target.getLocation().add(0, 1, 0), TranslationKey.TOOLKIT_JUMP);
         }
     }
 
     private void executeTpo(CommandSourceStack source, String[] args) {
         Player player = (Player) source.getSender();
         if (args.length < 1) {
-            send(player, TranslationKey.ESS_USAGE_TARGET, "tpo");
+            send(player, TranslationKey.TOOLKIT_USAGE_TARGET, "tpo");
             return;
         }
         Player target = findPlayer(args[0]);
         if (target == null) {
-            send(player, TranslationKey.ESS_PLAYER_OFFLINE);
+            send(player, TranslationKey.TOOLKIT_PLAYER_OFFLINE);
             return;
         }
-        teleport(player, target.getLocation(), TranslationKey.ESS_TP_OVERRIDE, target.getName());
+        teleport(player, target.getLocation(), TranslationKey.TOOLKIT_TP_OVERRIDE, target.getName());
     }
 
     private void executeTphere(CommandSourceStack source, String[] args) {
         Player player = (Player) source.getSender();
         if (args.length < 1) {
-            send(player, TranslationKey.ESS_USAGE_TARGET, "tphere");
+            send(player, TranslationKey.TOOLKIT_USAGE_TARGET, "tphere");
             return;
         }
         Player target = findPlayer(args[0]);
         if (target == null) {
-            send(player, TranslationKey.ESS_PLAYER_OFFLINE);
+            send(player, TranslationKey.TOOLKIT_PLAYER_OFFLINE);
             return;
         }
         target.teleportAsync(player.getLocation()).thenAccept(success -> {
             if (Boolean.TRUE.equals(success)) {
-                send(player, TranslationKey.ESS_TP_HERE, target.getName());
+                send(player, TranslationKey.TOOLKIT_TP_HERE, target.getName());
             }
         });
     }
@@ -594,13 +594,13 @@ public final class TeleportCommands extends DomainCommands {
                 online.teleportAsync(player.getLocation());
             }
         }
-        send(player, TranslationKey.ESS_TP_ALL);
+        send(player, TranslationKey.TOOLKIT_TP_ALL);
     }
 
     private void executeTppos(CommandSourceStack source, String[] args) {
         Player player = (Player) source.getSender();
         if (args.length < 3) {
-            send(player, TranslationKey.ESS_USAGE_TPPOS);
+            send(player, TranslationKey.TOOLKIT_USAGE_TPPOS);
             return;
         }
         if (player.getWorld() == null) {
@@ -611,9 +611,9 @@ public final class TeleportCommands extends DomainCommands {
             double y = Double.parseDouble(args[1]);
             double z = Double.parseDouble(args[2]);
             Location here = player.getLocation();
-            teleport(player, new Location(player.getWorld(), x, y, z, here.getYaw(), here.getPitch()), TranslationKey.ESS_TP_POS, x, y, z);
+            teleport(player, new Location(player.getWorld(), x, y, z, here.getYaw(), here.getPitch()), TranslationKey.TOOLKIT_TP_POS, x, y, z);
         } catch (NumberFormatException e) {
-            send(player, TranslationKey.ESS_USAGE_TPPOS);
+            send(player, TranslationKey.TOOLKIT_USAGE_TPPOS);
         }
     }
 

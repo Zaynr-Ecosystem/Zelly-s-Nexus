@@ -50,7 +50,7 @@ both work; the outputs below assume PowerShell.
 4. `gradlew.bat :common:test`
    Translation completeness suite only.
 5. `gradlew.bat :paper:test`
-   Auth, Antibot, Chat, Clans, Essentials, Inventory and ItemEdit
+   Auth, Antibot, Chat, Clans, Toolkit, Inventory and ItemEdit
    service suites only.
 6. `gradlew.bat :common:build`
    Full build limited to the `:common` module.
@@ -96,7 +96,7 @@ name; same order, same effects.
 4. `./gradlew :common:test`
    Translation completeness suite only.
 5. `./gradlew :paper:test`
-   Auth, Antibot, Chat, Clans, Essentials, Inventory and ItemEdit
+   Auth, Antibot, Chat, Clans, Toolkit, Inventory and ItemEdit
    service suites only.
 6. `./gradlew :common:build`
    Full build limited to the `:common` module.
@@ -143,7 +143,7 @@ identical to Linux; same order, same effects.
 4. `./gradlew :common:test`
    Translation completeness suite only.
 5. `./gradlew :paper:test`
-   Auth, Antibot, Chat, Clans, Essentials, Inventory and ItemEdit
+   Auth, Antibot, Chat, Clans, Toolkit, Inventory and ItemEdit
    service suites only.
 6. `./gradlew :common:build`
    Full build limited to the `:common` module.

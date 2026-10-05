@@ -7,11 +7,11 @@
  * plus this project's additional terms. Both are included in full in the
  * LICENSE file at the root of this repository.
  */
-package dev.zellys.nexus.essentials;
+package dev.zellys.nexus.toolkit;
 
 import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.translation.TranslationKey;
-import dev.zellys.nexus.essentials.commands.DomainCommands;
+import dev.zellys.nexus.toolkit.commands.DomainCommands;
 import dev.zellys.nexus.text.Messages;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -19,12 +19,12 @@ import java.util.Collection;
 import java.util.List;
 import org.bukkit.entity.Player;
 
-public final class EssentialsSubcommand implements BasicCommand {
+public final class ToolkitSubcommand implements BasicCommand {
     private final ZellysNexus plugin;
-    private final EssentialsData data;
+    private final ToolkitData data;
     private final List<DomainCommands> domains;
 
-    public EssentialsSubcommand(ZellysNexus plugin, EssentialsData data, List<DomainCommands> domains) {
+    public ToolkitSubcommand(ZellysNexus plugin, ToolkitData data, List<DomainCommands> domains) {
         this.plugin = plugin;
         this.data = data;
         this.domains = List.copyOf(domains);
@@ -50,7 +50,7 @@ public final class EssentialsSubcommand implements BasicCommand {
                 UtilitiesMenu.showMain(plugin.translator(), this, data, player);
                 return;
             }
-            source.getSender().sendMessage(Messages.of(domains.getFirst().translator(), TranslationKey.ESS_USAGE));
+            source.getSender().sendMessage(Messages.of(domains.getFirst().translator(), TranslationKey.TOOLKIT_USAGE));
             return;
         }
         DomainCommands domain = domainOf(args[0]);

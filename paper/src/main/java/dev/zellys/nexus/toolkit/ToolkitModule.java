@@ -7,7 +7,7 @@
  * plus this project's additional terms. Both are included in full in the
  * LICENSE file at the root of this repository.
  */
-package dev.zellys.nexus.essentials;
+package dev.zellys.nexus.toolkit;
 
 import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.command.MenuRegistry;
@@ -16,28 +16,28 @@ import dev.zellys.nexus.command.ZnRootCommand;
 import dev.zellys.nexus.common.dialog.DialogPalette;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.config.NexusConfig;
-import dev.zellys.nexus.essentials.commands.DomainCommands;
-import dev.zellys.nexus.essentials.commands.KitCommands;
-import dev.zellys.nexus.essentials.commands.ModerationCommands;
-import dev.zellys.nexus.essentials.commands.PlayerCommands;
-import dev.zellys.nexus.essentials.commands.ServerCommands;
-import dev.zellys.nexus.essentials.commands.TeleportCommands;
+import dev.zellys.nexus.toolkit.commands.DomainCommands;
+import dev.zellys.nexus.toolkit.commands.KitCommands;
+import dev.zellys.nexus.toolkit.commands.ModerationCommands;
+import dev.zellys.nexus.toolkit.commands.PlayerCommands;
+import dev.zellys.nexus.toolkit.commands.ServerCommands;
+import dev.zellys.nexus.toolkit.commands.TeleportCommands;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.bukkit.permissions.PermissionDefault;
 
-public final class EssentialsModule {
-    private EssentialsModule() {
+public final class ToolkitModule {
+    private ToolkitModule() {
     }
 
-    public static long enable(ZellysNexus plugin, ZnRootCommand znCommand, NexusConfig.EssentialsSettings settings) {
+    public static long enable(ZellysNexus plugin, ZnRootCommand znCommand, NexusConfig.ToolkitSettings settings) {
         long start = System.nanoTime();
 
-        EssentialsData data = new EssentialsData(plugin);
+        ToolkitData data = new ToolkitData(plugin);
         data.setTprRange(settings.rtpMin(), settings.rtpMax());
 
-        plugin.getServer().getPluginManager().registerEvents(new EssentialsListener(plugin, data), plugin);
+        plugin.getServer().getPluginManager().registerEvents(new ToolkitListener(plugin, data), plugin);
 
         List<DomainCommands> domains = List.of(
                 new TeleportCommands(plugin, data, plugin.translator(), settings.tpaTimeoutSeconds()),
@@ -46,13 +46,13 @@ public final class EssentialsModule {
                 new KitCommands(plugin, data, plugin.translator()),
                 new ModerationCommands(plugin, data, plugin.translator(), settings.burnTicks())
         );
-        EssentialsSubcommand command = new EssentialsSubcommand(plugin, data, domains);
+        ToolkitSubcommand command = new ToolkitSubcommand(plugin, data, domains);
         if (znCommand != null) {
             znCommand.registerCommand("utilities", "utils", command);
             znCommand.registerCommand("util", "u", command);
-            znCommand.registerCommand("essentials", "ess", command);
+            znCommand.registerCommand("toolkit", "tools", command);
             znCommand.menuRegistry().register(new MenuRegistry.MenuEntry(
-                    "essentials",
+                    "toolkit",
                     TranslationKey.DIALOG_ROOT_UTILS,
                     TranslationKey.DIALOG_ROOT_UTILS_TIP,
                     DialogPalette.SOFT_BLUE,
@@ -62,16 +62,16 @@ public final class EssentialsModule {
             ));
         }
 
-        plugin.permission("zn.essentials.admin", PermissionDefault.OP);
-        plugin.permission("zn.essentials.mod", PermissionDefault.OP);
-        plugin.permission("zn.essentials.heal", PermissionDefault.OP);
-        plugin.permission("zn.essentials.feed", PermissionDefault.OP);
-        plugin.permission("zn.essentials.fly", PermissionDefault.OP);
-        plugin.permission("zn.essentials.god", PermissionDefault.OP);
-        plugin.permission("zn.essentials.workbench", PermissionDefault.OP);
-        plugin.permission("zn.essentials.enderchest", PermissionDefault.OP);
-        plugin.permission("zn.essentials.disposal", PermissionDefault.OP);
-        plugin.permission("zn.essentials.hat", PermissionDefault.OP);
+        plugin.permission("zn.toolkit.admin", PermissionDefault.OP);
+        plugin.permission("zn.toolkit.mod", PermissionDefault.OP);
+        plugin.permission("zn.toolkit.heal", PermissionDefault.OP);
+        plugin.permission("zn.toolkit.feed", PermissionDefault.OP);
+        plugin.permission("zn.toolkit.fly", PermissionDefault.OP);
+        plugin.permission("zn.toolkit.god", PermissionDefault.OP);
+        plugin.permission("zn.toolkit.workbench", PermissionDefault.OP);
+        plugin.permission("zn.toolkit.enderchest", PermissionDefault.OP);
+        plugin.permission("zn.toolkit.disposal", PermissionDefault.OP);
+        plugin.permission("zn.toolkit.hat", PermissionDefault.OP);
         plugin.registerRootAliases(rootAliases(domains));
 
         return (System.nanoTime() - start) / 1_000_000;

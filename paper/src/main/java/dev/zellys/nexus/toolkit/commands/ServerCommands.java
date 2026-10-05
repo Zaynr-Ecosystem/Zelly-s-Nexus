@@ -12,13 +12,13 @@
  * in a closed-source product, or for passive monetization. See LICENSE for
  * the complete terms, including the rules on forks and independent projects.
  */
-package dev.zellys.nexus.essentials.commands;
+package dev.zellys.nexus.toolkit.commands;
 
 import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.command.SubcommandHandler;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
-import dev.zellys.nexus.essentials.EssentialsData;
+import dev.zellys.nexus.toolkit.ToolkitData;
 import dev.zellys.nexus.text.Messages;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
@@ -41,11 +41,11 @@ public final class ServerCommands extends DomainCommands {
     private static final List<String> WEATHER_TYPES = List.of("clear", "rain", "thunder");
     private static final List<String> POWERTOOL_ACTIONS = List.of("clear", "list", "toggle");
 
-    public ServerCommands(ZellysNexus plugin, EssentialsData data) {
+    public ServerCommands(ZellysNexus plugin, ToolkitData data) {
         this(plugin, data, plugin != null ? plugin.translator() : new Translator("en"));
     }
 
-    public ServerCommands(ZellysNexus plugin, EssentialsData data, Translator translator) {
+    public ServerCommands(ZellysNexus plugin, ToolkitData data, Translator translator) {
         super(plugin, data, translator, "server");
         registerHandlers();
         declarePermissions(OPEN);
@@ -87,7 +87,7 @@ public final class ServerCommands extends DomainCommands {
 
     private void executeTime(CommandSourceStack source, String[] args) {
         if (args.length < 1) {
-            send(source.getSender(), TranslationKey.ESS_USAGE_TIME);
+            send(source.getSender(), TranslationKey.TOOLKIT_USAGE_TIME);
             return;
         }
         long ticks = switch (args[0].toLowerCase()) {
@@ -98,7 +98,7 @@ public final class ServerCommands extends DomainCommands {
             default -> parseTicks(args[0]);
         };
         if (ticks < 0) {
-            send(source.getSender(), TranslationKey.ESS_INVALID_TIME, args[0]);
+            send(source.getSender(), TranslationKey.TOOLKIT_INVALID_TIME, args[0]);
             return;
         }
         World world = resolveWorld(source, args, 1);
@@ -106,7 +106,7 @@ public final class ServerCommands extends DomainCommands {
             return;
         }
         runGlobal(() -> world.setTime(ticks));
-        send(source.getSender(), TranslationKey.ESS_TIME_SET, args[0]);
+        send(source.getSender(), TranslationKey.TOOLKIT_TIME_SET, args[0]);
     }
 
     private static long parseTicks(String raw) {
@@ -122,7 +122,7 @@ public final class ServerCommands extends DomainCommands {
         boolean thunder = type.equals("thunder");
         boolean storm = thunder || type.equals("rain") || type.equals("storm");
         if (!storm && !type.equals("clear")) {
-            send(source.getSender(), TranslationKey.ESS_USAGE_WEATHER);
+            send(source.getSender(), TranslationKey.TOOLKIT_USAGE_WEATHER);
             return;
         }
         World world = resolveWorld(source, args, 1);
@@ -133,7 +133,7 @@ public final class ServerCommands extends DomainCommands {
             world.setStorm(storm);
             world.setThundering(thunder);
         });
-        send(source.getSender(), TranslationKey.ESS_WEATHER_SET, args[0]);
+        send(source.getSender(), TranslationKey.TOOLKIT_WEATHER_SET, args[0]);
     }
 
     private void executeThunder(CommandSourceStack source, String[] args) {
@@ -143,7 +143,7 @@ public final class ServerCommands extends DomainCommands {
         }
         boolean on = !world.hasStorm();
         runGlobal(() -> world.setThundering(on));
-        send(source.getSender(), TranslationKey.ESS_THUNDER, translator().get(on ? TranslationKey.STATE_ENABLED : TranslationKey.STATE_DISABLED));
+        send(source.getSender(), TranslationKey.TOOLKIT_THUNDER, translator().get(on ? TranslationKey.STATE_ENABLED : TranslationKey.STATE_DISABLED));
     }
 
     private World resolveWorld(CommandSourceStack source, String[] args, int index) {
@@ -157,53 +157,53 @@ public final class ServerCommands extends DomainCommands {
             world = worlds.isEmpty() ? null : worlds.getFirst();
         }
         if (world == null) {
-            send(source.getSender(), TranslationKey.ESS_USAGE_WORLD);
+            send(source.getSender(), TranslationKey.TOOLKIT_USAGE_WORLD);
         }
         return world;
     }
 
     private void executeBroadcast(CommandSourceStack source, String[] args) {
         if (args.length < 1) {
-            send(source.getSender(), TranslationKey.ESS_USAGE_BROADCAST);
+            send(source.getSender(), TranslationKey.TOOLKIT_USAGE_BROADCAST);
             return;
         }
-        Bukkit.broadcast(Messages.of(translator(), TranslationKey.ESS_BROADCAST, String.join(" ", args)));
+        Bukkit.broadcast(Messages.of(translator(), TranslationKey.TOOLKIT_BROADCAST, String.join(" ", args)));
     }
 
     private void executeMotd(CommandSourceStack source, String[] args) {
-        send(source.getSender(), TranslationKey.ESS_MOTD, Bukkit.getMotd());
+        send(source.getSender(), TranslationKey.TOOLKIT_MOTD, Bukkit.getMotd());
     }
 
     private void executeRules(CommandSourceStack source, String[] args) {
-        send(source.getSender(), TranslationKey.ESS_RULES, translator().get(TranslationKey.ESS_RULES_TEXT));
+        send(source.getSender(), TranslationKey.TOOLKIT_RULES, translator().get(TranslationKey.TOOLKIT_RULES_TEXT));
     }
 
     private void executePowertool(CommandSourceStack source, String[] args) {
         Player player = (Player) source.getSender();
         if (args.length < 1) {
-            send(player, TranslationKey.ESS_USAGE_POWERTOOL);
+            send(player, TranslationKey.TOOLKIT_USAGE_POWERTOOL);
             return;
         }
         String action = args[0].toLowerCase();
         if (action.equals("toggle")) {
             if (data.powertoolsEnabled.remove(player.getUniqueId())) {
-                send(player, TranslationKey.ESS_POWERTOOL_OFF);
+                send(player, TranslationKey.TOOLKIT_POWERTOOL_OFF);
             } else {
                 data.powertoolsEnabled.add(player.getUniqueId());
-                send(player, TranslationKey.ESS_POWERTOOL_ON);
+                send(player, TranslationKey.TOOLKIT_POWERTOOL_ON);
             }
             return;
         }
         Map<Material, String> bindings = data.powertools.get(player.getUniqueId());
         if (action.equals("list")) {
             if (bindings == null || bindings.isEmpty()) {
-                send(player, TranslationKey.ESS_POWERTOOL_NONE);
+                send(player, TranslationKey.TOOLKIT_POWERTOOL_NONE);
             } else {
                 List<String> lines = new ArrayList<>();
                 for (Map.Entry<Material, String> entry : bindings.entrySet()) {
                     lines.add(entry.getKey().name() + "=" + entry.getValue());
                 }
-                send(player, TranslationKey.ESS_POWERTOOL_LIST, String.join(", ", lines));
+                send(player, TranslationKey.TOOLKIT_POWERTOOL_LIST, String.join(", ", lines));
             }
             return;
         }
@@ -215,7 +215,7 @@ public final class ServerCommands extends DomainCommands {
             if (bindings != null) {
                 bindings.remove(hand.getType());
             }
-            send(player, TranslationKey.ESS_POWERTOOL_CLEARED);
+            send(player, TranslationKey.TOOLKIT_POWERTOOL_CLEARED);
             return;
         }
         String command = String.join(" ", args);
@@ -223,7 +223,7 @@ public final class ServerCommands extends DomainCommands {
             command = command.substring(1);
         }
         data.powertools.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>()).put(hand.getType(), command);
-        send(player, TranslationKey.ESS_POWERTOOL_SET, command);
+        send(player, TranslationKey.TOOLKIT_POWERTOOL_SET, command);
     }
 
     private Collection<String> suggestTime(CommandSourceStack source, String[] args) {

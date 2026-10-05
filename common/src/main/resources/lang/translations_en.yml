@@ -124,7 +124,7 @@ tab:
   toggle_off: "Custom tab list disabled."
   usage: "Usage: /zn tab <info|reload|toggle>."
 
-ess:
+toolkit:
   spawn_set: "Spawn set."
   spawn_teleport: "Teleported to spawn."
   no_spawn: "No spawn set."
@@ -421,7 +421,7 @@ itemedit:
   updated: "Item updated."
 
 debug:
-  usage: "Usage: /zn debug [translation|auth|clans|files|essentials|threads|world|all]."
+  usage: "Usage: /zn debug [translation|auth|clans|files|toolkit|threads|world|all]."
   header: "Debug %s"
   pass: "PASS %s"
   fail: "FAIL %s: %s"
@@ -504,6 +504,8 @@ dialog:
     unbreakable: "Unbreakable"
     enchant: "Enchantment and level, for example sharpness 5"
     apply: "Apply"
+    attribute: "Attributes"
+    flags: "Item Flags"
   rollback:
     title: "Death backups"
     hint: "Select a player to restore their last death backup."
@@ -587,6 +589,8 @@ dialog:
     no_homes: "You have no homes set."
     no_warps: "No warps available."
     no_kits: "No kits configured."
+    disposal: "Disposal"
+    hat: "Hat"
   inv:
     title: "Inventory Management"
     body: "Inspect online players, manage items, or open death rollbacks."

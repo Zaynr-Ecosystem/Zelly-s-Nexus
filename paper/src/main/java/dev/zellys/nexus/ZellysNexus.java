@@ -29,7 +29,7 @@ import dev.zellys.nexus.config.ConfigMigrator;
 import dev.zellys.nexus.config.NexusConfig;
 import dev.zellys.nexus.debug.DebugModule;
 import dev.zellys.nexus.dialog.DialogManager;
-import dev.zellys.nexus.essentials.EssentialsModule;
+import dev.zellys.nexus.toolkit.ToolkitModule;
 import dev.zellys.nexus.integration.IntegrationsModule;
 import dev.zellys.nexus.inventory.InventoryModule;
 import dev.zellys.nexus.itemedit.ItemEditModule;
@@ -51,6 +51,8 @@ public final class ZellysNexus extends JavaPlugin {
     private Translator translator;
     private DialogManager dialogs;
     private TabService tab;
+    private dev.zellys.nexus.clans.ClanService clans;
+    private dev.zellys.nexus.api.NexusApi api;
     private ZnRootCommand znCommand;
     private NexusConfig config;
     private CredentialLogFilter credentialFilter;
@@ -88,10 +90,14 @@ public final class ZellysNexus extends JavaPlugin {
         modules.add(new BootReport.Module("translation", BootReport.State.LOADED, translationMs));
         modules.add(ModuleLoader.load(this, translator, "auth", config.isModuleEnabled("auth"), () -> AuthModule.enable(this, znCommand, config.auth())));
         modules.add(ModuleLoader.load(this, translator, "antibot", config.isModuleEnabled("antibot"), () -> AntibotModule.enable(this, znCommand, config.antibot())));
-        modules.add(ModuleLoader.load(this, translator, "essentials", config.isModuleEnabled("essentials"), () -> EssentialsModule.enable(this, znCommand, config.essentials())));
+        modules.add(ModuleLoader.load(this, translator, "toolkit", config.isModuleEnabled("toolkit"), () -> ToolkitModule.enable(this, znCommand, config.toolkit())));
         modules.add(ModuleLoader.load(this, translator, "chat", config.isModuleEnabled("chat"), () -> ChatModule.enable(this, znCommand, config.chat())));
         modules.add(ModuleLoader.load(this, translator, "inventory", config.isModuleEnabled("inventory"), () -> InventoryModule.enable(this, znCommand)));
-        modules.add(ModuleLoader.load(this, translator, "clans", config.isModuleEnabled("clans"), () -> ClanModule.enable(this, znCommand, config.clans())));
+        modules.add(ModuleLoader.load(this, translator, "clans", config.isModuleEnabled("clans"), () -> {
+            long begun = System.nanoTime();
+            clans = dev.zellys.nexus.clans.ClanModule.enable(this, znCommand, config.clans());
+            return (System.nanoTime() - begun) / 1_000_000;
+        }));
         modules.add(ModuleLoader.load(this, translator, "itemedit", config.isModuleEnabled("itemedit"), () -> ItemEditModule.enable(this, znCommand, config.itemedit())));
         modules.add(ModuleLoader.load(this, translator, "tab", config.isModuleEnabled("tab"), () -> {
             long begun = System.nanoTime();
@@ -106,6 +112,8 @@ public final class ZellysNexus extends JavaPlugin {
         modules.add(ModuleLoader.load(this, translator, "debug", config.isModuleEnabled("debug"), () -> DebugModule.enable(this, znCommand)));
 
         BootReport report = new BootReport(getDescription().getVersion(), integrations, modules);
+        this.api = new dev.zellys.nexus.api.NexusApiImpl(this);
+        getServer().getServicesManager().register(dev.zellys.nexus.api.NexusApi.class, this.api, this, org.bukkit.plugin.ServicePriority.Normal);
         getLogger().info(translator.get(TranslationKey.BOOT_VERSION, report.version()));
         PaperBoot.send(getServer().getConsoleSender(), BootPrinter.render(report, translator));
     }
@@ -133,6 +141,9 @@ public final class ZellysNexus extends JavaPlugin {
         if (credentialFilter != null) {
             credentialFilter.uninstall();
         }
+        if (this.api != null) {
+            getServer().getServicesManager().unregister(dev.zellys.nexus.api.NexusApi.class, this.api);
+        }
         getLogger().info(translator.get(TranslationKey.PLUGIN_DISABLED));
     }
 
@@ -144,12 +155,22 @@ public final class ZellysNexus extends JavaPlugin {
         return dialogs;
     }
 
+    public dev.zellys.nexus.clans.ClanService clans() {
+        return clans;
+    }
+
     public ZnRootCommand znCommand() {
         return znCommand;
     }
 
     public NexusConfig config() {
         return config;
+    }
+
+    private final List<Runnable> reloadListeners = new ArrayList<>();
+
+    public void onReload(Runnable runnable) {
+        reloadListeners.add(runnable);
     }
 
     public boolean reloadConfiguration() {
@@ -167,7 +188,10 @@ public final class ZellysNexus extends JavaPlugin {
         for (RootAliasCommand alias : rootAliases) {
             alias.updateTranslator(this.translator);
         }
-        boolean restartNeeded = this.config != null && List.of("auth", "antibot", "essentials", "chat", "inventory", "clans", "itemedit", "tab", "integrations", "updater", "debug")
+        for (Runnable runnable : reloadListeners) {
+            runnable.run();
+        }
+        boolean restartNeeded = this.config != null && List.of("auth", "antibot", "toolkit", "chat", "inventory", "clans", "itemedit", "tab", "integrations", "updater", "debug")
                 .stream().anyMatch(mod -> this.config.isModuleEnabled(mod) != newConfig.isModuleEnabled(mod));
         if (restartNeeded) {
             getLogger().warning(translator.get(TranslationKey.CMD_RELOAD_RESTART_NEEDED));

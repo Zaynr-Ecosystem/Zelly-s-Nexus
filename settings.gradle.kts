@@ -8,5 +8,6 @@
 
 rootProject.name = "Zelly-s-Nexus"
 
+include("api")
 include("common")
 include("paper")

@@ -38,7 +38,7 @@ public record NexusConfig(
         Map<String, Boolean> modules,
         AuthSettings auth,
         AntibotSettings antibot,
-        EssentialsSettings essentials,
+        ToolkitSettings toolkit,
         ChatSettings chat,
         ClanSettings clans,
         ItemEditSettings itemedit,
@@ -100,7 +100,7 @@ public record NexusConfig(
             int maxJoinsPerWindow
     ) {}
 
-    public record EssentialsSettings(
+    public record ToolkitSettings(
             int nearRadius,
             int burnTicks,
             int rtpMin,
@@ -176,8 +176,8 @@ public record NexusConfig(
         ConfigurationSection authSec = resolveModuleSection(dataFolder, rootConfig, "auth");
         int sessionHours = Math.max(1, getInt(authSec, rootConfig, "auth", "session-hours", 12));
         int maxAccounts = Math.max(1, getInt(authSec, rootConfig, "auth", "max-accounts-per-ip", 3));
-        int minPass = Math.max(1, getInt(authSec, rootConfig, "auth", "min-password-length", 4));
-        int maxPass = Math.max(minPass, getInt(authSec, rootConfig, "auth", "max-password-length", 64));
+        int minPass = Math.min(72, Math.max(1, getInt(authSec, rootConfig, "auth", "min-password-length", 4)));
+        int maxPass = Math.min(72, Math.max(minPass, getInt(authSec, rootConfig, "auth", "max-password-length", 64)));
         int maxFailed = Math.max(1, getInt(authSec, rootConfig, "auth", "max-failed-attempts", 5));
         long lockout = Math.max(1L, getLong(authSec, rootConfig, "auth", "lockout-seconds", 60L));
         long otpExp = Math.max(10L, getLong(authSec, rootConfig, "auth", "otp-expiry-seconds", 300L));
@@ -202,13 +202,13 @@ public record NexusConfig(
         int maxJoins = Math.max(1, getInt(antibotSec, rootConfig, "antibot", "max-joins-per-window", 4));
         AntibotSettings antibot = new AntibotSettings(windowSec, maxJoins);
 
-        ConfigurationSection essentialsSec = resolveModuleSection(dataFolder, rootConfig, "essentials");
-        int nearRad = Math.max(1, getInt(essentialsSec, rootConfig, "essentials", "near-radius", 100));
-        int burnTicks = Math.max(1, getInt(essentialsSec, rootConfig, "essentials", "burn-ticks", 100));
-        int rtpMin = getInt(essentialsSec, rootConfig, "essentials", "rtp-min", -1000);
-        int rtpMax = getInt(essentialsSec, rootConfig, "essentials", "rtp-max", 1000);
-        long tpaTimeout = Math.max(1L, getLong(essentialsSec, rootConfig, "essentials", "tpa-timeout-seconds", 120L));
-        EssentialsSettings essentials = new EssentialsSettings(
+        ConfigurationSection toolkitSec = resolveModuleSection(dataFolder, rootConfig, "toolkit");
+        int nearRad = Math.max(1, getInt(toolkitSec, rootConfig, "toolkit", "near-radius", 100));
+        int burnTicks = Math.max(1, getInt(toolkitSec, rootConfig, "toolkit", "burn-ticks", 100));
+        int rtpMin = getInt(toolkitSec, rootConfig, "toolkit", "rtp-min", -1000);
+        int rtpMax = getInt(toolkitSec, rootConfig, "toolkit", "rtp-max", 1000);
+        long tpaTimeout = Math.max(1L, getLong(toolkitSec, rootConfig, "toolkit", "tpa-timeout-seconds", 120L));
+        ToolkitSettings toolkit = new ToolkitSettings(
                 nearRad,
                 burnTicks,
                 Math.min(rtpMin, rtpMax),
@@ -251,7 +251,7 @@ public record NexusConfig(
                 modules,
                 auth,
                 antibot,
-                essentials,
+                toolkit,
                 chat,
                 clans,
                 itemedit,

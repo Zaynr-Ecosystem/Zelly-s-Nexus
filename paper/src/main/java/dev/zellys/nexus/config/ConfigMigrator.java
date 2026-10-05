@@ -20,7 +20,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class ConfigMigrator {
     private static final String[] MODULE_TEMPLATES = {
-            "auth", "antibot", "essentials", "chat", "clans", "itemedit", "tab"
+            "auth", "antibot", "toolkit", "chat", "clans", "itemedit", "tab"
     };
 
     private ConfigMigrator() {
@@ -34,6 +34,16 @@ public final class ConfigMigrator {
         File modulesDir = new File(plugin.getDataFolder(), "modules");
         if (!modulesDir.exists()) {
             modulesDir.mkdirs();
+        }
+
+        File oldEssentials = new File(modulesDir, "essentials.yml");
+        File newToolkit = new File(modulesDir, "toolkit.yml");
+        if (oldEssentials.exists() && !newToolkit.exists()) {
+            try {
+                java.nio.file.Files.copy(oldEssentials.toPath(), newToolkit.toPath());
+            } catch (java.io.IOException e) {
+                plugin.getLogger().warning("Failed to migrate essentials.yml to toolkit.yml");
+            }
         }
 
         for (String module : MODULE_TEMPLATES) {

@@ -138,6 +138,8 @@ public final class AuthSubcommand implements SubcommandHandler {
                     case OK -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_PASSWORD_CHANGED));
                     case NOT_REGISTERED -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_NOT_REGISTERED));
                     case WRONG_PASSWORD -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_PASSWORD_MISMATCH));
+                    case WEAK_PASSWORD -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_WEAK_PASSWORD));
+                    case LONG_PASSWORD -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_LONG_PASSWORD, service.security().maxPasswordLength()));
                     default -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_SHORT_PASSWORD));
                 }
                 break;
@@ -162,6 +164,8 @@ public final class AuthSubcommand implements SubcommandHandler {
                     } else if (args.length == 4 && service.confirmVerification(player.getUniqueId(), args[2])) {
                         switch (service.resetPassword(player.getUniqueId(), args[3])) {
                             case OK -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_PASSWORD_CHANGED));
+                            case WEAK_PASSWORD -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_WEAK_PASSWORD));
+                            case LONG_PASSWORD -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_LONG_PASSWORD, service.security().maxPasswordLength()));
                             default -> player.sendMessage(Messages.of(translator, TranslationKey.AUTH_SHORT_PASSWORD));
                         }
                     } else {

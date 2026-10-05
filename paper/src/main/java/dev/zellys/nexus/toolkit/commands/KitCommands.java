@@ -12,13 +12,13 @@
  * in a closed-source product, or for passive monetization. See LICENSE for
  * the complete terms, including the rules on forks and independent projects.
  */
-package dev.zellys.nexus.essentials.commands;
+package dev.zellys.nexus.toolkit.commands;
 
 import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.command.SubcommandHandler;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
-import dev.zellys.nexus.essentials.EssentialsData;
+import dev.zellys.nexus.toolkit.ToolkitData;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -31,11 +31,11 @@ import org.bukkit.inventory.ItemStack;
 
 public final class KitCommands extends DomainCommands {
 
-    public KitCommands(ZellysNexus plugin, EssentialsData data) {
+    public KitCommands(ZellysNexus plugin, ToolkitData data) {
         this(plugin, data, plugin != null ? plugin.translator() : new Translator("en"));
     }
 
-    public KitCommands(ZellysNexus plugin, EssentialsData data, Translator translator) {
+    public KitCommands(ZellysNexus plugin, ToolkitData data, Translator translator) {
         super(plugin, data, translator, "kit");
         registerHandlers();
         declarePermissions(Set.of("kit", "kits", "showkit"));
@@ -60,21 +60,21 @@ public final class KitCommands extends DomainCommands {
 
     private void executeShowkit(CommandSourceStack source, String[] args) {
         if (args.length < 1) {
-            send(source.getSender(), TranslationKey.ESS_USAGE_KIT, "showkit");
+            send(source.getSender(), TranslationKey.TOOLKIT_USAGE_KIT, "showkit");
             return;
         }
-        EssentialsData.Kit kit = data.kits.get(args[0].toLowerCase());
+        ToolkitData.Kit kit = data.kits.get(args[0].toLowerCase());
         if (kit == null) {
-            send(source.getSender(), TranslationKey.ESS_KIT_NOT_FOUND, args[0]);
+            send(source.getSender(), TranslationKey.TOOLKIT_KIT_NOT_FOUND, args[0]);
             return;
         }
-        send(source.getSender(), TranslationKey.ESS_KIT_SHOW, kit.name(), kit.items().length);
+        send(source.getSender(), TranslationKey.TOOLKIT_KIT_SHOW, kit.name(), kit.items().length);
     }
 
     private void executeCreatekit(CommandSourceStack source, String[] args) {
         Player player = (Player) source.getSender();
         if (args.length < 1) {
-            send(player, TranslationKey.ESS_USAGE_KIT, "createkit");
+            send(player, TranslationKey.TOOLKIT_USAGE_KIT, "createkit");
             return;
         }
         long cooldown = 0L;
@@ -82,7 +82,7 @@ public final class KitCommands extends DomainCommands {
             try {
                 cooldown = Long.parseLong(args[1]);
             } catch (NumberFormatException e) {
-                send(player, TranslationKey.ESS_USAGE_KIT, "createkit");
+                send(player, TranslationKey.TOOLKIT_USAGE_KIT, "createkit");
                 return;
             }
         }
@@ -92,54 +92,54 @@ public final class KitCommands extends DomainCommands {
                 items.add(stack.clone());
             }
         }
-        data.kits.put(args[0].toLowerCase(), new EssentialsData.Kit(args[0], cooldown, items.toArray(new ItemStack[0]), new ConcurrentHashMap<>()));
+        data.kits.put(args[0].toLowerCase(), new ToolkitData.Kit(args[0], cooldown, items.toArray(new ItemStack[0]), new ConcurrentHashMap<>()));
         data.saveKits();
-        send(player, TranslationKey.ESS_KIT_CREATED, args[0]);
+        send(player, TranslationKey.TOOLKIT_KIT_CREATED, args[0]);
     }
 
     private void executeDelkit(CommandSourceStack source, String[] args) {
         if (args.length < 1) {
-            send(source.getSender(), TranslationKey.ESS_USAGE_KIT, "delkit");
+            send(source.getSender(), TranslationKey.TOOLKIT_USAGE_KIT, "delkit");
             return;
         }
         if (data.kits.remove(args[0].toLowerCase()) == null) {
-            send(source.getSender(), TranslationKey.ESS_KIT_NOT_FOUND, args[0]);
+            send(source.getSender(), TranslationKey.TOOLKIT_KIT_NOT_FOUND, args[0]);
             return;
         }
         data.saveKits();
-        send(source.getSender(), TranslationKey.ESS_KIT_DELETED, args[0]);
+        send(source.getSender(), TranslationKey.TOOLKIT_KIT_DELETED, args[0]);
     }
 
     private void executeKitreset(CommandSourceStack source, String[] args) {
         CommandSender sender = source.getSender();
         if (args.length < 1) {
-            send(sender, TranslationKey.ESS_USAGE_TARGET, "kitreset");
+            send(sender, TranslationKey.TOOLKIT_USAGE_TARGET, "kitreset");
             return;
         }
         Player target = findPlayer(args[0]);
         if (target == null) {
-            send(sender, TranslationKey.ESS_PLAYER_OFFLINE);
+            send(sender, TranslationKey.TOOLKIT_PLAYER_OFFLINE);
             return;
         }
         if (args.length >= 2) {
-            EssentialsData.Kit kit = data.kits.get(args[1].toLowerCase());
+            ToolkitData.Kit kit = data.kits.get(args[1].toLowerCase());
             if (kit == null) {
-                send(sender, TranslationKey.ESS_KIT_NOT_FOUND, args[1]);
+                send(sender, TranslationKey.TOOLKIT_KIT_NOT_FOUND, args[1]);
                 return;
             }
             kit.lastUsed().remove(target.getUniqueId());
-            send(sender, TranslationKey.ESS_KIT_RESET, kit.name(), target.getName());
+            send(sender, TranslationKey.TOOLKIT_KIT_RESET, kit.name(), target.getName());
         } else {
-            for (EssentialsData.Kit kit : data.kits.values()) {
+            for (ToolkitData.Kit kit : data.kits.values()) {
                 kit.lastUsed().remove(target.getUniqueId());
             }
-            send(sender, TranslationKey.ESS_KIT_RESET, "*", target.getName());
+            send(sender, TranslationKey.TOOLKIT_KIT_RESET, "*", target.getName());
         }
         data.saveKits();
     }
 
     private Collection<String> suggestKitreset(CommandSourceStack source, String[] args) {
-        return args.length <= 1 ? playerNames(args, 0) : startingWith(data.kits.values().stream().map(EssentialsData.Kit::name).toList(), args, 1);
+        return args.length <= 1 ? playerNames(args, 0) : startingWith(data.kits.values().stream().map(ToolkitData.Kit::name).toList(), args, 1);
     }
 
     private void executeKits(CommandSourceStack source, String[] args) {
@@ -148,9 +148,9 @@ public final class KitCommands extends DomainCommands {
 
     private void sendKitList(CommandSender sender) {
         if (data.kits.isEmpty()) {
-            send(sender, TranslationKey.ESS_KIT_NONE);
+            send(sender, TranslationKey.TOOLKIT_KIT_NONE);
         } else {
-            send(sender, TranslationKey.ESS_KIT_LIST, String.join(", ", data.kits.values().stream().map(EssentialsData.Kit::name).toList()));
+            send(sender, TranslationKey.TOOLKIT_KIT_LIST, String.join(", ", data.kits.values().stream().map(ToolkitData.Kit::name).toList()));
         }
     }
 
@@ -164,9 +164,9 @@ public final class KitCommands extends DomainCommands {
             send(sender, TranslationKey.CMD_PLAYER_ONLY);
             return;
         }
-        EssentialsData.Kit kit = data.kits.get(args[0].toLowerCase());
+        ToolkitData.Kit kit = data.kits.get(args[0].toLowerCase());
         if (kit == null) {
-            send(player, TranslationKey.ESS_KIT_NOT_FOUND, args[0]);
+            send(player, TranslationKey.TOOLKIT_KIT_NOT_FOUND, args[0]);
             return;
         }
         if (kit.cooldownSeconds() > 0) {
@@ -174,7 +174,7 @@ public final class KitCommands extends DomainCommands {
             long now = System.currentTimeMillis() / 1000;
             if (last != null && now - last < kit.cooldownSeconds()) {
                 long left = kit.cooldownSeconds() - (now - last);
-                send(player, TranslationKey.ESS_KIT_COOLDOWN, kit.name(), left + "s");
+                send(player, TranslationKey.TOOLKIT_KIT_COOLDOWN, kit.name(), left + "s");
                 return;
             }
             kit.lastUsed().put(player.getUniqueId(), now);
@@ -183,10 +183,10 @@ public final class KitCommands extends DomainCommands {
         for (ItemStack stack : kit.items()) {
             player.getInventory().addItem(stack.clone());
         }
-        send(player, TranslationKey.ESS_KIT_RECEIVED, kit.name());
+        send(player, TranslationKey.TOOLKIT_KIT_RECEIVED, kit.name());
     }
 
     private Collection<String> suggestKits(CommandSourceStack source, String[] args) {
-        return startingWith(data.kits.values().stream().map(EssentialsData.Kit::name).toList(), args, 0);
+        return startingWith(data.kits.values().stream().map(ToolkitData.Kit::name).toList(), args, 0);
     }
 }

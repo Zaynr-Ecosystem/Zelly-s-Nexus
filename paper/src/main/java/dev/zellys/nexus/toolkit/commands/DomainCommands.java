@@ -12,13 +12,13 @@
  * in a closed-source product, or for passive monetization. See LICENSE for
  * the complete terms, including the rules on forks and independent projects.
  */
-package dev.zellys.nexus.essentials.commands;
+package dev.zellys.nexus.toolkit.commands;
 
 import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.command.SubcommandHandler;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
-import dev.zellys.nexus.essentials.EssentialsData;
+import dev.zellys.nexus.toolkit.ToolkitData;
 import dev.zellys.nexus.text.Messages;
 import dev.zellys.nexus.thread.ThreadRouter;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -40,19 +40,19 @@ import org.bukkit.permissions.PermissionDefault;
 public abstract class DomainCommands implements SubcommandHandler {
 
     protected final ZellysNexus plugin;
-    protected final EssentialsData data;
+    protected final ToolkitData data;
     private final Translator translator;
     private final String domain;
     private final Map<String, Handler> handlers = new LinkedHashMap<>();
 
-    protected DomainCommands(ZellysNexus plugin, EssentialsData data, Translator translator, String domain) {
+    protected DomainCommands(ZellysNexus plugin, ToolkitData data, Translator translator, String domain) {
         this.plugin = plugin;
         this.data = Objects.requireNonNull(data, "data must not be null");
         this.translator = Objects.requireNonNull(translator, "translator must not be null");
         this.domain = domain;
     }
 
-    public EssentialsData data() {
+    public ToolkitData data() {
         return data;
     }
 
@@ -71,7 +71,7 @@ public abstract class DomainCommands implements SubcommandHandler {
     @Override
     public void execute(CommandSourceStack source, String[] args) {
         if (args == null || args.length == 0) {
-            source.getSender().sendMessage(Messages.of(translator(), TranslationKey.ESS_USAGE));
+            source.getSender().sendMessage(Messages.of(translator(), TranslationKey.TOOLKIT_USAGE));
             return;
         }
         String sub = args[0].toLowerCase();
@@ -116,11 +116,12 @@ public abstract class DomainCommands implements SubcommandHandler {
         if (sender == null) {
             return false;
         }
-        if (sender.hasPermission("zn.admin") || sender.hasPermission("zn.essentials.admin")) {
+        if (sender.hasPermission("zn.admin") || sender.hasPermission("zn.toolkit.admin")) {
             return true;
         }
         String name = action.toLowerCase();
         return sender.hasPermission("zn." + domain + "." + name)
+                || sender.hasPermission("zn.toolkit." + name)
                 || sender.hasPermission("zn.essentials." + name)
                 || legacyNodes(name).stream().anyMatch(sender::hasPermission);
     }
@@ -136,6 +137,10 @@ public abstract class DomainCommands implements SubcommandHandler {
         for (Handler handler : handlers.values()) {
             plugin.permission(
                     "zn." + domain + "." + handler.name(),
+                    openToAll.contains(handler.name()) ? PermissionDefault.TRUE : PermissionDefault.OP
+            );
+            plugin.permission(
+                    "zn.toolkit." + handler.name(),
                     openToAll.contains(handler.name()) ? PermissionDefault.TRUE : PermissionDefault.OP
             );
         }
@@ -164,7 +169,7 @@ public abstract class DomainCommands implements SubcommandHandler {
         if (args.length > index) {
             Player target = findPlayer(args[index]);
             if (target == null) {
-                send(sender, TranslationKey.ESS_PLAYER_OFFLINE);
+                send(sender, TranslationKey.TOOLKIT_PLAYER_OFFLINE);
             }
             return target;
         }
@@ -250,3 +255,4 @@ public abstract class DomainCommands implements SubcommandHandler {
         }
     }
 }
+

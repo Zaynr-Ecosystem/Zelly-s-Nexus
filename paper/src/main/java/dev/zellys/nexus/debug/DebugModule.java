@@ -46,7 +46,7 @@ import org.bukkit.entity.Player;
 
 final class DebugSubcommand implements SubcommandHandler {
     static final String PERMISSION = "zn.debug";
-    private static final List<String> AREAS = List.of("translation", "auth", "clans", "files", "essentials", "threads", "world");
+    private static final List<String> AREAS = List.of("translation", "auth", "clans", "files", "toolkit", "threads", "world");
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
     private final ZellysNexus plugin;
 
@@ -120,7 +120,7 @@ final class DebugSubcommand implements SubcommandHandler {
             case "auth" -> CompletableFuture.completedFuture(checkAuth());
             case "clans" -> CompletableFuture.completedFuture(checkClans());
             case "files" -> CompletableFuture.completedFuture(checkFiles());
-            case "essentials" -> CompletableFuture.completedFuture(checkEssentials());
+            case "toolkit" -> CompletableFuture.completedFuture(checkToolkit());
             case "threads" -> checkThreads();
             case "world" -> checkWorld(sender);
             default -> CompletableFuture.completedFuture(List.of(area));
@@ -260,7 +260,7 @@ final class DebugSubcommand implements SubcommandHandler {
     }
 
     @SuppressWarnings("unchecked")
-    private List<String> checkEssentials() {
+    private List<String> checkToolkit() {
         List<String> failures = new ArrayList<>();
         Path temp = null;
         try {
@@ -284,9 +284,9 @@ final class DebugSubcommand implements SubcommandHandler {
                 }
             }
             check(failures, "kit-roundtrip", roundtrip);
-            check(failures, "kit-cooldown", dev.zellys.nexus.essentials.EssentialsData.kitCooldownLeft(60L, 1000L, 1030L) == 30L
-                    && dev.zellys.nexus.essentials.EssentialsData.kitCooldownLeft(60L, 1000L, 2000L) == 0L
-                    && dev.zellys.nexus.essentials.EssentialsData.kitCooldownLeft(0L, 1000L, 1001L) == 0L);
+            check(failures, "kit-cooldown", dev.zellys.nexus.toolkit.ToolkitData.kitCooldownLeft(60L, 1000L, 1030L) == 30L
+                    && dev.zellys.nexus.toolkit.ToolkitData.kitCooldownLeft(60L, 1000L, 2000L) == 0L
+                    && dev.zellys.nexus.toolkit.ToolkitData.kitCooldownLeft(0L, 1000L, 1001L) == 0L);
         } catch (Exception e) {
             failures.add(e.toString());
         } finally {

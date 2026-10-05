@@ -182,7 +182,7 @@ final class ItemEditSubcommand implements SubcommandHandler {
                 if (args.length >= 4) {
                     target = player.getServer().getPlayerExact(args[3]);
                     if (target == null) {
-                        player.sendMessage(Messages.of(translator, TranslationKey.ESS_PLAYER_OFFLINE));
+                        player.sendMessage(Messages.of(translator, TranslationKey.TOOLKIT_PLAYER_OFFLINE));
                         return;
                     }
                 }

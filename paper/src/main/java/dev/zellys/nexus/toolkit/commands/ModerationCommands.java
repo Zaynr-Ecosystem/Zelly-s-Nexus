@@ -12,12 +12,12 @@
  * in a closed-source product, or for passive monetization. See LICENSE for
  * the complete terms, including the rules on forks and independent projects.
  */
-package dev.zellys.nexus.essentials.commands;
+package dev.zellys.nexus.toolkit.commands;
 
 import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
-import dev.zellys.nexus.essentials.EssentialsData;
+import dev.zellys.nexus.toolkit.ToolkitData;
 import dev.zellys.nexus.thread.ThreadRouter;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
@@ -44,15 +44,15 @@ public final class ModerationCommands extends DomainCommands {
 
     private final int burnTicks;
 
-    public ModerationCommands(ZellysNexus plugin, EssentialsData data) {
+    public ModerationCommands(ZellysNexus plugin, ToolkitData data) {
         this(plugin, data, plugin != null ? plugin.translator() : new Translator("en"));
     }
 
-    public ModerationCommands(ZellysNexus plugin, EssentialsData data, Translator translator) {
+    public ModerationCommands(ZellysNexus plugin, ToolkitData data, Translator translator) {
         this(plugin, data, translator, DEFAULT_BURN_TICKS);
     }
 
-    public ModerationCommands(ZellysNexus plugin, EssentialsData data, Translator translator, int burnTicks) {
+    public ModerationCommands(ZellysNexus plugin, ToolkitData data, Translator translator, int burnTicks) {
         super(plugin, data, translator, "moderation");
         this.burnTicks = burnTicks;
         registerHandlers();
@@ -63,7 +63,7 @@ public final class ModerationCommands extends DomainCommands {
     protected List<String> legacyNodes(String action) {
         List<String> nodes = new ArrayList<>();
         if (MOD_ACTIONS.contains(action)) {
-            nodes.add("zn.essentials.mod");
+            nodes.add("zn.toolkit.mod");
         }
         if (action.equals("unmute")) {
             nodes.add("zn.moderation.mute");
@@ -98,12 +98,12 @@ public final class ModerationCommands extends DomainCommands {
 
     private Player requireTarget(CommandSourceStack source, String[] args, String action) {
         if (args.length < 1) {
-            send(source.getSender(), TranslationKey.ESS_USAGE_TARGET, action);
+            send(source.getSender(), TranslationKey.TOOLKIT_USAGE_TARGET, action);
             return null;
         }
         Player target = findPlayer(args[0]);
         if (target == null) {
-            send(source.getSender(), TranslationKey.ESS_PLAYER_OFFLINE);
+            send(source.getSender(), TranslationKey.TOOLKIT_PLAYER_OFFLINE);
         }
         return target;
     }
@@ -115,7 +115,7 @@ public final class ModerationCommands extends DomainCommands {
         }
         String reason = args.length > 1 ? String.join(" ", Arrays.copyOfRange(args, 1, args.length)) : "-";
         runOnOwner(target, () -> target.kick(Component.text(reason)));
-        send(source.getSender(), TranslationKey.ESS_KICKED, target.getName(), reason);
+        send(source.getSender(), TranslationKey.TOOLKIT_KICKED, target.getName(), reason);
     }
 
     private void executeKickall(CommandSourceStack source, String[] args) {
@@ -126,7 +126,7 @@ public final class ModerationCommands extends DomainCommands {
                 kicked++;
             }
         }
-        send(source.getSender(), TranslationKey.ESS_KICKED_ALL, kicked);
+        send(source.getSender(), TranslationKey.TOOLKIT_KICKED_ALL, kicked);
     }
 
     private void executeKill(CommandSourceStack source, String[] args) {
@@ -135,7 +135,7 @@ public final class ModerationCommands extends DomainCommands {
             return;
         }
         runOnOwner(target, () -> target.setHealth(0.0));
-        send(source.getSender(), TranslationKey.ESS_KILLED, target.getName());
+        send(source.getSender(), TranslationKey.TOOLKIT_KILLED, target.getName());
     }
 
     private void executeVanish(CommandSourceStack source, String[] args) {
@@ -154,14 +154,14 @@ public final class ModerationCommands extends DomainCommands {
                 });
             }
         }
-        send(player, enable ? TranslationKey.ESS_VANISH_ON : TranslationKey.ESS_VANISH_OFF);
+        send(player, enable ? TranslationKey.TOOLKIT_VANISH_ON : TranslationKey.TOOLKIT_VANISH_OFF);
     }
 
     private void executeMute(CommandSourceStack source, String[] args) {
         Player target = requireTarget(source, args, "mute");
         if (target != null) {
             data.muted.add(target.getUniqueId());
-            send(source.getSender(), TranslationKey.ESS_MUTED, target.getName());
+            send(source.getSender(), TranslationKey.TOOLKIT_MUTED, target.getName());
         }
     }
 
@@ -169,7 +169,7 @@ public final class ModerationCommands extends DomainCommands {
         Player target = requireTarget(source, args, "unmute");
         if (target != null) {
             data.muted.remove(target.getUniqueId());
-            send(source.getSender(), TranslationKey.ESS_UNMUTED, target.getName());
+            send(source.getSender(), TranslationKey.TOOLKIT_UNMUTED, target.getName());
         }
     }
 
@@ -203,50 +203,50 @@ public final class ModerationCommands extends DomainCommands {
         String jailName = args.length >= 2 ? args[1].toLowerCase() : data.jails.keySet().stream().findFirst().orElse(null);
         Location jail = jailName != null ? data.jails.get(jailName) : null;
         if (jail == null) {
-            send(sender, TranslationKey.ESS_NO_JAIL, jailName != null ? jailName : "-");
+            send(sender, TranslationKey.TOOLKIT_NO_JAIL, jailName != null ? jailName : "-");
             return;
         }
         data.jailed.put(target.getUniqueId(), jailName);
         data.saveJailed();
         target.teleportAsync(jail);
-        send(sender, TranslationKey.ESS_JAILED, target.getName(), jailName);
+        send(sender, TranslationKey.TOOLKIT_JAILED, target.getName(), jailName);
     }
 
     private void release(CommandSender sender, Player target) {
         data.jailed.remove(target.getUniqueId());
         data.saveJailed();
-        send(sender, TranslationKey.ESS_UNJAILED, target.getName());
+        send(sender, TranslationKey.TOOLKIT_UNJAILED, target.getName());
     }
 
     private void executeSetjail(CommandSourceStack source, String[] args) {
         Player player = (Player) source.getSender();
         if (args.length < 1) {
-            send(player, TranslationKey.ESS_USAGE_JAIL, "setjail");
+            send(player, TranslationKey.TOOLKIT_USAGE_JAIL, "setjail");
             return;
         }
         data.jails.put(args[0].toLowerCase(), player.getLocation());
         data.saveJails();
-        send(player, TranslationKey.ESS_JAIL_SET, args[0]);
+        send(player, TranslationKey.TOOLKIT_JAIL_SET, args[0]);
     }
 
     private void executeDeljail(CommandSourceStack source, String[] args) {
         if (args.length < 1) {
-            send(source.getSender(), TranslationKey.ESS_USAGE_JAIL, "deljail");
+            send(source.getSender(), TranslationKey.TOOLKIT_USAGE_JAIL, "deljail");
             return;
         }
         if (data.jails.remove(args[0].toLowerCase()) == null) {
-            send(source.getSender(), TranslationKey.ESS_NO_JAIL, args[0]);
+            send(source.getSender(), TranslationKey.TOOLKIT_NO_JAIL, args[0]);
             return;
         }
         data.saveJails();
-        send(source.getSender(), TranslationKey.ESS_JAIL_DELETED, args[0]);
+        send(source.getSender(), TranslationKey.TOOLKIT_JAIL_DELETED, args[0]);
     }
 
     private void executeJails(CommandSourceStack source, String[] args) {
         if (data.jails.isEmpty()) {
-            send(source.getSender(), TranslationKey.ESS_JAIL_NONE);
+            send(source.getSender(), TranslationKey.TOOLKIT_JAIL_NONE);
         } else {
-            send(source.getSender(), TranslationKey.ESS_JAIL_LIST, String.join(", ", data.jails.keySet()));
+            send(source.getSender(), TranslationKey.TOOLKIT_JAIL_LIST, String.join(", ", data.jails.keySet()));
         }
     }
 
@@ -256,22 +256,22 @@ public final class ModerationCommands extends DomainCommands {
             Player online = Bukkit.getServer() != null ? Bukkit.getPlayer(id) : null;
             names.add(online != null ? online.getName() : id.toString());
         }
-        send(source.getSender(), TranslationKey.ESS_JAIL_PLAYERS, names.isEmpty() ? "-" : String.join(", ", names));
+        send(source.getSender(), TranslationKey.TOOLKIT_JAIL_PLAYERS, names.isEmpty() ? "-" : String.join(", ", names));
     }
 
     private void executeSudo(CommandSourceStack source, String[] args) {
         if (args.length < 2) {
-            send(source.getSender(), TranslationKey.ESS_USAGE_SUDO);
+            send(source.getSender(), TranslationKey.TOOLKIT_USAGE_SUDO);
             return;
         }
         Player target = findPlayer(args[0]);
         if (target == null) {
-            send(source.getSender(), TranslationKey.ESS_PLAYER_OFFLINE);
+            send(source.getSender(), TranslationKey.TOOLKIT_PLAYER_OFFLINE);
             return;
         }
         String command = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
         runOnOwner(target, () -> target.chat(command.startsWith("/") ? command : "/" + command));
-        send(source.getSender(), TranslationKey.ESS_SUDO, target.getName(), command);
+        send(source.getSender(), TranslationKey.TOOLKIT_SUDO, target.getName(), command);
     }
 
     private void executeBurn(CommandSourceStack source, String[] args) {
@@ -280,9 +280,9 @@ public final class ModerationCommands extends DomainCommands {
             return;
         }
         runOnOwner(target, () -> target.setFireTicks(burnTicks));
-        send(target, TranslationKey.ESS_BURNED, target.getName(), burnTicks / 20);
+        send(target, TranslationKey.TOOLKIT_BURNED, target.getName(), burnTicks / 20);
         if (!source.getSender().equals(target)) {
-            send(source.getSender(), TranslationKey.ESS_BURNED, target.getName(), burnTicks / 20);
+            send(source.getSender(), TranslationKey.TOOLKIT_BURNED, target.getName(), burnTicks / 20);
         }
     }
 
@@ -292,7 +292,7 @@ public final class ModerationCommands extends DomainCommands {
             return;
         }
         runOnOwner(target, () -> target.setFireTicks(0));
-        send(source.getSender(), TranslationKey.ESS_EXTINGUISHED, target.getName());
+        send(source.getSender(), TranslationKey.TOOLKIT_EXTINGUISHED, target.getName());
     }
 
     private void executeLightning(CommandSourceStack source, String[] args) {
@@ -300,7 +300,7 @@ public final class ModerationCommands extends DomainCommands {
         if (args.length > 0) {
             Player target = findPlayer(args[0]);
             if (target == null) {
-                send(sender, TranslationKey.ESS_PLAYER_OFFLINE);
+                send(sender, TranslationKey.TOOLKIT_PLAYER_OFFLINE);
                 return;
             }
             runOnOwner(target, () -> strike(sender, target.getLocation()));
@@ -321,7 +321,7 @@ public final class ModerationCommands extends DomainCommands {
 
     private void strike(CommandSender sender, Location at) {
         at.getWorld().strikeLightning(at);
-        send(sender, TranslationKey.ESS_LIGHTNING, at.getBlockX() + "," + at.getBlockY() + "," + at.getBlockZ());
+        send(sender, TranslationKey.TOOLKIT_LIGHTNING, at.getBlockX() + "," + at.getBlockY() + "," + at.getBlockZ());
     }
 
     private void executeWhois(CommandSourceStack source, String[] args) {
@@ -332,7 +332,7 @@ public final class ModerationCommands extends DomainCommands {
         String address = target.getAddress() != null && target.getAddress().getAddress() != null
                 ? target.getAddress().getAddress().getHostAddress()
                 : "-";
-        send(source.getSender(), TranslationKey.ESS_WHOIS, target.getName(), address, target.getUniqueId().toString(), target.getGameMode().name());
+        send(source.getSender(), TranslationKey.TOOLKIT_WHOIS, target.getName(), address, target.getUniqueId().toString(), target.getGameMode().name());
     }
 
     private Collection<String> suggestJail(CommandSourceStack source, String[] args) {

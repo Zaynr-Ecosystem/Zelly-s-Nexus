@@ -59,8 +59,8 @@ class NexusConfigTest {
         assertEquals(10L, config.antibot().windowSeconds());
         assertEquals(4, config.antibot().maxJoinsPerWindow());
 
-        assertEquals(100, config.essentials().nearRadius());
-        assertEquals(100, config.essentials().burnTicks());
+        assertEquals(100, config.toolkit().nearRadius());
+        assertEquals(100, config.toolkit().burnTicks());
 
         assertEquals(100, config.chat().localRadius());
         assertEquals(10000.0, config.chat().localRadiusSquared());
@@ -70,9 +70,9 @@ class NexusConfigTest {
 
         assertEquals(8, config.itemedit().loreLines());
 
-        assertEquals(-1000, config.essentials().rtpMin());
-        assertEquals(1000, config.essentials().rtpMax());
-        assertEquals(120L, config.essentials().tpaTimeoutSeconds());
+        assertEquals(-1000, config.toolkit().rtpMin());
+        assertEquals(1000, config.toolkit().rtpMax());
+        assertEquals(120L, config.toolkit().tpaTimeoutSeconds());
         assertFalse(config.clans().friendlyFireDefault());
         assertEquals(200L, config.tab().bossbarDurationTicks());
         assertEquals(BossBar.Color.BLUE, config.tab().bossbarColor());
@@ -94,9 +94,9 @@ class NexusConfigTest {
         yaml.set("auth.form-delay-ticks", -1);
         yaml.set("antibot.window-seconds", 0);
         yaml.set("antibot.max-joins-per-window", -2);
-        yaml.set("essentials.near-radius", 0);
-        yaml.set("essentials.burn-ticks", 0);
-        yaml.set("essentials.tpa-timeout-seconds", 0);
+        yaml.set("toolkit.near-radius", 0);
+        yaml.set("toolkit.burn-ticks", 0);
+        yaml.set("toolkit.tpa-timeout-seconds", 0);
         yaml.set("chat.local-radius", 0);
         yaml.set("clans.invite-seconds", 0);
         yaml.set("clans.max-name-length", 1);
@@ -114,9 +114,9 @@ class NexusConfigTest {
         assertEquals(0L, config.auth().formDelayTicks());
         assertEquals(1L, config.antibot().windowSeconds());
         assertEquals(1, config.antibot().maxJoinsPerWindow());
-        assertEquals(1, config.essentials().nearRadius());
-        assertEquals(1, config.essentials().burnTicks());
-        assertEquals(1L, config.essentials().tpaTimeoutSeconds());
+        assertEquals(1, config.toolkit().nearRadius());
+        assertEquals(1, config.toolkit().burnTicks());
+        assertEquals(1L, config.toolkit().tpaTimeoutSeconds());
         assertEquals(1, config.chat().localRadius());
         assertEquals(1L, config.clans().inviteSeconds());
         assertEquals(3, config.clans().maxNameLength());
@@ -184,7 +184,7 @@ class NexusConfigTest {
                 max-joins-per-window: 8
                 """);
 
-        Files.writeString(modulesDir.resolve("essentials.yml"), """
+        Files.writeString(modulesDir.resolve("toolkit.yml"), """
                 near-radius: 150
                 burn-ticks: 200
                 rtp-min: -500
@@ -228,7 +228,7 @@ class NexusConfigTest {
         assertEquals(86400L, config.auth().sessionSeconds());
         assertEquals(5, config.auth().maxAccountsPerIp());
         assertEquals(8, config.auth().minPasswordLength());
-        assertEquals(128, config.auth().maxPasswordLength());
+        assertEquals(72, config.auth().maxPasswordLength());
         assertEquals(10, config.auth().maxFailedAttempts());
         assertEquals(120L, config.auth().lockoutSeconds());
         assertEquals(600L, config.auth().otpExpirySeconds());
@@ -239,8 +239,8 @@ class NexusConfigTest {
         assertEquals(25L, config.antibot().windowSeconds());
         assertEquals(8, config.antibot().maxJoinsPerWindow());
 
-        assertEquals(150, config.essentials().nearRadius());
-        assertEquals(200, config.essentials().burnTicks());
+        assertEquals(150, config.toolkit().nearRadius());
+        assertEquals(200, config.toolkit().burnTicks());
 
         assertEquals(250, config.chat().localRadius());
         assertEquals(62500.0, config.chat().localRadiusSquared());
@@ -250,9 +250,9 @@ class NexusConfigTest {
 
         assertEquals(16, config.itemedit().loreLines());
 
-        assertEquals(-500, config.essentials().rtpMin());
-        assertEquals(2500, config.essentials().rtpMax());
-        assertEquals(45L, config.essentials().tpaTimeoutSeconds());
+        assertEquals(-500, config.toolkit().rtpMin());
+        assertEquals(2500, config.toolkit().rtpMax());
+        assertEquals(45L, config.toolkit().tpaTimeoutSeconds());
         assertTrue(config.clans().friendlyFireDefault());
         assertEquals(100L, config.tab().bossbarDurationTicks());
         assertEquals(BossBar.Color.RED, config.tab().bossbarColor());
@@ -262,13 +262,13 @@ class NexusConfigTest {
     @Test
     void testInvertedRtpBoundsAreSwapped() {
         YamlConfiguration yaml = new YamlConfiguration();
-        yaml.set("essentials.rtp-min", 3000);
-        yaml.set("essentials.rtp-max", -200);
+        yaml.set("toolkit.rtp-min", 3000);
+        yaml.set("toolkit.rtp-max", -200);
 
         NexusConfig config = NexusConfig.load(yaml);
 
-        assertEquals(-200, config.essentials().rtpMin());
-        assertEquals(3000, config.essentials().rtpMax());
+        assertEquals(-200, config.toolkit().rtpMin());
+        assertEquals(3000, config.toolkit().rtpMax());
     }
 
     @Test

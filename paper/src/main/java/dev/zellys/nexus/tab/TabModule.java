@@ -137,6 +137,13 @@ public final class TabModule {
         TabService service = new TabService(plugin, plugin.getDescription().getVersion(), settings);
         Set<UUID> disabled = new HashSet<>();
         plugin.getServer().getPluginManager().registerEvents(new TabListener(service, disabled), plugin);
+        plugin.onReload(() -> {
+            for (org.bukkit.entity.Player player : plugin.getServer().getOnlinePlayers()) {
+                if (!disabled.contains(player.getUniqueId())) {
+                    service.apply(player);
+                }
+            }
+        });
         for (org.bukkit.entity.Player player : plugin.getServer().getOnlinePlayers()) {
             if (!disabled.contains(player.getUniqueId())) {
                 ThreadRouter.owner(plugin, player, () -> service.apply(player));

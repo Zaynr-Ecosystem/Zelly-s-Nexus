@@ -22,7 +22,7 @@ Every feature is reachable through one root command, `/zn <module> <action>`. Ea
 |---|---|---|
 | Auth | `/zn auth` | `a` |
 | Antibot | `/zn antibot` | `ab` |
-| Utilities (teleportation, player, server, moderation, kits) | `/zn utils` | `utilities`, `util`, `u`, `essentials`, `ess` |
+| Utilities (teleportation, player, server, moderation, kits) | `/zn utils` | `utilities`, `util`, `u`, `toolkit`, `ess` |
 | Chat | `/zn chat` | `c` |
 | Inventory | `/zn inventory` | `inv` |
 | Clans | `/zn clans` | `clan` |
@@ -50,11 +50,11 @@ Every command section lists the node and its default. "Everyone" means the node 
 
 Teleportation, Player, Server, Moderation and Kits actions use the node `zn.<domain>.<action>`, where the domain is `teleport`, `player`, `server`, `moderation` or `kit`. The following nodes are also accepted for these actions:
 
-- `zn.admin` and `zn.essentials.admin` grant every action of these five domains.
-- `zn.essentials.<action>` grants a single action, for example `zn.essentials.heal`.
-- `zn.essentials.mod` is accepted for `socialspy` and for the moderation actions `kick`, `kickall`, `kill`, `mute`, `unmute`, `jail`, `unjail`, `togglejail`, `jails`, `jailedplayers`, `burn`, `extinguish`, `lightning` and `whois`.
+- `zn.admin` and `zn.toolkit.admin` grant every action of these five domains.
+- `zn.toolkit.<action>` grants a single action, for example `zn.toolkit.heal`.
+- `zn.toolkit.mod` is accepted for `socialspy` and for the moderation actions `kick`, `kickall`, `kill`, `mute`, `unmute`, `jail`, `unjail`, `togglejail`, `jails`, `jailedplayers`, `burn`, `extinguish`, `lightning` and `whois`.
 - `zn.moderation.mute` is also accepted for `unmute`, and `zn.moderation.jail` for `unjail`, `togglejail`, `jails` and `jailedplayers`.
-- `zn.teleport.home` is also accepted for `sethome`, `delhome`, `homes` and `renamehome`; `zn.teleport.warp` for `warps` and `warpinfo`; `zn.teleport.tpa` for `tpahere`, `tpaccept`, `tpdeny`, `tpacancel` and `tptoggle`; and `zn.teleport.rtp` or `zn.essentials.rtp` for `tpr`.
+- `zn.teleport.home` is also accepted for `sethome`, `delhome`, `homes` and `renamehome`; `zn.teleport.warp` for `warps` and `warpinfo`; `zn.teleport.tpa` for `tpahere`, `tpaccept`, `tpdeny`, `tpacancel` and `tptoggle`; and `zn.teleport.rtp` or `zn.toolkit.rtp` for `tpr`.
 
 Other legacy nodes: `zellysnexus.itemedit` grants `zn.itemedit.admin`, and `zn.antibot` grants `zn.antibot.admin`.
 
@@ -141,7 +141,7 @@ Route: `/zn utils <action>`. Every command is also available as an optional root
 | `/tpaall` | none | Sends a teleport request to every online player that accepts requests. | `zn.teleport.tpaall` | Operators | No | `/zn utils tpaall` |
 | `/tptoggle` | none | Toggles whether you receive teleport requests. | `zn.teleport.tptoggle` | Everyone | No | `/zn utils tptoggle` |
 | `/tpr`, `/rtp` | none | Teleports to a random location within the configured range. | `zn.teleport.tpr` | Operators | No | `/zn utils tpr` |
-| `/settpr` | `<min> <max>` | Sets the random teleport range until the next restart. The range is not saved; `rtp-min` and `rtp-max` in modules/essentials.yml apply again on the next start. | `zn.teleport.settpr` | Operators | Yes | `/zn utils settpr` |
+| `/settpr` | `<min> <max>` | Sets the random teleport range until the next restart. The range is not saved; `rtp-min` and `rtp-max` in modules/toolkit.yml apply again on the next start. | `zn.teleport.settpr` | Operators | Yes | `/zn utils settpr` |
 | `/back` | none | Returns to the last saved location. | `zn.teleport.back` | Operators | No | `/zn utils back` |
 | `/top` | none | Teleports to the highest block at the current position. | `zn.teleport.top` | Operators | No | `/zn utils top` |
 | `/bottom` | none | Teleports to the bottom of the world at the current position. | `zn.teleport.bottom` | Operators | No | `/zn utils bottom` |
@@ -356,7 +356,7 @@ Route: `/zn debug` (alias `dbg`). The Debug module is disabled by default; enabl
 
 | Command | Syntax | Description | Permission | Default | Console | Route |
 |---|---|---|---|---|---|---|
-| none | `[area]` | Runs the self-tests of an area, or of every area when none is given. The areas are `translation`, `auth`, `clans`, `files`, `essentials`, `threads`, `world` and `all`. | `zn.debug` | Operators | Yes | `/zn debug` |
+| none | `[area]` | Runs the self-tests of an area, or of every area when none is given. The areas are `translation`, `auth`, `clans`, `files`, `toolkit`, `threads`, `world` and `all`. | `zn.debug` | Operators | Yes | `/zn debug` |
 | none | none | Opens the diagnostics menu for players when dialogs are enabled. | `zn.debug` | Operators | Yes | `/zn debug menu` |
 
 ## Core

@@ -85,7 +85,7 @@ final class IntegrationsSubcommand implements SubcommandHandler {
                 }
                 Player target = plugin.getServer().getPlayer(args[1]);
                 if (target == null) {
-                    player.sendMessage(Messages.of(translator, TranslationKey.ESS_PLAYER_OFFLINE, args[1]));
+                    player.sendMessage(Messages.of(translator, TranslationKey.TOOLKIT_PLAYER_OFFLINE, args[1]));
                     return;
                 }
                 try {
@@ -118,7 +118,7 @@ final class IntegrationsSubcommand implements SubcommandHandler {
                 }
                 Player targetBedrock = plugin.getServer().getPlayer(args[1]);
                 if (targetBedrock == null) {
-                    player.sendMessage(Messages.of(translator, TranslationKey.ESS_PLAYER_OFFLINE, args[1]));
+                    player.sendMessage(Messages.of(translator, TranslationKey.TOOLKIT_PLAYER_OFFLINE, args[1]));
                     return;
                 }
                 try {

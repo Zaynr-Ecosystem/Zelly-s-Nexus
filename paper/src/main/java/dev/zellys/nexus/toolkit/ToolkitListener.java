@@ -7,7 +7,7 @@
  * plus this project's additional terms. Both are included in full in the
  * LICENSE file at the root of this repository.
  */
-package dev.zellys.nexus.essentials;
+package dev.zellys.nexus.toolkit;
 
 import dev.zellys.nexus.ZellysNexus;
 import dev.zellys.nexus.common.translation.TranslationKey;
@@ -28,11 +28,11 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 
-public final class EssentialsListener implements Listener {
+public final class ToolkitListener implements Listener {
     private final ZellysNexus plugin;
-    private final EssentialsData data;
+    private final ToolkitData data;
 
-    public EssentialsListener(ZellysNexus plugin, EssentialsData data) {
+    public ToolkitListener(ZellysNexus plugin, ToolkitData data) {
         this.plugin = plugin;
         this.data = data;
     }
@@ -41,7 +41,7 @@ public final class EssentialsListener implements Listener {
     public void onAsyncChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
         if (data.muted.contains(player.getUniqueId())) {
-            player.sendMessage(Messages.of(plugin.translator(), TranslationKey.ESS_MUTED_NOTICE));
+            player.sendMessage(Messages.of(plugin.translator(), TranslationKey.TOOLKIT_MUTED_NOTICE));
             event.setCancelled(true);
         }
     }

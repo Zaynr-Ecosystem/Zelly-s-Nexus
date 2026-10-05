@@ -25,7 +25,7 @@ public final class ClanModule {
     private ClanModule() {
     }
 
-    public static long enable(ZellysNexus plugin, ZnRootCommand znCommand, NexusConfig.ClanSettings settings) {
+    public static ClanService enable(ZellysNexus plugin, ZnRootCommand znCommand, NexusConfig.ClanSettings settings) {
         long start = System.nanoTime();
         ClanService service = new ClanService(new YamlStore(plugin.getDataFolder().toPath().resolve("clans.yml")), settings.inviteSeconds(), settings.maxNameLength(), settings.friendlyFireDefault());
         plugin.getServer().getPluginManager().registerEvents(new ClanListener(service), plugin);
@@ -47,6 +47,6 @@ public final class ClanModule {
         Map<String, SubcommandHandler> aliases = new LinkedHashMap<>();
         aliases.put("clans", cmd);
         plugin.registerRootAliases(aliases);
-        return (System.nanoTime() - start) / 1_000_000;
+        return service;
     }
 }

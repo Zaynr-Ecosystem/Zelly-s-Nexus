@@ -124,7 +124,7 @@ tab:
   toggle_off: "Lista de tab personalizada desactivada."
   usage: "Uso: /zn tab <info|reload|toggle>."
 
-ess:
+toolkit:
   spawn_set: "Spawn fijado."
   spawn_teleport: "Teletransportado al spawn."
   no_spawn: "No hay spawn."
@@ -421,7 +421,7 @@ itemedit:
   updated: "Objeto actualizado."
 
 debug:
-  usage: "Uso: /zn debug [translation|auth|clans|files|essentials|threads|world|all]."
+  usage: "Uso: /zn debug [translation|auth|clans|files|toolkit|threads|world|all]."
   header: "Debug %s"
   pass: "OK %s"
   fail: "FALLO %s: %s"
@@ -504,6 +504,8 @@ dialog:
     unbreakable: "Irrompible"
     enchant: "Encantamiento y nivel, por ejemplo sharpness 5"
     apply: "Aplicar"
+    attribute: "Atributos"
+    flags: "Banderas del ítem"
   rollback:
     title: "Respaldos de muerte"
     hint: "Elige un jugador para restaurar su último respaldo de muerte."
@@ -587,6 +589,8 @@ dialog:
     no_homes: "No tienes hogares guardados."
     no_warps: "No hay puntos de transporte disponibles."
     no_kits: "No hay kits configurados."
+    disposal: "Basurero"
+    hat: "Sombrero"
   inv:
     title: "Gestión de inventarios"
     body: "Inspecciona jugadores conectados, gestiona objetos o abre respaldos de muerte."

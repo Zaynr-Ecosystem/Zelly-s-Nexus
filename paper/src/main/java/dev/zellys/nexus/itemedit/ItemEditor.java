@@ -62,6 +62,9 @@ public final class ItemEditor {
                         .multiline(TextDialogInput.MultilineOptions.create(LORE_LINES, LORE_HEIGHT)).build(),
                 field("model", translator, TranslationKey.DIALOG_ITEMEDIT_MODEL, model, 11).build(),
                 field("enchant", translator, TranslationKey.DIALOG_ITEMEDIT_ENCHANT, "", 64).build(),
+                field("attribute", translator, TranslationKey.DIALOG_ITEMEDIT_ATTRIBUTE, "", 128).build(),
+                field("flags", translator, TranslationKey.DIALOG_ITEMEDIT_FLAGS, "", 128).build(),
+
                 DialogInput.bool("unbreakable", PaperDialogs.label(translator, TranslationKey.DIALOG_ITEMEDIT_UNBREAKABLE, DialogPalette.SOFT_BLUE))
                         .initial(unbreakable).build());
 
@@ -106,6 +109,14 @@ public final class ItemEditor {
         String enchant = text(view, "enchant");
         if (!enchant.isBlank()) {
             player.performCommand("zn itemedit enchant " + enchant);
+        }
+        String attribute = text(view, "attribute");
+        if (!attribute.isBlank()) {
+            player.performCommand("zn itemedit attribute add " + attribute);
+        }
+        String flags = text(view, "flags");
+        if (!flags.isBlank()) {
+            player.performCommand("zn itemedit flags add " + flags);
         }
         boolean newUnbreakable = Boolean.TRUE.equals(view.getBoolean("unbreakable"));
         if (newUnbreakable != unbreakable) {

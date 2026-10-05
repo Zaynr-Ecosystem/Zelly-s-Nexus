@@ -218,7 +218,7 @@ final class InventorySubcommand implements SubcommandHandler {
                 }
                 Material mat = Material.matchMaterial(args[2]);
                 if (mat == null) {
-                    player.sendMessage(Messages.of(translator, TranslationKey.ESS_INVALID_MATERIAL, args[2]));
+                    player.sendMessage(Messages.of(translator, TranslationKey.TOOLKIT_INVALID_MATERIAL, args[2]));
                     return;
                 }
                 int amount = 1;
@@ -251,7 +251,7 @@ final class InventorySubcommand implements SubcommandHandler {
                 }
                 Material enderMat = Material.matchMaterial(args[2]);
                 if (enderMat == null) {
-                    player.sendMessage(Messages.of(translator, TranslationKey.ESS_INVALID_MATERIAL, args[2]));
+                    player.sendMessage(Messages.of(translator, TranslationKey.TOOLKIT_INVALID_MATERIAL, args[2]));
                     return;
                 }
                 int enderAmount = 1;

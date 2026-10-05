@@ -24,7 +24,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 public final class DebugMenu {
-    private static final List<String> AREAS = List.of("translation", "auth", "clans", "files", "essentials", "threads", "world");
+    private static final List<String> AREAS = List.of("translation", "auth", "clans", "files", "toolkit", "threads", "world");
 
     private DebugMenu() {
     }

@@ -12,7 +12,7 @@
  * in a closed-source product, or for passive monetization. See LICENSE for
  * the complete terms, including the rules on forks and independent projects.
  */
-package dev.zellys.nexus.essentials;
+package dev.zellys.nexus.toolkit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,12 +26,12 @@ import dev.zellys.nexus.command.ZnRootCommand;
 import dev.zellys.nexus.common.translation.TranslationKey;
 import dev.zellys.nexus.common.translation.Translator;
 import dev.zellys.nexus.config.NexusConfig;
-import dev.zellys.nexus.essentials.commands.DomainCommands;
-import dev.zellys.nexus.essentials.commands.KitCommands;
-import dev.zellys.nexus.essentials.commands.ModerationCommands;
-import dev.zellys.nexus.essentials.commands.PlayerCommands;
-import dev.zellys.nexus.essentials.commands.ServerCommands;
-import dev.zellys.nexus.essentials.commands.TeleportCommands;
+import dev.zellys.nexus.toolkit.commands.DomainCommands;
+import dev.zellys.nexus.toolkit.commands.KitCommands;
+import dev.zellys.nexus.toolkit.commands.ModerationCommands;
+import dev.zellys.nexus.toolkit.commands.PlayerCommands;
+import dev.zellys.nexus.toolkit.commands.ServerCommands;
+import dev.zellys.nexus.toolkit.commands.TeleportCommands;
 import dev.zellys.nexus.text.Messages;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.io.IOException;
@@ -56,7 +56,7 @@ import org.junit.jupiter.api.Test;
 public final class PlayerServerCommandsTest {
 
     private Translator translator;
-    private EssentialsData data;
+    private ToolkitData data;
     private PlayerCommands playerCommands;
     private ServerCommands serverCommands;
     private KitCommands kitCommands;
@@ -111,19 +111,19 @@ public final class PlayerServerCommandsTest {
     void testConsoleRunsServerCommandsWithoutPlayer() {
         serverCommands.execute(console, new String[] {"rules"});
         assertEquals(
-                plain(Messages.of(translator, TranslationKey.ESS_RULES, translator.get(TranslationKey.ESS_RULES_TEXT))),
+                plain(Messages.of(translator, TranslationKey.TOOLKIT_RULES, translator.get(TranslationKey.TOOLKIT_RULES_TEXT))),
                 plain(consoleMessages.getFirst())
         );
 
         consoleMessages.clear();
         serverCommands.execute(console, new String[] {"time", "abc"});
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_INVALID_TIME, "abc")), plain(consoleMessages.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_INVALID_TIME, "abc")), plain(consoleMessages.getFirst()));
 
         consoleMessages.clear();
         serverCommands.execute(console, new String[] {"weather", "hail"});
         assertEquals(1, consoleMessages.size());
         assertEquals(
-                plain(Messages.of(translator, TranslationKey.ESS_USAGE_WEATHER)),
+                plain(Messages.of(translator, TranslationKey.TOOLKIT_USAGE_WEATHER)),
                 plain(consoleMessages.getFirst())
         );
 
@@ -139,12 +139,12 @@ public final class PlayerServerCommandsTest {
 
         consoleMessages.clear();
         playerCommands.execute(console, new String[] {"feed", "Nobody"});
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_PLAYER_OFFLINE)), plain(consoleMessages.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_PLAYER_OFFLINE)), plain(consoleMessages.getFirst()));
 
         consoleMessages.clear();
         playerCommands.execute(console, new String[] {"speed", "11"});
         assertEquals(
-                plain(Messages.of(translator, TranslationKey.ESS_USAGE_SPEED)),
+                plain(Messages.of(translator, TranslationKey.TOOLKIT_USAGE_SPEED)),
                 plain(consoleMessages.getFirst())
         );
 
@@ -162,7 +162,7 @@ public final class PlayerServerCommandsTest {
 
         consoleMessages.clear();
         playerCommands.execute(console, new String[] {"mail", "send", "Nobody", "hello"});
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_PLAYER_OFFLINE)), plain(consoleMessages.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_PLAYER_OFFLINE)), plain(consoleMessages.getFirst()));
 
         assertTrue(playerCommands.healHandler().allowConsole());
         assertTrue(playerCommands.msgHandler().allowConsole());
@@ -194,20 +194,20 @@ public final class PlayerServerCommandsTest {
         CommandSourceStack allowed = createSource(createPlayer(id, "Allowed", Set.of("zn.player.fly", "zn.player.god"), messages));
         playerCommands.flyHandler().execute(allowed, new String[] {});
         assertTrue(data.flyMode.get(id));
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_FLY_ON)), plain(messages.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_FLY_ON)), plain(messages.getFirst()));
 
         messages.clear();
         playerCommands.flyHandler().execute(allowed, new String[] {});
         assertFalse(data.flyMode.get(id));
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_FLY_OFF)), plain(messages.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_FLY_OFF)), plain(messages.getFirst()));
 
         messages.clear();
         playerCommands.godHandler().execute(allowed, new String[] {});
         assertTrue(data.godMode.get(id));
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_GOD_ON)), plain(messages.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_GOD_ON)), plain(messages.getFirst()));
 
         messages.clear();
-        CommandSourceStack moderator = createSource(createPlayer(id, "Mod", Set.of("zn.essentials.mod"), messages));
+        CommandSourceStack moderator = createSource(createPlayer(id, "Mod", Set.of("zn.toolkit.mod"), messages));
         playerCommands.socialspyHandler().execute(moderator, new String[] {});
         assertTrue(data.socialSpy.get(id));
         playerCommands.socialspyHandler().execute(moderator, new String[] {});
@@ -215,7 +215,7 @@ public final class PlayerServerCommandsTest {
 
         messages.clear();
         playerCommands.nearHandler().execute(createSource(createPlayer(id, "Near", Set.of("zn.player.near"), messages)), new String[] {});
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_NEAR_NONE)), plain(messages.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_NEAR_NONE)), plain(messages.getFirst()));
 
         messages.clear();
         playerCommands.execute(allowed, new String[] {"msgtoggle"});
@@ -225,10 +225,10 @@ public final class PlayerServerCommandsTest {
     @Test
     void testKitCommandsListAutocompleteAndCooldown() {
         kitCommands.execute(console, new String[] {"kits"});
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_KIT_NONE)), plain(consoleMessages.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_KIT_NONE)), plain(consoleMessages.getFirst()));
 
-        data.kits.put("starter", new EssentialsData.Kit("starter", 0L, new ItemStack[0], new ConcurrentHashMap<>()));
-        data.kits.put("daily", new EssentialsData.Kit("daily", 3600L, new ItemStack[0], new ConcurrentHashMap<>()));
+        data.kits.put("starter", new ToolkitData.Kit("starter", 0L, new ItemStack[0], new ConcurrentHashMap<>()));
+        data.kits.put("daily", new ToolkitData.Kit("daily", 3600L, new ItemStack[0], new ConcurrentHashMap<>()));
 
         assertEquals(List.of("daily", "starter"), List.copyOf(kitCommands.kitHandler().suggest(console, new String[] {""})));
         assertEquals(List.of("starter"), List.copyOf(kitCommands.kitHandler().suggest(console, new String[] {"st"})));
@@ -249,28 +249,28 @@ public final class PlayerServerCommandsTest {
         CommandSourceStack player = createSource(createPlayer(id, "Kitter", Set.of("zn.kit.kit"), messages));
 
         kitCommands.kitHandler().execute(player, new String[] {"missing"});
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_KIT_NOT_FOUND, "missing")), plain(messages.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_KIT_NOT_FOUND, "missing")), plain(messages.getFirst()));
 
         messages.clear();
         kitCommands.kitHandler().execute(player, new String[] {"daily"});
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_KIT_RECEIVED, "daily")), plain(messages.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_KIT_RECEIVED, "daily")), plain(messages.getFirst()));
         assertNotNull(data.kits.get("daily").lastUsed().get(id));
 
         messages.clear();
         kitCommands.kitHandler().execute(player, new String[] {"daily"});
         assertEquals(1, messages.size());
         assertTrue(plain(messages.getFirst()).contains("daily"));
-        assertFalse(plain(messages.getFirst()).equals(plain(Messages.of(translator, TranslationKey.ESS_KIT_RECEIVED, "daily"))));
+        assertFalse(plain(messages.getFirst()).equals(plain(Messages.of(translator, TranslationKey.TOOLKIT_KIT_RECEIVED, "daily"))));
     }
 
     @Test
     void testModerationConsoleUsageAndLegacyPermissions() {
         moderationCommands.execute(console, new String[] {"mute"});
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_USAGE_TARGET, "mute")), plain(consoleMessages.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_USAGE_TARGET, "mute")), plain(consoleMessages.getFirst()));
 
         consoleMessages.clear();
         moderationCommands.execute(console, new String[] {"kick", "Nobody", "spam"});
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_PLAYER_OFFLINE)), plain(consoleMessages.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_PLAYER_OFFLINE)), plain(consoleMessages.getFirst()));
 
         consoleMessages.clear();
         moderationCommands.execute(console, new String[] {"vanish"});
@@ -278,14 +278,14 @@ public final class PlayerServerCommandsTest {
 
         consoleMessages.clear();
         moderationCommands.execute(console, new String[] {"jails"});
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_JAIL_NONE)), plain(consoleMessages.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_JAIL_NONE)), plain(consoleMessages.getFirst()));
 
         assertEquals(moderationCommands.handler("extinguish"), moderationCommands.handler("ext"));
         assertEquals("zn.moderation.kick", moderationCommands.handler("kick").permission());
         assertFalse(moderationCommands.handler("vanish").allowConsole());
         assertEquals(List.of("kick", "kickall", "kill"), List.copyOf(moderationCommands.suggest(console, new String[] {"ki"})));
 
-        Player mod = createPlayer(UUID.randomUUID(), "Mod", Set.of("zn.essentials.mod"), new ArrayList<>());
+        Player mod = createPlayer(UUID.randomUUID(), "Mod", Set.of("zn.toolkit.mod"), new ArrayList<>());
         assertTrue(moderationCommands.hasPermission(mod, "kick"));
         assertTrue(moderationCommands.hasPermission(mod, "jail"));
         assertFalse(moderationCommands.hasPermission(mod, "sudo"));
@@ -298,7 +298,7 @@ public final class PlayerServerCommandsTest {
 
     @Test
     void testCoordinatorReachesEveryUtilitiesCommandOnce() {
-        EssentialsSubcommand coordinator = new EssentialsSubcommand(null, data, domains);
+        ToolkitSubcommand coordinator = new ToolkitSubcommand(null, data, domains);
         List<String> previousSubcommands = List.of(
                 "spawn", "setspawn", "home", "sethome", "delhome", "homes", "renamehome", "warp", "setwarp", "delwarp",
                 "warps", "warpinfo", "tpa", "tpahere", "tpaccept", "tpdeny", "tpacancel", "tpaall", "tptoggle", "tpr",
@@ -324,12 +324,12 @@ public final class PlayerServerCommandsTest {
         assertEquals(total, unique.size());
 
         coordinator.execute(console, new String[] {});
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_USAGE)), plain(consoleMessages.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_USAGE)), plain(consoleMessages.getFirst()));
 
         consoleMessages.clear();
         coordinator.execute(console, new String[] {"rules"});
         assertEquals(
-                plain(Messages.of(translator, TranslationKey.ESS_RULES, translator.get(TranslationKey.ESS_RULES_TEXT))),
+                plain(Messages.of(translator, TranslationKey.TOOLKIT_RULES, translator.get(TranslationKey.TOOLKIT_RULES_TEXT))),
                 plain(consoleMessages.getFirst())
         );
 
@@ -343,14 +343,14 @@ public final class PlayerServerCommandsTest {
 
     @Test
     void testRootAliasesFollowConfig() {
-        Map<String, SubcommandHandler> aliases = new NexusConfig.CommandsSettings(true, Set.of("kill")).enabled(EssentialsModule.rootAliases(domains));
+        Map<String, SubcommandHandler> aliases = new NexusConfig.CommandsSettings(true, Set.of("kill")).enabled(ToolkitModule.rootAliases(domains));
         for (String name : List.of("spawn", "home", "tpa", "rtp", "fly", "heal", "ec", "wb", "kit", "kick", "r", "ext")) {
             assertTrue(aliases.containsKey(name), name);
         }
         assertFalse(aliases.containsKey("kill"));
         assertEquals(playerCommands.enderchestHandler(), aliases.get("ec"));
         assertEquals(playerCommands.workbenchHandler(), aliases.get("wb"));
-        assertTrue(new NexusConfig.CommandsSettings(false, Set.of()).enabled(EssentialsModule.rootAliases(domains)).isEmpty());
+        assertTrue(new NexusConfig.CommandsSettings(false, Set.of()).enabled(ToolkitModule.rootAliases(domains)).isEmpty());
     }
 
     @Test
@@ -359,9 +359,9 @@ public final class PlayerServerCommandsTest {
         RootAliasCommand alias = new RootAliasCommand(rules, translator, new LoginGate());
         ZnRootCommand root = new ZnRootCommand(translator);
         root.registerHandler("rules", "rl", rules);
-        String expected = plain(Messages.of(translator, TranslationKey.ESS_RULES, translator.get(TranslationKey.ESS_RULES_TEXT)));
+        String expected = plain(Messages.of(translator, TranslationKey.TOOLKIT_RULES, translator.get(TranslationKey.TOOLKIT_RULES_TEXT)));
 
-        for (String grant : List.of("zn.essentials.rules", "zn.essentials.admin", "zn.admin", "zn.server.rules")) {
+        for (String grant : List.of("zn.toolkit.rules", "zn.toolkit.admin", "zn.admin", "zn.server.rules")) {
             List<Component> received = new ArrayList<>();
             CommandSender sender = createPlayer(UUID.randomUUID(), "Legacy", Set.of(grant), received);
             assertTrue(alias.canUse(sender), grant);
@@ -373,9 +373,9 @@ public final class PlayerServerCommandsTest {
         }
 
         List<Component> received = new ArrayList<>();
-        CommandSender mod = createPlayer(UUID.randomUUID(), "Mod", Set.of("zn.essentials.mod"), received);
+        CommandSender mod = createPlayer(UUID.randomUUID(), "Mod", Set.of("zn.toolkit.mod"), received);
         new RootAliasCommand(moderationCommands.handler("mute"), translator, new LoginGate()).execute(createSource(mod), new String[] {});
-        assertEquals(plain(Messages.of(translator, TranslationKey.ESS_USAGE_TARGET, "mute")), plain(received.getFirst()));
+        assertEquals(plain(Messages.of(translator, TranslationKey.TOOLKIT_USAGE_TARGET, "mute")), plain(received.getFirst()));
 
         received.clear();
         CommandSender nobody = createPlayer(UUID.randomUUID(), "Nobody", Set.of(), received);
@@ -388,9 +388,9 @@ public final class PlayerServerCommandsTest {
         return PlainTextComponentSerializer.plainText().serialize(component);
     }
 
-    private static EssentialsData createTestData() {
+    private static ToolkitData createTestData() {
         try {
-            return new EssentialsData(null, Files.createTempDirectory("essentials"));
+            return new ToolkitData(null, Files.createTempDirectory("toolkit"));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
