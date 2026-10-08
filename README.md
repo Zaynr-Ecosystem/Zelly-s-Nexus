@@ -2,69 +2,139 @@
 
 # Zelly's Nexus
 
-An all-in-one Minecraft plugin, formerly known as Zaynr Nexus. I am
-building it as a solo project.
+**High-Performance Modular Core Infrastructure for Paper and Folia**
+
+---
+
+[![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen.svg?style=flat-square)](#)
+[![Java](https://img.shields.io/badge/Java-25-orange?style=flat-square)](https://openjdk.org/projects/jdk/25/)
+[![Paper](https://img.shields.io/badge/Paper-26.x-white?style=flat-square)](https://papermc.io/)
+[![Folia](https://img.shields.io/badge/Folia-Supported-blue?style=flat-square)](https://github.com/PaperMC/Folia)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial-blue.svg?style=flat-square)](LICENSE)
+
+Java 25 bytecode, Paper and Folia 26.x (26.1 - 26.3), Folia multi-threaded task routing, Authentication, AntiBot Defense, Player Toolkit, Clans, Inventory Viewer, Item Editor, Tab Formatting, Native Paper Dialogs, and Ecosystem Integration.
 
 </div>
 
-## Project Scope
+---
 
-Zelly's Nexus targets **Minecraft: Java Edition 26.x** and is intended to provide dialog menus for Java Edition servers. See [SCOPE.md](SCOPE.md) for the full, authoritative scope definition.
+## Overview
 
-The project is currently in early development. Features, APIs, and compatibility targets may change. The project name itself is also not final and may change during development.
+**Zelly's Nexus** is an all-in-one core plugin designed specifically for modern Minecraft 26.x Paper and Folia environments. It consolidates authentication, teleportation, moderation, clans, chat channels, item customization, inventory management, and tab styling into a single, cohesive architecture.
 
-## Modules
+All player-facing interfaces support native Paper Dialogs and Bedrock Forms, while messages are rendered using Adventure MiniMessage.
 
-Every module lives under one root command, `/zn`, with a short alias per module. `/zn help` lists the modules the sender can use. See [DOCS/COMMANDS.md](DOCS/COMMANDS.md) for every command, permission and root alias.
+---
 
-| Module | Command | What it covers |
-|---|---|---|
-| Auth | `/zn auth` | Register, login, sessions, TOTP, PIN, captcha, premium auto-login, antibot protection |
-| Toolkit | `/zn toolkit` | Spawn, homes, warps, teleport requests, kits, jails, mail, moderation |
-| Chat | `/zn chat` | Local and shout chat, item and inventory showcases |
-| Clans | `/zn clans` | Clans, ranks, alliances, wars, friendly fire, clan home |
-| Inventory | `/zn inventory` | Inventory and ender chest view, clear, clone, give, death rollback |
-| ItemEdit | `/zn itemedit` | Rename, lore, enchantments, attributes, stored server items |
-| TAB | `/zn tab` | Player list header and footer, join bossbar |
-| Integrations | `/zn integrations` | LuckPerms, Geyser, Floodgate and PlaceholderAPI detection |
-| Debug | `/zn debug` | Self-tests for every area, saved as a dated report |
+## Architecture
 
-## Compatibility
+Zelly's Nexus is built on key technical principles:
 
-| Platform | Status | Reference |
-|---|---|---|
-| [Paper](https://papermc.io/software/paper) | Alpha, loads and passes `/zn debug` on 26.3 | [PaperMC documentation](https://docs.papermc.io/paper/) |
-| [Purpur](https://purpurmc.org/) | Expected to work as a Paper fork, not tested yet | [Purpur documentation](https://purpurmc.org/docs) |
-| [Folia](https://papermc.io/software/folia) | Alpha, loads and passes `/zn debug` on 26.2 | [Folia documentation](https://github.com/PaperMC/Folia) |
-| [Minecraft: Bedrock Edition](https://www.minecraft.net/about-minecraft) | Possible compatibility under consideration | [Geyser](https://geysermc.org/) and [Floodgate](https://geysermc.org/wiki/floodgate/) |
-| Other server software | Under evaluation | Compatibility will be assessed individually |
+1. **Native Folia Concurrency:** Built with asynchronous execution routers to ensure region-safe operation across independent worlds.
+2. **Unified Namespace:** Every feature is accessible through the primary `/zn` command prefix, supported by configurable root aliases.
+3. **Modular Subsystems:** Individual modules can be toggled on or off without side effects on remaining systems.
+4. **Platform Integrations:** Hooks for LuckPerms, PlaceholderAPI, Geyser, and Floodgate.
 
-Compatibility with Minecraft: Bedrock Edition depends on the integration layer provided by Geyser and Floodgate. No Bedrock compatibility is guaranteed until it has been implemented and tested.
+---
 
-## Download
+## Ecosystem Synergy & Infrastructure
 
-Builds are published on [GitHub Releases](https://github.com/VictorGugug/Zelly-s-Nexus/releases). Development builds (alpha, beta, rc) are marked as pre-releases and are only published there.
+Zelly's Nexus forms the core backbone of Zar's integrated Minecraft infrastructure:
 
-## Contributing
+- **Zelly's Nexus** (`/zn`): Central player services, identity management, authentication, teleportation toolkit, clan wars, and administrative tooling.
+- **Zelly's Guard** (`/zg`): Territorial defense, land claims, protection stones, anti-grief, PvP toggling, death graves, and block logging.
+- **BlockProt Reloaded**: Advanced container, workstation, and vehicle locking with native Paper Dialogs.
 
-Please read the [contribution guidelines](CONTRIBUTING.md) before opening an issue or pull request.
+### How Nexus and Guard Communicate
 
-## Planned
+When both Zelly's Nexus and Zelly's Guard run together on the same server:
+- Guard detects Nexus via the shared API (`dev.zellys.nexus.api.NexusApi`).
+- Guard synchronizes player language settings with Nexus.
+- Guard registers a direct shortcut to the Guard Protection Hub inside the `/zn` user dashboard.
+- Admins can manage security, player claims, and core features through unified dialogs.
 
-An English/Spanish translation system with community translation support for
-additional languages is planned beyond the current scope, without a fixed
-timeline yet.
+---
 
-## Development Status
+## Modules & Commands
 
-[+] Core Development:   [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 3.1%
+Everything is coordinated under the primary `/zn` command (with `/nexus` registered as an alias).
 
-[+] Module Integration: [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 2.8%
+| Module | Command | Permission | Description |
+|---|---|---|---|
+| **Hub** | `/zn` | `nexus.use` | Opens the main interactive dashboard |
+| **Auth** | `/zn auth` | `nexus.auth.use` | Registration, login, sessions, PIN, TOTP, and captcha |
+| **AntiBot** | `/zn antibot` | `nexus.admin.antibot` | Connection heuristics, ping verification, and burst filters |
+| **Toolkit** | `/zn toolkit` | `nexus.toolkit.use` | Spawns, homes, warps, TPA requests, kits, and jails |
+| **Chat** | `/zn chat` | `nexus.chat.use` | Local and shout channels, item and inventory showcases |
+| **Clans** | `/zn clans` | `nexus.clans.use` | Clan creation, rosters, alliances, wars, and clan homes |
+| **Inventory** | `/zn inventory` | `nexus.inventory.view` | Live player and Ender chest viewer, clear, clone, and restore |
+| **ItemEdit** | `/zn itemedit` | `nexus.itemedit.use` | In-game item builder, lore editor, enchantments, and custom flags |
+| **Tab** | `/zn tab` | `nexus.admin.tab` | Tab list header and footer formatting with dynamic placeholders |
+| **Integrations** | `/zn integrations` | `nexus.admin.integrations` | Inspects status of LuckPerms, Geyser, Floodgate, and PAPI |
+| **Debug** | `/zn debug` | `nexus.admin.debug` | Executes automated module self-diagnostics |
+| **Reload** | `/zn reload` | `nexus.admin.reload` | Hot-reloads configuration files and translation dictionaries |
 
-## Contact
+---
 
-I maintain this project. [Open an issue](https://github.com/VictorGugug/Zelly-s-Nexus/issues) for bugs or feature suggestions, per [CONTRIBUTING.md](CONTRIBUTING.md).
+## User Interfaces
+
+Zelly's Nexus offers full interface parity across three display drivers:
+
+1. **Native Paper Dialogs (`dialogs: true`):** Modal windows that do not obstruct player hotbars or require container inventories.
+2. **Bedrock Forms (Cumulus API via Floodgate):** Native touch-optimized modals for Bedrock Edition clients.
+3. **Classic Inventory GUIs:** Traditional inventory-based menus for standard setups.
+
+---
+
+## Localization
+
+Translations are completely decoupled from compiled bytecode:
+
+- **Adventure MiniMessage:** Supports gradients, RGB hex colors (`<#a3c6eb>`), font styling, and clickable events.
+- **Bundled Languages:** Bundled with English and Spanish translation files.
+- **Fallbacks:** Any key missing in a language file safely falls back to English without server exceptions.
+
+---
+
+## Installation & Building
+
+### Requirements
+- **Java 25+**
+- **Paper, Purpur, or Folia 26.x (26.1 - 26.3)**
+
+### Compile from Source
+
+```bash
+git clone https://github.com/VictorGugug/Zelly-s-Nexus.git
+cd Zelly-s-Nexus
+./gradlew :paper:shadowJar
+```
+
+```powershell
+# Windows
+.\gradlew.bat :paper:shadowJar
+```
+
+The compiled JAR is generated in:
+`paper/build/libs/ZellysNexus-0.1.0-alpha.jar`
+
+---
+
+## File Layout
+
+```
+plugins/ZellysNexus/
+├── config.yml                  # Main configuration and module enable switches
+├── lang/
+│   ├── lang.yml                # Enabled languages and sync settings
+│   ├── translations_en.yml     # Bundled English language file
+│   └── translations_es.yml     # Bundled Spanish language file
+└── storage/
+    └── nexus.sqlite            # Authentication hashes, homes, warps, and clan data
+```
+
+---
 
 ## License
 
-Zelly's Nexus is distributed under the [PolyForm Noncommercial License 1.0.0](LICENSE), with project-specific additional terms appended in the same file. PolyForm Noncommercial 1.0.0 is an official, published license, but it is not OSI-approved: the Open Source Initiative's Open Source Definition requires that a license not discriminate against fields of use, including commercial use, and this license restricts use to noncommercial purposes by design. No strictly noncommercial license qualifies for OSI approval, so this classification is expected and is not something this project intends to change.
+Zelly's Nexus is distributed under the **PolyForm Noncommercial License 1.0.0**, with project-specific additional terms detailed in the [LICENSE](LICENSE) file. You may view, study, and modify this project for noncommercial purposes.

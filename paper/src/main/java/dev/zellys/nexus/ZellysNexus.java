@@ -76,7 +76,7 @@ public final class ZellysNexus extends JavaPlugin {
         znCommand = new ZnRootCommand(this, translator, dialogs);
 
         this.getLifecycleManager().registerEventHandler(io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents.COMMANDS, event -> {
-            event.registrar().register("zn", znCommand);
+            event.registrar().register("zn", "Zelly's Nexus", List.of("nexus"), znCommand);
         });
 
         long translationMs = (System.nanoTime() - start) / 1_000_000;
