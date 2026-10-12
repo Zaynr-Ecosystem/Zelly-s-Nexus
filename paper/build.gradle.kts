@@ -24,12 +24,12 @@ dependencies {
     implementation(project(":api"))
     implementation("at.favre.lib:bcrypt:0.10.2")
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
-    compileOnly("org.apache.logging.log4j:log4j-core:2.26.0")
+    compileOnly("org.apache.logging.log4j:log4j-core:2.26.1")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("io.papermc.paper:paper-api:26.3.build.+")
-    testImplementation("org.apache.logging.log4j:log4j-core:2.26.0")
+    testImplementation("org.apache.logging.log4j:log4j-core:2.26.1")
 }
 
 base {
