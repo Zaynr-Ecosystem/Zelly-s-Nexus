@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+# Default maximum number of homes a player may set without permission overrides.
+# Route: Dialog: User > Homes > Limits | Menu: User > Homes (slot 46)
+default-max-homes: 3
+
+# Warmup delay in seconds before teleporting to a home.
+# Route: Dialog: User > Homes > Warmup | Menu: User > Homes (slot 47)
+warmup-seconds: 3
+
+# Cooldown delay in seconds between home teleports.
+# Route: Config only (no screen yet)
+cooldown-seconds: 5
+
+# Whether moving during warmup cancels the teleportation.
+# Route: Config only (no screen yet)
+cancel-on-move: true
+
+# Whether taking damage during warmup cancels the teleportation.
+# Route: Config only (no screen yet)
+cancel-on-damage: true

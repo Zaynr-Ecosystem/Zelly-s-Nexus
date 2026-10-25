@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: false
+
+# Default sentence duration if none is specified (e.g. 15m, 1h, 1d).
+# Route: Dialog: Staff > Jail > Default Duration | Menu: Staff > Jail (slot 11)
+default-duration: "15m"
+
+# Commands that jailed players are strictly prevented from executing.
+# Route: Dialog: Staff > Jail > Blocked Commands | Menu: Staff > Jail (slot 12)
+blocked-commands:
+  - "/spawn"
+  - "/home"
+  - "/homes"
+  - "/warp"
+  - "/warps"
+  - "/tp"
+  - "/tpa"
+  - "/tpaccept"
+  - "/pay"
+  - "/msg"
+  - "/tell"
+  - "/r"
+
+# Whether jailed players are prevented from speaking in public and private chat.
+# Route: Dialog: Staff > Jail > Block Chat | Menu: Staff > Jail (slot 13)
+block-chat: true
+
+# Whether unjailed players are returned to their location prior to imprisonment.
+# If false, player is released at world spawn.
+# Route: Dialog: Staff > Jail > Release Location | Menu: Staff > Jail (slot 14)
+release-to-previous-location: true

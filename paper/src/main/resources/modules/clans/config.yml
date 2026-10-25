@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Zar
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Pending invitation expiration window in seconds
+# Route: Config only (no screen yet)
+invite-seconds: 120
+
+# Name and tag constraints
+# Route: Config only (no screen yet)
+naming:
+  # Route: Config only (no screen yet)
+  min-name-length: 3
+  # Route: Config only (no screen yet)
+  max-name-length: 32
+  # Route: Config only (no screen yet)
+  max-tag-length: 6
+
+# Membership and clan capacity
+# Route: Config only (no screen yet)
+membership:
+  # Maximum members per clan
+  # Route: Config only (no screen yet)
+  max-members: 10
+  # Economy cost to create a clan (requires Vault)
+  # Route: Config only (no screen yet)
+  creation-cost: 0
+
+# Teleportation and warfare
+# Route: Config only (no screen yet)
+gameplay:
+  # Default friendly fire setting for new clans
+  # Route: Config only (no screen yet)
+  friendly-fire-default: false
+  # Warmup seconds before teleporting to clan home (/clan home)
+  # Route: Config only (no screen yet)
+  home-warmup-seconds: 3
+  # Maximum allied clans allowed
+  # Route: Config only (no screen yet)
+  max-allies: 3
+  # Maximum rival clans allowed
+  # Route: Config only (no screen yet)
+  max-rivals: 5

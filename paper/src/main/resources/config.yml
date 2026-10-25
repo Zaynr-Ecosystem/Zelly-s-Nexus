@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+config-version: 3
+language: "es"
+
+# Bedrock players see Floodgate forms when Floodgate is installed.
+# Route: Global
+bedrock_forms: true
+
+# Show the first-start setup notice to administrators.
+# Route: Admin hub > About
+setup_notice: true
+
+# Apply the recommended setup on the next start, then reset this key to false.
+# Route: Admin hub > Recommended
+apply_recommended_on_start: false
+
+admin_tiers:
+  # Segment administrator capabilities by tier. When false, the plain admin node grants every capability.
+  # Route: Admin hub > Permissions
+  enabled: false
+
+commands:
+  # Register direct root shortcuts (/spawn, /home, /heal, /login, etc.)
+  register-root-aliases: false
+  # Root command names to exclude from registration. The defaults collide with
+  # vanilla commands; remove a name to let Zelly's Nexus replace that command.
+  disabled-root-aliases: [kill, kick, time, weather, msg, gamemode]
+
+updater:
+  check-on-boot: true
+
+# Automatic configuration and module reloading on file change.
+# When enabled, the plugin watches configuration files and automatically hot-reloads
+# without requiring /zn reload or full server restarts.
+auto_reload:
+  enabled: true
+  check_interval_seconds: 3
+  notify_admins: true

@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: false
+
+# Custom kick message shown to players who are not on the whitelist.
+# Supports Adventure MiniMessage formatting and placeholders: <player>, <server>.
+# Route: Dialog: Admin > Whitelist > Kick Message | Menu: Admin > Whitelist (slot 46)
+kick-message: "<red><bold>Server Whitelist Active</bold></red><newline><newline><gray>You are not whitelisted on <yellow><server></yellow>.<newline><gray>Please contact the server administrator to request access."
+
+# Whether to broadcast whitelist toggles to admins in chat.
+# Route: Dialog: Admin > Whitelist > Broadcast | Menu: Admin > Whitelist (slot 45)
+broadcast-changes: true

@@ -1,0 +1,37 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: false
+
+# Default countdown delay in seconds before stopping or restarting.
+# Route: Dialog: Admin > Server Control > Delay | Menu: Admin > Server Control (slot 11)
+default-delay-seconds: 30
+
+# Broadcast channels for shutdown/restart announcements.
+# Route: Dialog: Admin > Server Control > Broadcast | Menu: Admin > Server Control (slot 12)
+broadcast:
+  # Route: Dialog: Admin > Server Control > Broadcast Chat | Menu: Admin > Server Control (slot 12)
+  chat: true
+  # Route: Dialog: Admin > Server Control > Broadcast Title | Menu: Admin > Server Control (slot 13)
+  title: true
+  # Route: Dialog: Admin > Server Control > Broadcast Actionbar | Menu: Admin > Server Control (slot 14)
+  actionbar: true
+  # Route: Dialog: Admin > Server Control > Broadcast Bossbar | Menu: Admin > Server Control (slot 15)
+  bossbar: true
+
+# Kick message shown to online players when the server shuts down or restarts.
+# Supports Adventure MiniMessage formatting.
+# Route: Dialog: Admin > Server Control > Kick Message | Menu: Admin > Server Control (slot 16)
+kick-message: "<red>Server is stopping or restarting.<newline><gray>Please rejoin shortly."
+
+# Restart script name or path (relative to server root).
+# If unconfigured or missing on disk, restart falls back cleanly to stop.
+# Route: Config only (no screen yet)
+restart-script: "start.sh"

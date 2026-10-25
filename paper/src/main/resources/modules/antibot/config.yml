@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Zar
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Connection rate throttling window in seconds
+# Route: Config only (no screen yet)
+window-seconds: 10
+
+# Maximum joins allowed per IP within the throttling window before throttling kicks in
+# Route: Config only (no screen yet)
+max-joins-per-window: 4
+
+# Automated attack mode mitigation
+# Route: Config only (no screen yet)
+attack-mode:
+  # Automatically activate attack mode when abnormal connection spikes occur
+  # Route: Config only (no screen yet)
+  auto-enable: true
+  # Joins per second threshold to trigger attack mode
+  # Route: Config only (no screen yet)
+  threshold: 8
+  # Duration in seconds that attack mode remains active once triggered
+  # Route: Config only (no screen yet)
+  duration-seconds: 60
+
+# Handshake verification settings
+# Route: Config only (no screen yet)
+checks:
+  # Require a valid server ping before accepting player login
+  # Route: Config only (no screen yet)
+  require-ping: false
+  # Alert staff members with permission when attack mode triggers
+  # Route: Config only (no screen yet)
+  alert-staff: true

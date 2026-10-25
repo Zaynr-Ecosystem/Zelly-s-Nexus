@@ -1,0 +1,152 @@
+# Copyright (c) 2026 Zar
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Default title timings in ticks; an entry can override them.
+# Route: Config only (no screen yet)
+title-fade:
+  # Route: Config only (no screen yet)
+  fade-in: 10
+  # Route: Config only (no screen yet)
+  stay: 80
+  # Route: Config only (no screen yet)
+  fade-out: 10
+
+# Chat messages. Public goes to every online player, private only to the player.
+# Each entry takes priority, an optional permission and its messages.
+# Route: Config only (no screen yet)
+chat:
+  # Route: Admin hub > Config editor > join (status only)
+  enabled: true
+  # Route: Config only (no screen yet)
+  public:
+    # Route: Config only (no screen yet)
+    first-join:
+      - priority: 0
+        # Route: Config only (no screen yet)
+        messages:
+          - "&6[&e+&6] &f<player> &7joined for the first time! &8#<uniquejoins>"
+    # Route: Config only (no screen yet)
+    join:
+      - priority: 0
+        # Route: Config only (no screen yet)
+        messages:
+          - "&8[&a+&8] &7<player> joined the server"
+    # Route: Config only (no screen yet)
+    quit:
+      - priority: 0
+        # Route: Config only (no screen yet)
+        messages:
+          - "&8[&c-&8] &7<player> left the server"
+  # Route: Config only (no screen yet)
+  private:
+    # Route: Config only (no screen yet)
+    first-join: []
+    # Route: Config only (no screen yet)
+    join: []
+    # Route: Config only (no screen yet)
+    quit: []
+
+# Titles shown on screen. An entry sets title and subtitle; fade-in, stay and
+# fade-out are optional and fall back to title-fade.
+# Route: Config only (no screen yet)
+title:
+  # Route: Admin hub > Config editor > join (status only)
+  enabled: false
+  # Route: Config only (no screen yet)
+  public:
+    # Route: Config only (no screen yet)
+    first-join:
+      - priority: 0
+        # Route: Config only (no screen yet)
+        title: "&6Welcome to the server!"
+        # Route: Config only (no screen yet)
+        subtitle: "&f<player>&7, have fun"
+    # Route: Config only (no screen yet)
+    join: []
+    # Route: Config only (no screen yet)
+    quit: []
+  # Route: Config only (no screen yet)
+  private:
+    # Route: Config only (no screen yet)
+    first-join: []
+    # Route: Config only (no screen yet)
+    join: []
+    # Route: Config only (no screen yet)
+    quit: []
+
+# Actionbar lines shown above the hotbar.
+# Route: Config only (no screen yet)
+actionbar:
+  # Route: Admin hub > Config editor > join (status only)
+  enabled: false
+  # Route: Config only (no screen yet)
+  public:
+    # Route: Config only (no screen yet)
+    first-join:
+      - priority: 0
+        # Route: Config only (no screen yet)
+        message: "&6Welcome, &f<player>&6!"
+    # Route: Config only (no screen yet)
+    join: []
+    # Route: Config only (no screen yet)
+    quit: []
+  # Route: Config only (no screen yet)
+  private:
+    # Route: Config only (no screen yet)
+    first-join: []
+    # Route: Config only (no screen yet)
+    join: []
+    # Route: Config only (no screen yet)
+    quit: []
+
+# Sounds played on join and quit.
+# Route: Config only (no screen yet)
+sound:
+  # Route: Admin hub > Config editor > join (status only)
+  enabled: false
+  # Route: Config only (no screen yet)
+  public:
+    # Route: Config only (no screen yet)
+    first-join:
+      - priority: 0
+        # Route: Config only (no screen yet)
+        sound: "entity.player.levelup"
+        # Route: Config only (no screen yet)
+        volume: 1.0
+        # Route: Config only (no screen yet)
+        pitch: 1.0
+    # Route: Config only (no screen yet)
+    join:
+      - priority: 0
+        # Route: Config only (no screen yet)
+        sound: "entity.experience_orb.pickup"
+        # Route: Config only (no screen yet)
+        volume: 1.0
+        # Route: Config only (no screen yet)
+        pitch: 1.0
+    # Route: Config only (no screen yet)
+    quit:
+      - priority: 0
+        # Route: Config only (no screen yet)
+        sound: "entity.item.pickup"
+        # Route: Config only (no screen yet)
+        volume: 1.0
+        # Route: Config only (no screen yet)
+        pitch: 0.8
+  # Route: Config only (no screen yet)
+  private:
+    # Route: Config only (no screen yet)
+    first-join: []
+    # Route: Config only (no screen yet)
+    join: []
+    # Route: Config only (no screen yet)
+    quit: []

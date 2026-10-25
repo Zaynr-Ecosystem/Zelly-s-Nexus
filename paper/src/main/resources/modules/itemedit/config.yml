@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Zar
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# General lore line limits
+# Route: Config only (no screen yet)
+lore-lines: 8
+
+# Name and description editing limits
+# Route: Config only (no screen yet)
+limits:
+  # Maximum character length for custom item names
+  # Route: Config only (no screen yet)
+  max-name-length: 64
+  # Maximum character length per lore line
+  # Route: Config only (no screen yet)
+  max-lore-line-length: 128
+
+# Formatting permissions
+# Route: Config only (no screen yet)
+formatting:
+  # Allow legacy color codes (&a, &b, etc.)
+  # Route: Config only (no screen yet)
+  allow-color-codes: true
+  # Allow Adventure MiniMessage tags (<rainbow>, <red>, etc.)
+  # Route: Config only (no screen yet)
+  allow-minimessage: true
+
+# Economy repair settings (/repair)
+# Route: Config only (no screen yet)
+economy:
+  # Cost in economy currency to repair an item (0 for free)
+  # Route: Config only (no screen yet)
+  repair-cost: 0

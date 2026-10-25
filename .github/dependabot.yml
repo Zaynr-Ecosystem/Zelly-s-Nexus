@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "NEXUS:main(chore)"
+    labels:
+      - dependencies
+  - package-ecosystem: gradle
+    directories:
+      - /
+      - /common
+      - /paper
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "NEXUS:main(chore)"
+    labels:
+      - dependencies

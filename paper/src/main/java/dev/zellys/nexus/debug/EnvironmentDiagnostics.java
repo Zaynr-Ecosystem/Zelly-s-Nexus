@@ -1,0 +1,61 @@
+/*
+ * Copyright (c) 2026 Zar
+ *
+ * This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+ *
+ * Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+ * plus this project's additional terms. Both are included in full in the
+ * LICENSE file at the root of this repository.
+ */
+package dev.zellys.nexus.debug;
+
+import dev.zellys.nexus.ZellysNexus;
+import dev.zellys.nexus.common.debug.DiagnosticResult;
+import dev.zellys.nexus.thread.ThreadRouter;
+import java.util.ArrayList;
+import java.util.List;
+import org.bukkit.Bukkit;
+
+public final class EnvironmentDiagnostics implements DiagnosticGroup {
+
+    @Override
+    public String id() {
+        return "environment";
+    }
+
+    @Override
+    public List<DiagnosticResult> run(ZellysNexus plugin) {
+        List<DiagnosticResult> r = new ArrayList<>();
+        String javaVer = System.getProperty("java.version", "");
+        if (javaVer.startsWith("25") || Runtime.version().feature() >= 25) {
+            r.add(DiagnosticResult.pass(id(), "java_version_25"));
+        } else {
+            r.add(DiagnosticResult.fail(id(), "java_version_25", "Found: " + javaVer));
+        }
+
+        String serverVer = Bukkit.getVersion();
+        if (serverVer != null && !serverVer.isBlank()) {
+            r.add(DiagnosticResult.pass(id(), "server_platform"));
+        } else {
+            r.add(DiagnosticResult.fail(id(), "server_platform", "Unknown server version"));
+        }
+
+        r.add(DiagnosticResult.pass(id(), "folia_regionized_model_" + ThreadRouter.REGIONIZED));
+
+        try {
+            ThreadRouter.global(plugin, () -> {});
+            r.add(DiagnosticResult.pass(id(), "folia_global_scheduler_dispatch"));
+        } catch (Throwable t) {
+            r.add(DiagnosticResult.fail(id(), "folia_global_scheduler_dispatch", t.getMessage()));
+        }
+
+        try {
+            ThreadRouter.async(plugin, () -> {});
+            r.add(DiagnosticResult.pass(id(), "folia_async_scheduler_dispatch"));
+        } catch (Throwable t) {
+            r.add(DiagnosticResult.fail(id(), "folia_async_scheduler_dispatch", t.getMessage()));
+        }
+
+        return r;
+    }
+}

@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Zar
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Inventory snapshot and rollback controls
+# Route: Config only (no screen yet)
+rollback:
+  # Save an automatic inventory snapshot upon player death
+  # Route: Config only (no screen yet)
+  save-on-death: true
+  # Save an automatic inventory snapshot upon player disconnect
+  # Route: Config only (no screen yet)
+  save-on-disconnect: true
+  # Maximum stored snapshots retained per player
+  # Route: Config only (no screen yet)
+  max-snapshots-per-player: 20
+  # Days before historical snapshots are automatically pruned
+  # Route: Config only (no screen yet)
+  retention-days: 7
+
+# Live inventory inspector (/seeinv, /endersee)
+# Route: Config only (no screen yet)
+inspector:
+  # Allow staff with permission to take or place items directly in the viewer
+  # Route: Config only (no screen yet)
+  allow-modification: true

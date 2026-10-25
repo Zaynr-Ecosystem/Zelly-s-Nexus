@@ -1,0 +1,116 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+# General session duration in hours before players must re-authenticate
+# Route: Config only (no screen yet)
+session-hours: 12
+
+# Maximum number of registered accounts allowed per IP address
+# Route: Config only (no screen yet)
+max-accounts-per-ip: 3
+
+# Minimum and maximum password lengths allowed
+# Route: Config only (no screen yet)
+min-password-length: 4
+# Route: Config only (no screen yet)
+max-password-length: 64
+
+# Maximum failed login attempts allowed before temporary lockout
+# Route: Config only (no screen yet)
+max-failed-attempts: 5
+
+# Lockout duration in seconds once max failed attempts is exceeded
+# Route: Config only (no screen yet)
+lockout-seconds: 60
+
+# Expiration window in seconds for one-time passwords (TOTP/PIN)
+# Route: Config only (no screen yet)
+otp-expiry-seconds: 300
+
+# Tick delay before displaying the authentication dialog form on join
+# Route: Config only (no screen yet)
+form-delay-ticks: 20
+
+# Automatic login for Floodgate (Bedrock) players
+# Route: Config only (no screen yet)
+auto-login-bedrock: true
+
+# Automatic login for verified Mojang premium accounts
+# Route: Config only (no screen yet)
+auto-login-premium: true
+
+# Timeout in seconds before kicking an unauthenticated player (0 to disable)
+# Route: Config only (no screen yet)
+login-timeout-seconds: 60
+
+# Security restrictions applied while the player is unauthenticated
+# Route: Config only (no screen yet)
+security-effects:
+  # Apply blindness effect
+  # Route: Config only (no screen yet)
+  blindness: true
+  # Prevent player movement / apply slowness
+  # Route: Config only (no screen yet)
+  slowness: true
+  # Prevent taking damage or starvation
+  # Route: Config only (no screen yet)
+  invulnerability: true
+  # Prevent sending messages in chat before login
+  # Route: Config only (no screen yet)
+  mute-chat: true
+
+# Commands permitted while unauthenticated
+# Route: Config only (no screen yet)
+allowed-commands:
+  - "/login"
+  - "/register"
+  - "/l"
+  - "/reg"
+
+# Mojang API verification and caching settings
+# Route: Config only (no screen yet)
+mojang:
+  # Route: Config only (no screen yet)
+  timeout-seconds: 4
+  # Route: Config only (no screen yet)
+  cache-seconds: 3600
+  # Route: Config only (no screen yet)
+  negative-cache-seconds: 60
+
+# Premium verification policy for proxy and standalone servers
+# Route: Config only (no screen yet)
+premium:
+  # Trust the UUID forwarded by an online-mode proxy as proof of a premium account
+  # Route: Config only (no screen yet)
+  proxy-trust: true
+  # Reserved for a direct Mojang verifier; the adapter is disabled by default
+  # Route: Config only (no screen yet)
+  direct-verification: false
+  # Action for an unverified premium name: password or kick
+  # Route: Config only (no screen yet)
+  name-protection: password
+  # Never auto-login when the Mojang check fails or times out
+  # Route: Config only (no screen yet)
+  fail-closed: true
+
+# Floodgate (Bedrock) account policy
+# Route: Config only (no screen yet)
+bedrock:
+  # Allow linked Bedrock accounts to auto-login under their Java UUID
+  # Route: Config only (no screen yet)
+  linked-accounts: true
+
+# Isolated limbo authentication world
+# Unauthenticated players stay in this world until login/registration completes
+isolated-world:
+  enabled: true
+  name: "nexus_auth"

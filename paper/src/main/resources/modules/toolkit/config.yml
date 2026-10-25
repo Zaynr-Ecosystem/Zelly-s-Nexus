@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Zar
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# General /near command radius in blocks
+# Route: Config only (no screen yet)
+near-radius: 100
+
+# Burn duration in ticks applied when igniting players via moderation commands
+# Route: Config only (no screen yet)
+burn-ticks: 100
+
+# Teleportation request (/tpa, /tpahere) expiration window in seconds
+# Route: Config only (no screen yet)
+tpa-timeout-seconds: 120
+
+# Teleportation delays and warmups
+# Route: Config only (no screen yet)
+teleport:
+  # Warmup in seconds before teleporting players
+  # Route: Config only (no screen yet)
+  warmup-seconds: 3
+  # Cancel teleportation if player moves before the warmup finishes
+  # Route: Config only (no screen yet)
+  cancel-on-move: true
+  # Cancel teleportation if player receives damage before the warmup finishes
+  # Route: Config only (no screen yet)
+  cancel-on-damage: true
+
+# Home (/home, /sethome) settings
+# Route: Config only (no screen yet)
+homes:
+  # Default maximum homes allowed per player
+  # Route: Config only (no screen yet)
+  default-max-homes: 3
+
+# Spawn settings
+# Route: Config only (no screen yet)
+spawn:
+  # Teleport to spawn on first join
+  # Route: Config only (no screen yet)
+  on-first-join: true
+  # Teleport to spawn on respawn/death
+  # Route: Config only (no screen yet)
+  on-death: false
+
+# Return to previous location (/back)
+# Route: Config only (no screen yet)
+back:
+  # Save position on death for /back
+  # Route: Config only (no screen yet)
+  save-on-death: true
+  # Cooldown in seconds before using /back again
+  # Route: Config only (no screen yet)
+  cooldown-seconds: 10
+
+# Random teleport (/rtp, /tpr) settings
+# Route: Config only (no screen yet)
+rtp:
+  # Minimum and maximum coordinates in blocks
+  # Route: Config only (no screen yet)
+  rtp-min: -1000
+  # Route: Config only (no screen yet)
+  rtp-max: 1000
+  # Cooldown in seconds between uses
+  # Route: Config only (no screen yet)
+  cooldown-seconds: 60

@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: false
+
+# Safe mode: strikes produce lightning visuals and sounds, but cause no damage or fire.
+# Route: Dialog: Moderator > Thor > Safe Mode | Menu: Moderator > Thor (slot 11)
+default-safe-mode: true
+
+# Whether lightning strikes ignite blocks and entities with fire.
+# Route: Dialog: Moderator > Thor > Fire | Menu: Moderator > Thor (slot 12)
+default-fire: false
+
+# Damage amount inflicted by non-safe lightning strikes.
+# Route: Dialog: Moderator > Thor > Damage | Menu: Moderator > Thor (slot 13)
+default-damage: 5.0
+
+# Default number of lightning strikes per invocation (range 1-10).
+# Route: Dialog: Moderator > Thor > Strike Count | Menu: Moderator > Thor (slot 14)
+default-strike-count: 1
+
+# Whether extra explosion and electrical spark particles are spawned at the strike point.
+# Route: Dialog: Moderator > Thor > Particles | Menu: Moderator > Thor (slot 15)
+particles: true

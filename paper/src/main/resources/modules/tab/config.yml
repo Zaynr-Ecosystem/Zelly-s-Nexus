@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Zar
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# TabList header and footer configuration
+# Route: Config only (no screen yet)
+tablist:
+  # Enable dynamic tablist header and footer
+  # Route: Admin hub > Config editor > tab (status only)
+  enabled: true
+  # Refresh interval in server ticks (20 ticks = 1 second)
+  # Route: Config only (no screen yet)
+  update-interval-ticks: 20
+  # Colorize ping indicators dynamically
+  # Route: Config only (no screen yet)
+  colorize-ping: true
+
+  # Header lines supporting Adventure MiniMessage
+  # Route: Config only (no screen yet)
+  header:
+    - "<gold><bold>Zelly's Nexus</bold></gold>"
+    - "<gray>Players Online: <green><online></green>/<white><max></white></gray>"
+
+  # Footer lines supporting Adventure MiniMessage
+  # Route: Config only (no screen yet)
+  footer:
+    - "<gray>Ping: <green><ping>ms</green> <dark_gray>| <gray>TPS: <green><tps></green></gray>"
+    - "<yellow>Visit our Discord to join community events!</yellow>"
+
+# BossBar broadcast display settings
+# Route: Config only (no screen yet)
+bossbar:
+  # Duration in ticks that announcement bossbars remain visible
+  # Route: Config only (no screen yet)
+  duration-ticks: 200
+  # BossBar color (BLUE, GREEN, PINK, PURPLE, RED, WHITE, YELLOW)
+  # Route: Config only (no screen yet)
+  color: BLUE
+  # BossBar overlay (PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20)
+  # Route: Config only (no screen yet)
+  overlay: PROGRESS

@@ -1,0 +1,22 @@
+/*
+ * Copyright (c) 2026 Zar
+ *
+ * This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+ *
+ * Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+ * plus this project's additional terms. Both are included in full in the
+ * LICENSE file at the root of this repository.
+ */
+package dev.zellys.nexus.platform;
+
+import java.util.UUID;
+import org.jetbrains.annotations.NotNull;
+
+public record BedrockIdentity(
+    @NotNull String gamertag,
+    @NotNull String serverName,
+    @NotNull UUID serverId,
+    @NotNull String xuid,
+    boolean linked
+) {
+}

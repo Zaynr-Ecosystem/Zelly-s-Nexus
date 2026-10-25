@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Zar
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Name shown on the ban, kick and suspend screens.
+# Route: Config only (no screen yet)
+server-name: "the server"
+
+# Duration applied by /zn suspend when none is given (s, m, h, d, w or perm).
+# Route: Config only (no screen yet)
+default-suspend-duration: "7d"
+
+# Render the ban, kick and suspend screens on login refusal and kicks.
+# Route: Config only (no screen yet)
+screens: true
+
+# Date format used on the screens.
+# Route: Config only (no screen yet)
+date-format: "yyyy-MM-dd HH:mm"
+
+# Links shown on the screens.
+# Route: Config only (no screen yet)
+help-url: "https://zaynr-ecosystem.github.io/"
+# Route: Config only (no screen yet)
+appeal-url: "https://zaynr-ecosystem.github.io/"
+# Route: Config only (no screen yet)
+store-url: "https://zaynr-ecosystem.github.io/"

@@ -1,0 +1,225 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+# Whether this module is active. Requires a full server restart.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+# Chat channels & radius settings
+# Route: Config only (no screen yet)
+channels:
+  # Default channel when typing without a prefix ("local" or "global")
+  # Route: Config only (no screen yet)
+  default-channel: "local"
+  # Radius in blocks for local chat message delivery
+  # Route: Config only (no screen yet)
+  local-radius: 100
+  # Prefix to shout globally (e.g. !hello sends to global even if local is active)
+  # Route: Config only (no screen yet)
+  shout-prefix: "!"
+  # Permission required to use global shout prefix or command
+  # Route: Config only (no screen yet)
+  shout-permission: "zn.chat.shout"
+
+# Chat formatting (Powered by Adventure MiniMessage)
+# Available placeholders:
+#   <player>       - Player display name
+#   <name>         - Player raw username
+#   <prefix>       - LuckPerms / Vault group or player prefix
+#   <suffix>       - LuckPerms / Vault group or player suffix
+#   <group>        - Player primary group name
+#   <ping>         - Player ping in milliseconds
+#   <world>        - Current world name
+#   <message>      - The sent message content
+# Route: Config only (no screen yet)
+formatting:
+  # Default format for local chat
+  # Route: Config only (no screen yet)
+  local-format: "<gray>[L] <prefix><player><suffix><gray>: <white><message>"
+  # Default format for global chat / shout
+  # Route: Config only (no screen yet)
+  global-format: "<gold>[G] <prefix><player><suffix><gray>: <white><message>"
+
+  # Hover tooltip displayed when hovering over the player name in chat
+  # Route: Config only (no screen yet)
+  player-hover:
+    - "<gold><bold><player></bold></gold>"
+    - "<gray>Rank: <yellow><group></yellow>"
+    - "<gray>Ping: <green><ping>ms</green>"
+    - "<gray>World: <aqua><world></aqua>"
+    - ""
+    - "<yellow>Click to send a private message."
+
+  # Action when clicking on the player name in chat: SUGGEST_COMMAND, RUN_COMMAND, OPEN_URL
+  # Route: Config only (no screen yet)
+  player-click:
+    # Route: Config only (no screen yet)
+    action: "SUGGEST_COMMAND"
+    # Route: Config only (no screen yet)
+    value: "/msg <player> "
+
+  # Group-specific overrides (highest priority number wins).
+  # If the player has the group permission or primary group in LuckPerms,
+  # these formats override the default.
+  # Route: Config only (no screen yet)
+  groups:
+    # Route: Config only (no screen yet)
+    admin:
+      # Route: Config only (no screen yet)
+      priority: 100
+      # Route: Config only (no screen yet)
+      permission: "zn.chat.group.admin"
+      # Route: Config only (no screen yet)
+      local-format: "<red>[L-Admin] <prefix><player><suffix><dark_gray> » <white><message>"
+      # Route: Config only (no screen yet)
+      global-format: "<dark_red>[G-Admin] <prefix><player><suffix><dark_gray> » <white><message>"
+      # Route: Config only (no screen yet)
+      player-hover:
+        - "<dark_red><bold>ADMINISTRATOR</bold></dark_red>"
+        - "<gray>Player: <white><player></white>"
+        - "<gray>Rank: <red><group></red>"
+        - "<gray>Ping: <green><ping>ms</green>"
+        - ""
+        - "<yellow>Click to suggest /msg"
+      # Route: Config only (no screen yet)
+      player-click:
+        # Route: Config only (no screen yet)
+        action: "SUGGEST_COMMAND"
+        # Route: Config only (no screen yet)
+        value: "/msg <player> "
+    # Route: Config only (no screen yet)
+    mod:
+      # Route: Config only (no screen yet)
+      priority: 80
+      # Route: Config only (no screen yet)
+      permission: "zn.chat.group.mod"
+      # Route: Config only (no screen yet)
+      local-format: "<dark_purple>[L-Mod] <prefix><player><suffix><dark_gray> » <white><message>"
+      # Route: Config only (no screen yet)
+      global-format: "<light_purple>[G-Mod] <prefix><player><suffix><dark_gray> » <white><message>"
+    # Route: Config only (no screen yet)
+    vip:
+      # Route: Config only (no screen yet)
+      priority: 50
+      # Route: Config only (no screen yet)
+      permission: "zn.chat.group.vip"
+      # Route: Config only (no screen yet)
+      local-format: "<gold>[L-VIP] <prefix><player><suffix><gray> » <white><message>"
+      # Route: Config only (no screen yet)
+      global-format: "<yellow>[G-VIP] <prefix><player><suffix><gray> » <white><message>"
+
+# Interactive message placeholders
+# Route: Config only (no screen yet)
+placeholders:
+  # Replace [item] or [i] with the item held in the main hand + native tooltip
+  # Route: Config only (no screen yet)
+  item:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: true
+  # Replace [inv] with a clickable inventory inspection link
+  # Route: Config only (no screen yet)
+  inventory:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: true
+    # Route: Config only (no screen yet)
+    format: "<gold>[Inventory]</gold>"
+    # Route: Config only (no screen yet)
+    hover: "<yellow>Click to inspect inventory</yellow>"
+    # Route: Config only (no screen yet)
+    command: "/zn inv see <player>"
+  # Replace [ender] with a clickable ender chest inspection link
+  # Route: Config only (no screen yet)
+  enderchest:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: true
+    # Route: Config only (no screen yet)
+    format: "<light_purple>[EnderChest]</light_purple>"
+    # Route: Config only (no screen yet)
+    hover: "<yellow>Click to inspect ender chest</yellow>"
+    # Route: Config only (no screen yet)
+    command: "/zn inv endersee <player>"
+
+# Player mentions (@PlayerName)
+# Route: Config only (no screen yet)
+mentions:
+  # Route: Admin hub > Config editor > chat (status only)
+  enabled: true
+  # Highlight format in the chat message
+  # Route: Config only (no screen yet)
+  format: "<yellow><bold>@<target></bold></yellow>"
+  # Sound played to the mentioned player
+  # Route: Config only (no screen yet)
+  sound:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: true
+    # Route: Config only (no screen yet)
+    type: "block.note_block.bell"
+    # Route: Config only (no screen yet)
+    volume: 1.0
+    # Route: Config only (no screen yet)
+    pitch: 1.5
+  # Action bar notification to the mentioned player
+  # Route: Config only (no screen yet)
+  actionbar:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: true
+    # Route: Config only (no screen yet)
+    message: "<yellow><bold><player></bold> mentioned you in chat!</yellow>"
+
+# Moderation and anti-spam controls
+# Route: Config only (no screen yet)
+moderation:
+  # Delay in seconds between chat messages (0 to disable)
+  # Route: Config only (no screen yet)
+  cooldown-seconds: 1.5
+  # Route: Config only (no screen yet)
+  cooldown-bypass-permission: "zn.chat.bypass.cooldown"
+
+  # Prevent sending identical messages consecutively
+  # Route: Config only (no screen yet)
+  anti-duplicate:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: true
+
+  # Anti-Caps filter (converts excessive capitals to lowercase)
+  # Route: Config only (no screen yet)
+  anti-caps:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: true
+    # Route: Config only (no screen yet)
+    min-message-length: 6
+    # Route: Config only (no screen yet)
+    max-caps-percent: 60
+
+  # Word censor and swear filter
+  # Route: Config only (no screen yet)
+  swear-filter:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: false
+    # If true, block the whole message; if false, replace with censor-replacement
+    # Route: Config only (no screen yet)
+    block-message: false
+    # Route: Config only (no screen yet)
+    censor-replacement: "****"
+    # Route: Config only (no screen yet)
+    blocked-words: []
+
+# Scheduled periodic announcements
+# Route: Config only (no screen yet)
+announcements:
+  # Route: Admin hub > Config editor > chat (status only)
+  enabled: false
+  # Route: Config only (no screen yet)
+  interval-seconds: 180
+  # Route: Config only (no screen yet)
+  prefix: "<gold><bold>Nexus</bold></gold> <dark_gray>»</dark_gray> "
+  # Route: Config only (no screen yet)
+  messages:
+    - "<gray>Remember to protect your land with <yellow>/zg</yellow>!</gray>"
+    - "<gray>Need help? Check out <green>/help</green> or contact staff.</gray>"
+    - "<gray>Visit our community Discord to join weekly events!</gray>"
