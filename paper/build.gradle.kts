@@ -26,7 +26,7 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
     compileOnly("com.google.code.gson:gson:2.11.0")
     compileOnly("org.apache.logging.log4j:log4j-core:2.26.0")
-    compileOnly("org.geysermc.floodgate:api:2.2.4-SNAPSHOT")
+    compileOnly("org.geysermc.floodgate:api:2.2.5-SNAPSHOT")
     compileOnly("org.geysermc.cumulus:cumulus:1.1.2")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
