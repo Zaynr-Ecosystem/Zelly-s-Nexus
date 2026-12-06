@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It is distributed WITHOUT ANY
+# WARRANTY. See the LICENSE file at the root of this repository.
+
+# Whether this module is active. On by default; turn it off with /zn config or here.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+# Balance given to a player the first time they join while the module is on.
+starting-balance: "0"
+
+# Number of decimal places kept for every amount (0 to 8).
+decimal-places: 2
+
+# Highest balance an account may hold.
+max-balance: "1000000000000"
+
+# Smallest amount accepted by /zn pay.
+min-pay: "0.01"
+
+# Entries shown per page of /zn baltop.
+baltop-size: 10
+
+# Register Nexus as the Vault economy provider when Vault is installed.
+vault-provider: false
+
+# Short symbol shown by the {symbol} placeholder of "format" (for example "$"). Empty for none.
+symbol: ""
+
+# How an amount is written. Placeholders: {amount}, {symbol}, {currency} (singular or plural name).
+format: "{amount} {currency}"
+
+# Currency names per language code, singular (exactly 1) and plural.
+currency:
+  singular:
+    en: "Coin"
+    es: "Moneda"
+  plural:
+    en: "Coins"
+    es: "Monedas"

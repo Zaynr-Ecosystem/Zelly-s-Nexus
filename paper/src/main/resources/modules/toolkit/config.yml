@@ -1,0 +1,76 @@
+# Copyright (c) 2026 Zar
+# Whether this module is active. A change applies at once.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It is distributed WITHOUT ANY
+# WARRANTY. See the LICENSE file at the root of this repository.
+
+# General /zn near command radius in blocks
+near-radius: 100
+
+# Burn duration in ticks applied when igniting players via moderation commands
+burn-ticks: 100
+
+# Teleportation request (/zn tpa, /zn tpahere) expiration window in seconds
+tpa-timeout-seconds: 120
+
+# Teleportation delays and warmups
+teleport:
+  # Warmup in seconds before teleporting players
+  warmup-seconds: 3
+  # Cancel teleportation if player moves before the warmup finishes
+  cancel-on-move: true
+  # Cancel teleportation if player receives damage before the warmup finishes
+  cancel-on-damage: true
+  # true: a saved place (home, warp, /back, spawn) is checked before the teleport and moved to the closest safe spot, or refused with a message when there is none (lava, fire, void, rock)
+  safe-landing: true
+  # How many blocks around the saved place to look for a safe spot (0 checks only the exact place, at most 8)
+  safe-landing-radius: 3
+
+# Spawn settings
+spawn:
+  # Teleport to spawn on first join
+  on-first-join: false
+  # Teleport to spawn on respawn/death
+  on-death: false
+
+# Return to previous location (/zn back)
+back:
+  # Save position on death for /zn back
+  save-on-death: true
+  # Cooldown in seconds before using /zn back again
+  cooldown-seconds: 10
+  # true: every player can use /zn back (zn.teleport.back defaults to everyone); false: operators only
+  open-to-all: true
+
+# Random teleport (/zn rtp) settings
+rtp:
+  # Minimum and maximum coordinates in blocks
+  rtp-min: -1000
+  rtp-max: 1000
+  # Cooldown in seconds between uses
+  cooldown-seconds: 60
+
+# Away-from-keyboard status.
+afk:
+  # Minutes without movement, chat, commands or interaction before a player is marked AFK; 0 turns auto AFK off.
+  auto-minutes: 5
+  # Announce AFK changes to every online player instead of only the player.
+  broadcast: false
+
+# Nicknames set with /zn toolkit nick.
+nick:
+  # Longest nickname allowed (3 to 32); letters, digits and underscores only.
+  max-length: 16
+
+# Offline mail.
+mail:
+  # Tell players on join how many mail messages are waiting.
+  notify-on-join: true

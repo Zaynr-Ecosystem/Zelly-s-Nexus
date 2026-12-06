@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Zar
+# Whether this module is active. A change applies at once.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It is distributed WITHOUT ANY
+# WARRANTY. See the LICENSE file at the root of this repository.
+
+# Inventory snapshot and rollback controls
+rollback:
+  # Save an automatic inventory snapshot upon player death
+  save-on-death: true
+  # Save an automatic inventory snapshot upon player disconnect
+  save-on-disconnect: true
+  # Save an automatic inventory snapshot when a player joins
+  save-on-join: false
+  # Save an automatic inventory snapshot when a player changes world
+  save-on-world-change: true
+  # Maximum stored snapshots retained per player
+  max-snapshots-per-player: 20
+  # Days before historical snapshots are automatically pruned
+  retention-days: 7
+
+# Live inventory inspector (/zn inventory see, /zn inventory endersee)
+inspector:
+  # Allow staff with permission to take or place items directly in the viewer
+  allow-modification: false

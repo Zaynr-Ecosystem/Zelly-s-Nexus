@@ -1,0 +1,191 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It is distributed WITHOUT ANY
+# WARRANTY. See the LICENSE file at the root of this repository.
+
+# Whether this module is active. A change applies at once.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+# Chat channels & radius settings
+channels:
+  # Default channel when typing without a prefix ("local" or "global")
+  default-channel: "global"
+  # Radius in blocks for local chat message delivery
+  local-radius: 100
+  # Prefix to shout globally (e.g. !hello sends to global even if local is active)
+  shout-prefix: "!"
+  # Permission required to use global shout prefix or command
+  shout-permission: "zn.chat.shout"
+
+# Chat formatting (Powered by Adventure MiniMessage)
+# Available placeholders:
+#   <player>       - Player display name
+#   <name>         - Player raw username
+#   <tag>          - Clan tag such as "[Clan] " when the player is in a clan, nothing otherwise
+#   <channel>      - Channel marker from formatting.channel-marker (empty by default for global)
+#   <prefix>       - LuckPerms / Vault group or player prefix
+#   <suffix>       - LuckPerms / Vault group or player suffix
+#   <group>        - Player primary group name
+#   <ping>         - Player ping in milliseconds
+#   <world>        - Current world name
+#   <message>      - The sent message content
+formatting:
+  # Clan tag in chat (MiniMessage; <clan> is the clan name)
+  clan-tag-format: "<clan_color>[<clan>] </clan_color>"
+  # How [item] renders in chat (MiniMessage; <item> and <amount>)
+  item-display-format: "<aqua>[<item> x<amount>]</aqua>"
+  # Text of <channel> per channel (MiniMessage, may be empty). Put "<gold>[G] </gold>" in global to bring back a [G] marker.
+  channel-marker:
+    global: ""
+    local: "<dark_gray>[L] </dark_gray>"
+  # Default format for local chat
+  local-format: "<channel><tag><prefix><player><suffix><gray>: <white><message>"
+  # Default format for global chat / shout
+  global-format: "<channel><tag><prefix><player><suffix><gray>: <white><message>"
+
+  # Hover tooltip displayed when hovering over the player name in chat
+  player-hover:
+    - "<gold><bold><player></bold></gold>"
+    - "<gray>Rank: <yellow><group></yellow>"
+    - "<gray>Ping: <green><ping>ms</green>"
+    - "<gray>World: <aqua><world></aqua>"
+    - ""
+    - "<yellow>Click to send a private message."
+
+  # Action when clicking on the player name in chat: SUGGEST_COMMAND, RUN_COMMAND, OPEN_URL
+  player-click:
+    action: "SUGGEST_COMMAND"
+    value: "/msg <player> "
+
+  # Group-specific overrides (highest priority number wins).
+  # If the player has the group permission or primary group in LuckPerms,
+  # these formats override the default.
+  groups:
+    admin:
+      priority: 100
+      permission: "zn.chat.group.admin"
+      local-format: "<channel><tag><prefix><red><player></red><suffix><gray>: <white><message>"
+      global-format: "<channel><tag><prefix><red><player></red><suffix><gray>: <white><message>"
+      player-hover:
+        - "<dark_red><bold>ADMINISTRATOR</bold></dark_red>"
+        - "<gray>Player: <white><player></white>"
+        - "<gray>Rank: <red><group></red>"
+        - "<gray>Ping: <green><ping>ms</green>"
+        - ""
+        - "<yellow>Click to suggest /msg"
+      player-click:
+        action: "SUGGEST_COMMAND"
+        value: "/msg <player> "
+    mod:
+      priority: 80
+      permission: "zn.chat.group.mod"
+      local-format: "<channel><tag><prefix><light_purple><player></light_purple><suffix><gray>: <white><message>"
+      global-format: "<channel><tag><prefix><light_purple><player></light_purple><suffix><gray>: <white><message>"
+    vip:
+      priority: 50
+      permission: "zn.chat.group.vip"
+      local-format: "<channel><tag><prefix><gold><player></gold><suffix><gray>: <white><message>"
+      global-format: "<channel><tag><prefix><gold><player></gold><suffix><gray>: <white><message>"
+
+# Interactive message placeholders
+placeholders:
+  # Replace [item] or [i] with the item held in the main hand + native tooltip
+  item:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: true
+  # Replace [inv] with a clickable inventory inspection link
+  inventory:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: true
+    format: "<gold>[Inventory]</gold>"
+    hover: "<yellow>Click to inspect inventory</yellow>"
+    command: "/zn inventory see <player>"
+  # Replace [ender] with a clickable ender chest inspection link
+  enderchest:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: true
+    format: "<light_purple>[EnderChest]</light_purple>"
+    hover: "<yellow>Click to inspect ender chest</yellow>"
+    command: "/zn inventory endersee <player>"
+
+# Player mentions (@PlayerName)
+mentions:
+  # Route: Admin hub > Config editor > chat (status only)
+  enabled: true
+  # Highlight format in the chat message
+  format: "<yellow><bold>@<target></bold></yellow>"
+  # Sound played to the mentioned player
+  sound:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: true
+    type: "block.note_block.bell"
+    volume: 1.0
+    pitch: 1.5
+  # Action bar notification to the mentioned player
+  actionbar:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: true
+    message: "<yellow><bold><player></bold> mentioned you in chat!</yellow>"
+
+# Moderation and anti-spam controls
+moderation:
+  # Delay in seconds between chat messages (0 to disable)
+  cooldown-seconds: 1.5
+  cooldown-bypass-permission: "zn.chat.bypass.cooldown"
+
+  # Prevent sending identical messages consecutively
+  anti-duplicate:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: true
+
+  # Anti-Caps filter (converts excessive capitals to lowercase)
+  anti-caps:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: true
+    min-message-length: 6
+    max-caps-percent: 60
+
+  # Word censor and swear filter
+  swear-filter:
+    # Route: Admin hub > Config editor > chat (status only)
+    enabled: false
+    # If true, block the whole message; if false, replace with censor-replacement
+    block-message: false
+    censor-replacement: "****"
+    blocked-words: []
+
+# Scheduled periodic announcements
+announcements:
+  # Route: Admin hub > Config editor > chat (status only)
+  enabled: false
+  interval-seconds: 180
+  prefix: "<gold><bold>Nexus</bold></gold> <dark_gray>»</dark_gray> "
+  messages:
+    - "<gray>Remember to protect your land with <yellow>/zg</yellow>!</gray>"
+    - "<gray>Need help? Check out <green>/help</green> or contact staff.</gray>"
+
+# Death chat message options
+death:
+  # Text shown before every death message (MiniMessage)
+  prefix: "<red>☠ </red>"
+  # Colour of the vanilla death text (name or #RRGGBB)
+  message-color: "gray"
+  # Coordinates suffix when show-coordinates is on (<x>, <y>, <z>)
+  coords-format: "<dark_gray> (<x>, <y>, <z>)</dark_gray>"
+  # Append exact block coordinates to death announcements
+  show-coordinates: false
+
+# Advancement announcements.
+advancement:
+  # Format (MiniMessage). Placeholders: <player>, <action> (the translated "has completed the challenge"), <title>.
+  format: "<yellow><player></yellow><white> <action> [</white><title><white>]</white>"
+  # Colour of the advancement title (name or #RRGGBB).
+  title-color: "green"
+  # Colour of the title for challenge advancements.
+  challenge-color: "dark_purple"

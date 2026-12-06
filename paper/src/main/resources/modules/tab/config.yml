@@ -1,0 +1,95 @@
+# Copyright (c) 2026 Zar
+# Whether this module is active. A change applies at once.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It is distributed WITHOUT ANY
+# WARRANTY. See the LICENSE file at the root of this repository.
+
+# TabList header and footer configuration
+tablist:
+  # Clan tag before the player name (MiniMessage; <clan>)
+  clan-tag-format: "<clan_color>[<clan>] </clan_color>"
+  # Ping suffix shown when colorize-ping is on (MiniMessage; <ping>)
+  ping-format: " (<ping>ms)"
+  # Ping bands: below good-below is good, below ok-below is ok, otherwise bad. Colours accept a name or #RRGGBB.
+  ping:
+    good-below: 60
+    ok-below: 140
+    colors:
+      good: "green"
+      ok: "yellow"
+      bad: "red"
+  # Enable dynamic tablist header and footer
+  # Route: Admin hub > Config editor > tab (status only)
+  enabled: true
+  # Refresh interval in server ticks (20 ticks = 1 second)
+  update-interval-ticks: 20
+  # Colorize ping indicators dynamically
+  colorize-ping: true
+  # Order the player list by LuckPerms primary group weight (highest first), then by name
+  sort-by-group-weight: true
+  # Tag added after the name of AFK players in the tab list; empty to hide it
+  afk-tag: "<gray>[AFK]</gray>"
+  # Append the LuckPerms suffix after the player name in the tab list
+  show-suffix: true
+  # Name tag colour of admins above the head and in chat (a Minecraft colour name such as red or gold); empty = no colour
+  nametag-color-admin: ""
+  # Name tag colour of everyone else (a Minecraft colour name such as gray); empty = no colour
+  nametag-color-default: ""
+
+  # Header lines supporting Adventure MiniMessage. <players_label> is "Players online:" in the plugin language.
+  header:
+    - "<gold><bold>Zelly's Nexus</bold></gold>"
+    - "<gray><players_label> <green><online></green>/<white><max></white></gray>"
+
+  # Footer lines supporting Adventure MiniMessage
+  footer:
+    - "<gray>Ping: <green><ping>ms</green> <dark_gray>| <gray>TPS: <green><tps></green></gray>"
+
+# BossBar broadcast display settings
+bossbar:
+  # Duration in ticks that announcement bossbars remain visible
+  duration-ticks: 200
+  # BossBar color (BLUE, GREEN, PINK, PURPLE, RED, WHITE, YELLOW)
+  color: BLUE
+  # BossBar overlay (PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20)
+  overlay: PROGRESS
+  # Always-visible boss bar, per world. Placeholders: <player>, <world>, <online>, <max>, <ping>, <tps>, <balance>, <clan>, and PlaceholderAPI %placeholders% when installed.
+  persistent:
+    # Show the persistent boss bar
+    enabled: false
+    # Boss bar text (MiniMessage)
+    text: "<aqua>Welcome, <player></aqua> <gray>| <white><world></white></gray>"
+    # Boss bar color (BLUE, GREEN, PINK, PURPLE, RED, WHITE, YELLOW)
+    color: BLUE
+    # Boss bar overlay (PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20)
+    overlay: PROGRESS
+    # Fill from 0.0 to 1.0
+    progress: 1.0
+    # Per-world overrides; any key above may be repeated under a world name (example: world_nether: {enabled: false})
+    worlds: {}
+
+# Sidebar scoreboard, per world. Same placeholders as the persistent boss bar. Not available on Folia.
+# Players hide or show it with /zn sidebar.
+scoreboard:
+  # Show the sidebar
+  enabled: false
+  # Refresh interval in server ticks (minimum 10); also drives the persistent boss bar
+  update-interval-ticks: 20
+  # Sidebar title (MiniMessage)
+  title: "<gold><bold>Zelly's Nexus</bold></gold>"
+  # Up to 15 lines (MiniMessage)
+  lines:
+    - "<gray>Player: <white><player></white></gray>"
+    - "<gray>World: <white><world></white></gray>"
+    - "<gray>Online: <green><online></green>/<white><max></white></gray>"
+    - "<gray>Ping: <green><ping>ms</green></gray>"
+  # Per-world overrides; enabled, title and lines may be repeated under a world name
+  worlds: {}

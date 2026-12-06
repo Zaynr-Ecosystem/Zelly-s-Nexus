@@ -1,0 +1,28 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It is distributed WITHOUT ANY
+# WARRANTY. See the LICENSE file at the root of this repository.
+
+# Whether this module is active. A change applies at once.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+# Relay of moderation, join and clan events to Discord through DiscordSRV.
+# Needs DiscordSRV installed and this integrations module enabled.
+discordsrv:
+  # Turn the relay on or off.
+  enabled: false
+  # DiscordSRV game channel name whose linked Discord channel receives the messages.
+  channel: "global"
+  # Which events are sent.
+  events:
+    bans: true
+    kicks: true
+    joins: true
+    quits: false
+    clans: true

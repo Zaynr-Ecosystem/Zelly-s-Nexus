@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Zar
+# Whether this module is active. A change applies at once.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It is distributed WITHOUT ANY
+# WARRANTY. See the LICENSE file at the root of this repository.
+
+# Pending invitation expiration window in seconds
+invite-seconds: 120
+
+# Name and tag constraints
+naming:
+  min-name-length: 3
+  max-name-length: 32
+  # Cuts the clan name in the TAB list after this many letters; 0 shows the whole name
+  max-tag-length: 0
+  # Tag colour of clans that did not choose one: a chat colour name or #RRGGBB
+  default-color: "gold"
+
+# Membership and clan capacity
+membership:
+  # Maximum members per clan
+  max-members: 10
+  # Money charged to create a clan, paid from the Nexus economy. 0 = free.
+  # Not charged while the economy module is off.
+  creation-cost: 0
+
+# Teleportation and warfare
+gameplay:
+  # Default friendly fire setting for new clans
+  friendly-fire-default: false
+  # Warmup seconds before teleporting to clan home (/zn clans home)
+  home-warmup-seconds: 3
+  # Maximum allied clans allowed
+  max-allies: 3
+  # Maximum rival clans allowed
+  max-rivals: 5
+
+# Clan chat line (MiniMessage). Placeholders: <player>, <message> (message text is never parsed).
+chat:
+  format: "<gold>[Clan] </gold><yellow><player>: </yellow><white><message>"

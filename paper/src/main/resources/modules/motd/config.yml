@@ -1,0 +1,41 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It is distributed WITHOUT ANY
+# WARRANTY. See the LICENSE file at the root of this repository.
+
+# Whether this module is active. A change applies at once.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+# Line 1 of the server list MOTD. Accepts both MiniMessage and legacy & codes.
+# Route: Dialog: Admin > MOTD > Line 1
+line-1: "<gold><bold>Zelly's Nexus</bold></gold> <dark_gray>| <yellow>Survival Server</yellow>"
+
+# Line 2 of the server list MOTD. Accepts both MiniMessage and legacy & codes.
+# Route: Dialog: Admin > MOTD > Line 2
+line-2: "<gray>Welcome to our server!</gray>"
+
+# Selected server icon file located under modules/motd/icons/ (must be 64x64 PNG).
+# Route: Dialog: Admin > MOTD > Icon
+icon-file: "server-icon.png"
+
+# Named MOTD presets for quick switching (e.g. maintenance, events, holidays).
+# Route: Dialog: Admin > MOTD > Presets
+presets:
+  # Route: Dialog: Admin > MOTD > Presets > Maintenance
+  maintenance:
+    # Route: Dialog: Admin > MOTD > Presets > Maintenance > Line 1
+    line-1: "<red><bold>Server Maintenance</bold></red>"
+    # Route: Dialog: Admin > MOTD > Presets > Maintenance > Line 2
+    line-2: "<gray>We are currently updating. Back soon!</gray>"
+  # Route: Dialog: Admin > MOTD > Presets > Event
+  event:
+    # Route: Dialog: Admin > MOTD > Presets > Event > Line 1
+    line-1: "<gold><bold>Special Weekend Event!</bold></gold>"
+    # Route: Dialog: Admin > MOTD > Presets > Event > Line 2
+    line-2: "<yellow>Double XP active right now! Join in!</yellow>"

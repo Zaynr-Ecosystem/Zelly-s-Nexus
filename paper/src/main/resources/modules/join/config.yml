@@ -1,0 +1,110 @@
+# Copyright (c) 2026 Zar
+# Whether this module is active. A change applies at once.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It is distributed WITHOUT ANY
+# WARRANTY. See the LICENSE file at the root of this repository.
+
+# Default title timings in ticks; an entry can override them.
+title-fade:
+  fade-in: 10
+  stay: 80
+  fade-out: 10
+
+# Chat messages. Public goes to every online player, private only to the player.
+# Each entry takes priority, an optional permission and its messages.
+chat:
+  enabled: true
+  # true: use the polished lines from the language files (join.format.*), so they follow
+  # the server language. A public group below overrides the lang line for that event.
+  use-lang-format: true
+  # true: keep the vanilla "joined the game" line and send no Nexus chat line.
+  vanilla-passthrough: false
+  # Per-event switch. false hides both the Nexus and the vanilla line for that event.
+  events:
+    first-join: true
+    join: true
+    quit: true
+  # Colours for the <symbol>, <name>, <verb> and <extra> parts of the lang format.
+  # Hex (#RRGGBB) or a colour name (green, gold, gray...).
+  colors:
+    symbol-first-join: "#FFD166"
+    symbol-join: "#7FD18B"
+    symbol-quit: "#E57373"
+    name: "#FFFFFF"
+    verb: "#B8B8C8"
+    extra: "#6E6E7E"
+  # Custom lines per event (legacy & codes or MiniMessage). Empty = use the lang format.
+  # Example: first-join: [{priority: 0, messages: ["&6Welcome <player>!"]}]
+  public:
+    first-join: []
+    join: []
+    quit: []
+  private:
+    first-join: []
+    join: []
+    quit: []
+
+# Titles shown on screen. An entry sets title and subtitle; fade-in, stay and
+# fade-out are optional and fall back to title-fade.
+title:
+  # Route: Admin hub > Config editor > join (status only)
+  enabled: false
+  public:
+    first-join:
+      - priority: 0
+        title: "&6Welcome to the server!"
+        subtitle: "&f<player>&7, have fun"
+    join: []
+    quit: []
+  private:
+    first-join: []
+    join: []
+    quit: []
+
+# Actionbar lines shown above the hotbar.
+actionbar:
+  # Route: Admin hub > Config editor > join (status only)
+  enabled: false
+  public:
+    first-join:
+      - priority: 0
+        message: "&6Welcome, &f<player>&6!"
+    join: []
+    quit: []
+  private:
+    first-join: []
+    join: []
+    quit: []
+
+# Sounds played on join and quit.
+sound:
+  # Route: Admin hub > Config editor > join (status only)
+  enabled: false
+  public:
+    first-join:
+      - priority: 0
+        sound: "entity.player.levelup"
+        volume: 1.0
+        pitch: 1.0
+    join:
+      - priority: 0
+        sound: "entity.experience_orb.pickup"
+        volume: 1.0
+        pitch: 1.0
+    quit:
+      - priority: 0
+        sound: "entity.item.pickup"
+        volume: 1.0
+        pitch: 0.8
+  private:
+    first-join: []
+    join: []
+    quit: []

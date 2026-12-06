@@ -1,0 +1,386 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It is distributed WITHOUT ANY
+# WARRANTY. See the LICENSE file at the root of this repository.
+
+config-version: 3
+# Language file used for every message: "en" or "es".
+# Type: string. Default: "en"
+# Route: Global
+language: "en"
+
+# Colours, prefix and symbols for every chat message and dialog (pastel retro theme).
+# Colours are hex "#RRGGBB". Tones accept a colour role name from theme.colors or a hex value.
+# Route: Global
+theme:
+  # MiniMessage text put before every chat reply. Empty ("") hides the prefix.
+  # Type: string (MiniMessage). Default: "<#C3A6FF>[ZN]</#C3A6FF>"
+  # Route: Global
+  prefix: "<#C3A6FF>[ZN]</#C3A6FF>"
+  # Colour roles shared by chat messages and dialogs.
+  # Route: Global
+  colors:
+    # Default sentence text.
+    text: "#F2F2F2"
+    # Hints, units and secondary text.
+    muted: "#B0B0B8"
+    # Disabled or placeholder text.
+    dim: "#777780"
+    # Neutral notices and links.
+    info: "#8FD3FF"
+    # Done, enabled.
+    success: "#8FEDB7"
+    # Caution, partial state.
+    warning: "#FFE08A"
+    # Failure, denied, disabled.
+    error: "#FF8A8A"
+    # Player names, values and numbers inside a message.
+    highlight: "#FFB38A"
+    # Prefix and dialog titles.
+    accent: "#C3A6FF"
+    # Decoration only; never carries meaning.
+    accent2: "#FF9ECF"
+    # Dark accent for dialog shadows.
+    shadow: "#4F7FC4"
+    # On/off colours used when a player turns on colourblind mode.
+    colorblind_on: "#56B4E9"
+    colorblind_off: "#E69F00"
+  # Colour of each message tone (role name or hex).
+  # Route: Global
+  tones:
+    info: "info"
+    hint: "muted"
+    error: "error"
+    title: "accent"
+    entry: "muted"
+  # Colour of values (%s) inserted into a message; error_color is used inside error messages.
+  # Route: Global
+  values:
+    color: "highlight"
+    error_color: "highlight"
+  # State symbols on toggle buttons; the colourblind pair is used in colourblind mode.
+  # Route: Global
+  symbols:
+    "on": "✔"
+    "off": "✖"
+    colorblind_on: "◆"
+    colorblind_off: "◇"
+
+# Disconnect screens: ban, temporary ban, kick, suspension, stop, restart, whitelist, maintenance and server full.
+# Menu: Admin hub > Disconnect Screens. Command: /zn screens. Permission: zn.screens.admin.
+screens:
+  # false: players only see the plain reason (or the vanilla whitelist and server-full messages).
+  # Type: boolean. Default: true
+  # Route: Admin hub > Disconnect Screens
+  enabled: true
+  # Pattern of <date> and <expires> (Java SimpleDateFormat).
+  # Type: string. Default: "yyyy-MM-dd HH:mm"
+  # Route: Admin hub > Disconnect Screens > Date Format
+  date-format: "yyyy-MM-dd HH:mm"
+  # Links used by <help-url>, <appeal-url>, <store-url> and <discord-url>.
+  # A screen line that uses an empty link is hidden.
+  # Route: Admin hub > Disconnect Screens > Links
+  links:
+    help-url: ""
+    appeal-url: ""
+    store-url: ""
+    discord-url: ""
+  # Custom screen texts (MiniMessage or & codes, "\n" for a new line). "" = the language default.
+  # Route: Admin hub > Disconnect Screens
+  templates:
+    ban: ""
+    tempban: ""
+    kick: ""
+    suspend: ""
+    stop: ""
+    restart: ""
+    whitelist: ""
+    maintenance: ""
+    full: ""
+  whitelist:
+    # With the whitelist on, show the maintenance screen instead of the whitelist screen.
+    # Type: boolean. Default: false
+    # Route: Admin hub > Disconnect Screens
+    maintenance_mode: false
+
+# Where each chat message appears for players: chat, actionbar, title or none (hidden).
+# The console always reads chat. Messages of more than one line always stay in chat.
+# Menu: Admin hub > Message Delivery. Command: /zn messages delivery. Permission: zn.messages.admin.
+messages:
+  delivery:
+    # Channel of each kind of message.
+    # Type: chat|actionbar|title|none. Route: Admin hub > Message Delivery
+    kinds:
+      # Blocked or forbidden actions ("you can't do that").
+      denied: "actionbar"
+      # Short notices that happen by themselves (going AFK, muted reminders).
+      notice: "actionbar"
+      # Teleport warmups and cooldowns.
+      cooldown: "actionbar"
+      # Confirmations of something you did ("home set").
+      result: "chat"
+      # Mistakes and failures ("player not found").
+      error: "chat"
+      # Help, lists and status lines.
+      info: "chat"
+    # One message at a time, by its language key, for example:
+    #   homes:
+    #     cooldown: "chat"
+    # Type: map. Default: {}. Route: Admin hub > Message Delivery > Per Message
+    overrides: {}
+    # The same action bar or title notice is shown to a player at most once in this time.
+    # Type: integer (milliseconds). 0 turns the limit off. Default: 1500
+    # Route: Admin hub > Message Delivery
+    throttle_ms: 1500
+    # Fade in, stay and fade out of title messages.
+    # Type: integer (ticks, 20 = 1 second). Route: Admin hub > Message Delivery
+    title_times:
+      fade_in: 5
+      stay: 40
+      fade_out: 10
+
+# true: the bare /zn opens the user menu (menus are the main navigation).
+# false: the bare /zn prints the coloured help. Every command works in both modes,
+# and /zn menu and /zn admin still open the menus.
+use-menus: true
+
+# Show the teleport countdown above the hotbar, with how to cancel it.
+# Type: boolean. Default: true. Allowed values: true, false. Recommended: true.
+teleport-action-bar: true
+
+# Seconds a menu opened from the ClientMod mod screen (or from Guard) remembers where it
+# came from, so Back or Home on its first screen returns there.
+menus:
+  origin-ttl-seconds: 10
+
+# Links opened from menus with an open_url click (never pasted into chat).
+links:
+  first-setup-guide: "https://zaynr-ecosystem.github.io/ftc/"
+  # Wiki address the guide buttons build their links from (Spanish servers get /es/ added).
+  wiki-base: "https://zaynr-ecosystem.github.io/"
+  # Wiki sections named on the last page of /zn guide.
+  wiki-players: "https://zaynr-ecosystem.github.io/nexus/players/"
+  wiki-admins: "https://zaynr-ecosystem.github.io/nexus/admins/"
+  # Name shown as "Maintainer & Creator" in the About screen.
+  maintainer: "Zar"
+
+# Other plugins listed under "Integrations" in the About screen when they are installed.
+about:
+  detected-integrations: ["LuckPerms", "Vault", "PlaceholderAPI", "floodgate", "Geyser-Spigot", "ProtocolLib"]
+
+# Bedrock players see Floodgate forms when Floodgate is installed.
+# Route: Global
+bedrock_forms: true
+
+# Widest row of buttons in vanilla dialogs, in screen pixels. Buttons grow to fit their label up to this limit.
+# 600 fits GUI Scale 3 on 1920x1080; use 460 when your players play at GUI Scale 4.
+# Route: Global
+dialog_max_row_width: 600
+# How dialog menus look. Changes apply at once.
+# Route: Admin hub > Config editor > Global
+dialog:
+  # Item pictures before button labels in vanilla dialogs.
+  sprites: true
+  # Player heads on buttons that name a player.
+  sprite_heads: true
+  # Clients older than this protocol see no pictures. 773 is Minecraft 1.21.9.
+  sprite_min_protocol: 773
+  # Width of grid buttons in pixels (150-300). A row never passes dialog_max_row_width.
+  button_width: 220
+  # Width of the text above the buttons, in pixels.
+  body_width: 400
+  # Settings shown on each page of the configuration editor.
+  page_size: 12
+  # Most characters a text box accepts.
+  text_max_length: 256
+  # Visible lines of the MOTD, message and reason text boxes.
+  text_lines: 4
+  # Colours of the values on buttons (hex).
+  colors:
+    "on": "#55FF55"
+    "off": "#AAAAAA"
+    number: "#55FFFF"
+    text: "#FFFF55"
+
+# Search box of the configuration editor and /zn config search <text>.
+# Route: Admin hub > Config editor > Search
+config_search:
+  # Results on each page.
+  page_size: 12
+  # Characters needed before searching.
+  min_chars: 2
+  # Last changed settings remembered per admin until the server restarts (0 turns it off).
+  recent_size: 6
+
+# What the server console may do with /zn config: full (modules and settings), toggles (list,
+# enable, disable and read only) or off. Players with the admin permission are not affected.
+# Route: Global
+console_control: "full"
+
+# Use colorblind-friendly dialog indicators and palette by default.
+# Route: Global
+colorblind_default: false
+
+# Show the first-start setup notice to administrators.
+# Route: Admin hub > About
+setup_notice: true
+
+# Days before an admin who has not finished the first-start setup is reminded again; 0 = never remind.
+# Route: Global
+setup_reminder_days: 7
+
+# Apply the recommended setup on the next start, then reset this key to false.
+# Route: Admin hub > Recommended
+apply_recommended_on_start: false
+
+# In-game player guide (/zn guide). Topics come from the language files and only list active modules.
+# Route: Global
+guide:
+  # Turn the guide off completely.
+  enabled: true
+  # How /zn guide shows it: "chat" (clickable pages), "dialog" (a screen per topic) or "book" (a written book).
+  mode: "dialog"
+  # Topic screens carry a "Read more on the wiki" button that opens the matching wiki page.
+  wiki_buttons: true
+  # Show the guide once to a player who joins for the first time (a dialog, or a clickable chat line in chat mode).
+  offer_on_first_join: true
+  # Ticks to wait after joining before the offer is sent (20 ticks = 1 second).
+  offer_delay_ticks: 100
+  book:
+    # The book cannot be dropped, put in containers or placed in item frames, and is not kept on death.
+    lock: true
+    # The last page has a link that removes the book.
+    remove_when_finished: true
+    # How many times one player can be given the book. 0 means unlimited.
+    max_requests: 3
+    # Seconds a player must wait between two books.
+    cooldown_seconds: 300
+
+admin_tiers:
+  # Segment administrator capabilities by tier. When false, the plain admin node grants every capability.
+  # Route: Admin hub > Permissions
+  enabled: false
+
+updater:
+  # Check GitHub for a newer release when the server starts.
+  # Type: boolean. Default: true
+  check-on-boot: true
+  # GitHub repository ("owner/name") whose tags are checked for updates.
+  # Type: string. Default: "Zaynr-Ecosystem/Zelly-s-Nexus"
+  repository: "Zaynr-Ecosystem/Zelly-s-Nexus"
+
+# Automatic configuration and module reloading on file change.
+# When enabled, the plugin watches configuration files and automatically hot-reloads
+# without requiring /zn reload or full server restarts.
+auto_reload:
+  enabled: true
+  check_interval_seconds: 3
+  notify_admins: true
+
+
+# Profile and feature toggles negotiated with client mod clients over ui/v1.
+# Route: Global
+clientmod:
+  # Menu profile sent to client mod clients. Keep "consumer".
+  # Route: Global
+  profile: "consumer"
+  # Per-feature toggles pushed on join and /zn reload.
+  # Route: Global
+  features:
+    # Enable server-driven mod menu replacement.
+    # Route: Global
+    ui_menus: true
+    # Enable the in-game mod hub panel.
+    # Route: Global
+    hub: true
+    # Enable client authentication gate screen.
+    # Route: Global
+    auth_gate: true
+    # Enable client UI animations.
+    # Route: Global
+    animations: true
+    # Enable custom title screen and splash branding.
+    # Route: Global
+    custom_title: true
+
+# Outgoing network calls. Each one is listed in legal/PRIVACY.md and with /zn data network; nothing else leaves the server.
+# Menu: Admin hub > Player Data > Network.
+network:
+  # Allow every check for a newer release (at start and /zn updater check): one anonymous request to api.github.com.
+  # Type: boolean. Default: true
+  # Route: Admin hub > Player Data > Network
+  update-checks: true
+  # Allow asking api.mojang.com whether a joining name is a premium account (auth name protection).
+  # Type: boolean. Default: true
+  # Route: Admin hub > Player Data > Network
+  mojang-lookup: true
+  # Allow the anonymous usage statistics sent to bstats.org. Takes effect after a restart.
+  # Type: boolean. Default: true
+  # Route: Admin hub > Player Data > Network
+  metrics-enabled: true
+
+# My data: every player can see, export and delete their own data. Command: /zn mydata. Menu: main menu > My data.
+mydata:
+  # Let players write a copy of their own data to data/exports with /zn mydata export. Passwords and codes are never included.
+  # Type: boolean. Default: true
+  # Route: Admin hub > Player Data > Privacy settings
+  export-enabled: true
+  # Seconds a player waits between two exports. Type: integer (seconds). 0 = no wait. Default: 60
+  # Route: Admin hub > Player Data > Privacy settings
+  export-cooldown-seconds: 60
+
+# Player data protection. Menu: Admin hub > Player Data. Command: /zn data. Permission: zn.data.admin.
+privacy:
+  # Stored IP addresses (account, login history, IP ban history, plugin log files) are removed after this
+  # many days. The purge runs one minute after start, then every 24 hours. IP bans in force keep their address.
+  # Type: integer (days). 0 keeps addresses forever. Default: 90
+  # Route: Admin hub > Config editor > Global settings
+  ip-retention-days: 90
+  # Login-history lines of auth accounts are removed after this many days. The signed-in sessions themselves live
+  # in memory only. Type: integer (days). 0 keeps them forever. Default: 90
+  # Route: Admin hub > Player Data > Privacy settings
+  login-history-days: 90
+  # Kicks, lifts and ended bans older than this are removed from the ban history. A ban without an end, or still
+  # in force, is never removed. Type: integer (days). 0 keeps them forever. Default: 0
+  # Route: Admin hub > Player Data > Privacy settings
+  ban-history-days: 0
+  # Admin access logs (logs/audit) and personal-data filter logs (logs/pii-audit-*) older than this are deleted.
+  # Type: integer (days). 0 keeps them forever. Default: 365
+  # Route: Admin hub > Player Data > Privacy settings
+  audit-days: 365
+  # /zn data delete keeps the record (reason and appeal id) of a ban that is still in force.
+  # Type: boolean. Default: true
+  # Route: Admin hub > Config editor > Global settings
+  keep-active-bans: true
+  # Personal data filter. It looks for e-mail addresses, phone numbers, card numbers and street addresses in the text
+  # players type (names, descriptions, forms, chat) and warns, masks or blocks. The typed text is never logged: the
+  # audit line in logs/ holds only the player, where, the kinds found and how many. Staff with zn.privacy.bypass skip it.
+  # It reduces accidents; it does not guarantee privacy.
+  # Route: Admin hub > Player Data > Privacy settings
+  pii:
+    # Type: boolean. Default: true
+    enabled: true
+    # Show a "do not type personal data" line on text inputs. Type: boolean. Default: true
+    warn: true
+    # Dialogs, forms and commands: warn, mask or block. Default: mask
+    text-mode: "mask"
+    # Public chat: warn, mask or block. Default: warn
+    chat-mode: "warn"
+    # Also screen the commands that store text: /zn clans create, rename and description, /zn homes set.
+    # Type: boolean. Default: true
+    screen-commands: true
+    detect-email: true
+    detect-phone: true
+    detect-card: true
+    detect-address: true
+    # A number with fewer digits is never a phone number. Type: integer, 6 to 12. Default: 7
+    min-phone-digits: 7
+
+logs:
+  file-enabled: true
+  retention-days: 14

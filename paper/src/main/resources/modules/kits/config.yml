@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It is distributed WITHOUT ANY
+# WARRANTY. See the LICENSE file at the root of this repository.
+
+# Whether this module is active. A change applies at once.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+# Enchantments on kit items made from a preset
+enchantments:
+  # true: a level above the vanilla maximum is allowed (up to 255)
+  allow-over-max-level: false
+  # true: an enchantment may go on any item, for example Sharpness on a pickaxe
+  allow-any-item: false
+
+# true: kits marked "first join" are handed to a player the first time they ever join
+# false: those kits are only claimed by hand
+first-join-give: true

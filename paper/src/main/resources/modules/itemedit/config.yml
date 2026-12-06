@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Zar
+# Whether this module is active. A change applies at once.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It is distributed WITHOUT ANY
+# WARRANTY. See the LICENSE file at the root of this repository.
+
+# General lore line limits
+lore-lines: 8
+
+# Name and description editing limits
+limits:
+  # Maximum character length for custom item names
+  max-name-length: 64
+  # Maximum character length per lore line
+  max-lore-line-length: 128
+
+# Formatting permissions
+formatting:
+  # Allow legacy color codes (&a, &b, etc.)
+  allow-color-codes: true
+  # Allow Adventure MiniMessage tags (<rainbow>, <red>, etc.)
+  allow-minimessage: false
+
+# Economy repair settings (/zn repair)
+economy:
+  # Cost in economy currency to repair an item (0 for free)
+  repair-cost: 0

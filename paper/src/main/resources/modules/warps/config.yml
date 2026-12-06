@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It is distributed WITHOUT ANY
+# WARRANTY. See the LICENSE file at the root of this repository.
+
+# Whether this module is active. A change applies at once.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+# Warmup delay in seconds before teleporting to a warp.
+# Route: Dialog: User > Warps > Warmup
+warmup-seconds: 3
+
+# Whether moving during warmup cancels the teleportation.
+cancel-on-move: true
+
+# Whether taking damage during warmup cancels the teleportation.
+cancel-on-damage: true
+
+# If true, each warp requires a permission node formatted as 'zn.warps.<warpname>'.
+# If false, players with 'zn.warps.use' can access all warps.
+# Route: Dialog: Staff > Warps > Per Warp Perm
+per-warp-permission: false
+
+# Floating text above every warp and every world spawn (text displays, never saved to the world).
+holograms:
+  # Show the holograms
+  enabled: false
+  # Show a hologram above each warp
+  warps: true
+  # Show a hologram above each world spawn set with /zn setspawn
+  spawn: true
+  # Blocks above the warp or spawn point
+  height: 2.2

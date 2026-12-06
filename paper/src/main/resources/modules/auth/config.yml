@@ -1,0 +1,126 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zelly's Nexus <https://github.com/Zaynr-Ecosystem/Zelly-s-Nexus>.
+#
+# Zelly's Nexus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It is distributed WITHOUT ANY
+# WARRANTY. See the LICENSE file at the root of this repository.
+
+# Whether this module is active. A change applies at once.
+# Route: Admin hub > Config editor (module status)
+enabled: true
+
+# General session duration in hours before players must re-authenticate
+session-hours: 12
+
+# Maximum number of registered accounts allowed per IP address. Only accounts whose address is still
+# stored count (see privacy.ip-retention-days in config.yml).
+max-accounts-per-ip: 3
+
+# Minimum and maximum password lengths allowed
+min-password-length: 8
+max-password-length: 64
+
+# Maximum failed login attempts allowed before temporary lockout
+max-failed-attempts: 5
+
+# Lockout duration in seconds once max failed attempts is exceeded
+lockout-seconds: 60
+
+# Keep a reminder on the action bar until the player registers or logs in
+action-bar-reminder: true
+
+# Tick delay before displaying the authentication dialog form on join
+form-delay-ticks: 20
+
+# Account recovery: a player saves a one-time recovery code, or an admin issues a temporary one
+recovery:
+  # Offer a recovery code right after a player registers (with a "later" button)
+  offer-after-register: true
+  # Characters of a recovery code (13 to 32); 16 gives 80 random bits
+  code-length: 16
+  # Minutes an admin reset code stays valid
+  admin-code-minutes: 15
+  # Using a recovery code also removes the authenticator (TOTP) and the PIN, so a lost phone cannot lock the player out
+  clear-second-factor: true
+
+# PIN second step: digits only
+pin:
+  min-length: 4
+  max-length: 8
+
+# Automatically authenticate verified Floodgate (Bedrock) players via their Bedrock identity.
+# Prerequisites: Geyser auth-type must be "floodgate" (never "offline"), matching key.pem between Geyser and Floodgate, and send-floodgate-data: true on proxies.
+auto-login-bedrock: true
+
+# Automatically create a Bedrock account tied to the player's Bedrock identity on first verified Floodgate join without /zn auth register, sending a one-time notice with /zn auth setpassword instructions
+auto-register-bedrock: true
+
+# Automatically authenticate verified Mojang premium accounts
+auto-login-premium: true
+
+# Automatically create a Premium account tied to the player's Mojang identity on first verified Mojang join without /zn auth register, sending a one-time notice with /zn auth setpassword instructions
+auto-register-premium: true
+
+# Require manual password authentication for operators and staff (op, zn.admin, zn.auth.admin) even when Bedrock or Premium auto-login is enabled
+require-password-for-staff: true
+
+# Timeout in seconds before kicking an unauthenticated player (0 to disable)
+login-timeout-seconds: 60
+
+# Security restrictions applied while the player is unauthenticated
+security-effects:
+  # Apply blindness effect
+  blindness: true
+  # Prevent player movement / apply slowness
+  slowness: true
+  # Prevent taking damage or starvation
+  invulnerability: true
+  # Prevent sending messages in chat before login
+  mute-chat: true
+
+# Commands permitted while unauthenticated
+allowed-commands:
+  - "/zn auth"
+  - "/zn help"
+
+# Mojang API verification and caching settings
+mojang:
+  timeout-seconds: 4
+  cache-seconds: 3600
+  negative-cache-seconds: 60
+
+# Premium verification policy for proxy and standalone servers
+premium:
+  # Trust the UUID forwarded by an online-mode proxy as proof of a premium account
+  proxy-trust: false
+  # Direct Mojang encryption handshake verifier on standalone servers (default kept true; live Mojang playtest step 7 decides whether it stays enabled)
+  direct-verification: true
+  # Action for an unverified premium name: password or kick
+  name-protection: kick
+  # Never auto-login when the Mojang check fails or times out
+  fail-closed: true
+
+# Floodgate (Bedrock) account policy
+bedrock:
+  # Allow linked Bedrock accounts to auto-login under their Java UUID
+  linked-accounts: true
+
+# Isolated limbo authentication world
+# Unauthenticated players stay in this world until login/registration completes
+isolated-world:
+  enabled: true
+  name: "nexus_auth"
+
+# Admin access code required to view players' sensitive data (/zn authdata view)
+admin-access:
+  min-code-length: 6
+  max-attempts: 3
+  lockout-seconds: 300
+
+# Warnings shown on the login, register and recovery inputs
+warnings:
+  # Tell players never to type personal data or a real-life password
+  personal-data: true

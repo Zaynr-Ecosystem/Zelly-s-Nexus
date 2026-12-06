@@ -1,0 +1,30 @@
+/NEXXUS
+build/
+.gradle/
+__pycache__/
+.classpath
+.project
+.settings/
+bin/
+
+# Local secrets, logs and test servers
+.env
+*.key
+*.log
+logs/
+run/
+hs_err_pid*
+
+# Jars of any plugin or library never enter the repository
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Editable art sources and models are not published
+*.bbmodel
+*.psd
+*.kra
+*.ase
+*.aseprite
+*.xcf
+/tools/art/
+/images/*.svg
